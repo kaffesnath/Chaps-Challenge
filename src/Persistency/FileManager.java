@@ -1,4 +1,4 @@
-package Persistency;
+package persistency;
 
 public class FileManager {
 
