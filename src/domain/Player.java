@@ -11,7 +11,14 @@ package domain;
 public class Player implements Entity{
 
 	Direction direction;
-	final int size = 32;
+	final static int SIZE = 32;
+	private int x;
+	private int y;
+	
+	public Player(int x, int y) {
+		this.x = x;
+		this.y = y;
+	}
 	
 	@Override
 	public void draw() {
@@ -19,12 +26,28 @@ public class Player implements Entity{
 		
 	}
 	@Override
-	public Boolean canMoveOn() {
+	public Boolean canMoveOn(Board board) {
 		return false;
 	
 }
 	@Override
 	public void setDirection(Direction direction) {
 		this.direction = direction;
+	}
+	
+	@Override
+	public void act(Board board) {
+	}
+
+	
+	
+	@Override
+	public int getX() {
+		return x;
+	}
+
+	@Override
+	public int getY() {
+		return y;
 	}
 }

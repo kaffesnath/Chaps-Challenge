@@ -3,18 +3,20 @@ package domain;
 public class Key implements Cell {
 
 	private Colour colour = null;
-	
+	private int x;
+	private int y;
+	final static int SIZE = 32;
 	/**
 	 * 
 	 * Constructor for the Key class
 	 * 
 	 * @param colour - the colour of this key
 	 */
-	public Key(Colour colour){
+	public Key(int x, int y, Colour colour){
 		this.colour = colour;
+		this.x = x;
+		this.y = y;
 	}
-	
-	
 	
 	@Override
 	public void draw() {
@@ -23,8 +25,24 @@ public class Key implements Cell {
 	}
 	
 	@Override
-	public Boolean canMoveOn() {
+	public Boolean canMoveOn(Board board) {
 		return true;
+	}
+
+	@Override
+	public void act(Board board) {
+		board.addKey(this);
+		board.setFreeCell(this);
+	}
+
+	@Override
+	public int getX() {
+		return x;
+	}
+
+	@Override
+	public int getY() {
+		return y;
 	}
 
 }

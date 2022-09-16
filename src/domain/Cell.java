@@ -9,7 +9,34 @@ public interface Cell {
 	
 	/**
 	 * Method to check whether entity is able to move onto this cell
-	 * @return - boolean whether it is a valid move
+	 * @param board - the board state
+ 	 * @return - boolean whether it is a valid move
 	 */
-	public Boolean canMoveOn();
+	public Boolean canMoveOn(Board board);
+	
+	/**
+	 * 
+	 * Performs the action of this cell, doesn't cause the movement
+	 * 
+	 * @param board - represents the current board
+	 */
+	public void act(Board board);
+	
+	/**
+	 * 
+	 * Get the X Co-ordinate of the cell
+	 * 
+	 * @return int - the x co-ord of the cell
+	 */
+	public int getX();
+	
+	/**
+	 * 
+	 * Get the Y Co-ordinate of the cell
+	 * 
+	 * @return int - the y co-ord of the cell
+	 */
+	public int getY();
+	
+	
 }

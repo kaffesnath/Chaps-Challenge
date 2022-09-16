@@ -31,7 +31,7 @@ public class Board {
 		this.totalTreasure = totalTreasure;
 		
 		//add each of the cells of the board e.g. Cell[1][1] = new Cell();
-		cells[0][0] = new Player();
+		cells[0][0] = new Player(0, 0);
 	}
 	
 	/**
@@ -44,4 +44,21 @@ public class Board {
 			}
 		}
 	}
+	
+	/**
+	 * adds a key to the list
+	 * @param key - the key to be added
+	 */
+	public void addKey(Key key) {keys.add(key);}
+	
+	/**
+	 * 
+	 * Method to set the Cell given to a Free Cell
+	 * 
+	 * @param cell - cell to be switched
+	 */
+	public void setFreeCell(Cell cell) {
+		cells[cell.getX()][cell.getY()] = new Free(cell.getX(), cell.getY());
+	}
+	
 }
