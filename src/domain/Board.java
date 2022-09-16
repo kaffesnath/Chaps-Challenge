@@ -1,5 +1,8 @@
 package domain;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * 
  * Board manages the state of the board, it stores the cells of the level and defines the logic of the game
@@ -9,16 +12,23 @@ package domain;
  */
 public class Board {
 
+	private int totalTreasure;
 	//number of treasure collected
 	private int treasureChest = 0;
+	
+	//list of keys collected 
+	private List<Key> keys = new ArrayList<Key>();
 	
 	private Cell[][] cells;
 	
 	/**
-	 * Board Constructor		
+	 * 
+	 * Constructor for the board object, sets all the cells.
+	 * 
+	 * @param totalTreasure - the number of treasure on the board
 	 */
-	public Board(){
-		
+	public Board(int totalTreasure){
+		this.totalTreasure = totalTreasure;
 		
 		//add each of the cells of the board e.g. Cell[1][1] = new Cell();
 		cells[0][0] = new Player();
