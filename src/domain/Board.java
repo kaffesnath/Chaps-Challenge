@@ -27,11 +27,20 @@ public class Board {
 	 * 
 	 * @param totalTreasure - the number of treasure on the board
 	 */
-	public Board(int totalTreasure){
+	public Board(int totalTreasure, int xSize, int ySize){
+		cells = new Cell[xSize][ySize];
+		
 		this.totalTreasure = totalTreasure;
 		
 		//add each of the cells of the board e.g. Cell[1][1] = new Cell();
 		cells[0][0] = new Player(0, 0);
+		cells[0][1] = new Key(0, 1, Colour.Red);
+		cells[1][1] = new Key(1, 1, Colour.Blue);
+		System.out.println(toString());
+		cells[0][1].act(this);
+		
+		System.out.println("keys");
+		System.out.println(keys);
 	}
 	
 	/**
@@ -60,5 +69,32 @@ public class Board {
 	public void setFreeCell(Cell cell) {
 		cells[cell.getX()][cell.getY()] = new Free(cell.getX(), cell.getY());
 	}
+	
+	/**
+	 * 
+	 * create a representation of the board in string format
+	 */
+	public String toString() {
+		String board = "";
+		for(int i = 0; i<cells.length;i++) {
+			board += "|";
+			for(int j = 0; j<cells[i].length; j++) {
+				Cell cell = cells[i][j];
+				if(cell!= null)board += cell +"|";
+			}
+			board += "\n";
+		}
+		return board;
+	}
+	
+	/**
+	 * Test main for testing out the board
+	 * 
+	 * @param args
+	 */
+	public static void main(String[]args){
+	    Board board = new Board(0, 2, 2);
+	    System.out.println(board.toString());
+	  }
 	
 }

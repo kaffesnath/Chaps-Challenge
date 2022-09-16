@@ -38,5 +38,12 @@ public interface Cell {
 	 */
 	public int getY();
 	
+	/**
+	 * 
+	 * String representation of the cell
+	 * 
+	 * @return token representing this cell
+	 */
+	public String toString();
 	
 }

@@ -8,5 +8,16 @@ package domain;
  *
  */
 public enum Colour {
-	Red, Blue;
+	Red("R"),
+	Blue("B");
+
+	private final String text;
+	
+	Colour(String string) {
+		this.text = string;
+	}
+	
+    public String toString() {
+        return text;
+    }
 }

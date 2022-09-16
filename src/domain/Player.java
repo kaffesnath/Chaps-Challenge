@@ -50,4 +50,8 @@ public class Player implements Entity{
 	public int getY() {
 		return y;
 	}
+	
+	public String toString() {
+		return "_P_";
+	}
 }

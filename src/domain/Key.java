@@ -44,5 +44,9 @@ public class Key implements Cell {
 	public int getY() {
 		return y;
 	}
+	
+	public String toString() {
+		return colour.toString() + "K_";
+	}
 
 }

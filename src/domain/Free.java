@@ -36,4 +36,7 @@ public class Free implements Cell{
 		return y;
 	}
 
+	public String toString() {
+		return "___";
+	}
 }
