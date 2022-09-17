@@ -14,10 +14,12 @@ public class Player implements Entity{
 	final static int SIZE = 32;
 	private int x;
 	private int y;
+	private Cell previousCell = null;
 	
-	public Player(int x, int y) {
+	public Player(int x, int y, Cell cell) {
 		this.x = x;
 		this.y = y;
+		this.previousCell = cell;
 	}
 	
 	@Override
@@ -53,5 +55,11 @@ public class Player implements Entity{
 	
 	public String toString() {
 		return "_P_";
+	}
+
+	@Override
+	public void setPreviousCell(Cell cell) {
+		this.previousCell = cell;
+		
 	}
 }

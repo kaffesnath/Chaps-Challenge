@@ -11,15 +11,19 @@ import java.util.List;
  *
  */
 public class Board {
-
-	private int totalTreasure;
-	//number of treasure collected
-	private int treasureChest = 0;
 	
 	//list of keys collected 
 	private List<Key> keys = new ArrayList<Key>();
 	
 	private Cell[][] cells;
+	
+	
+
+	private int totalTreasure;
+	//number of treasure collected
+	private int treasureChest = 0;
+	
+	private Player player = null;
 	
 	/**
 	 * 
@@ -27,13 +31,15 @@ public class Board {
 	 * 
 	 * @param totalTreasure - the number of treasure on the board
 	 */
-	public Board(int totalTreasure, int xSize, int ySize){
+	public Board(int totalTreasure, int xSize, int ySize, int playerX, int playerY){
 		cells = new Cell[xSize][ySize];
 		
 		this.totalTreasure = totalTreasure;
-		
+		cells[0][0] = new Free(0, 0);
 		//add each of the cells of the board e.g. Cell[1][1] = new Cell();
-		cells[0][0] = new Player(0, 0);
+		cells[playerX][playerY] = new Player(playerX, playerY, cells[playerX][playerY]);
+		player = (Player) cells[playerX][playerY];
+		
 		cells[0][1] = new Key(0, 1, Colour.Red);
 		cells[1][1] = new Key(1, 1, Colour.Blue);
 		System.out.println(toString());
@@ -41,6 +47,7 @@ public class Board {
 		
 		System.out.println("keys");
 		System.out.println(keys);
+		
 	}
 	
 	/**
@@ -81,6 +88,7 @@ public class Board {
 			for(int j = 0; j<cells[i].length; j++) {
 				Cell cell = cells[i][j];
 				if(cell!= null)board += cell +"|";
+				else board += "   |";
 			}
 			board += "\n";
 		}
@@ -93,7 +101,7 @@ public class Board {
 	 * @param args
 	 */
 	public static void main(String[]args){
-	    Board board = new Board(0, 2, 2);
+	    Board board = new Board(0, 2, 2, 0, 0);
 	    System.out.println(board.toString());
 	  }
 	
