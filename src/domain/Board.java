@@ -77,6 +77,12 @@ public class Board {
 		cells[cell.getX()][cell.getY()] = new Free(cell.getX(), cell.getY());
 	}
 	
+	
+	public void gameOver() {
+		
+	}
+	
+	
 	/**
 	 * 
 	 * create a representation of the board in string format
