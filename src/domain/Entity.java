@@ -1,10 +1,6 @@
 package domain;
 
 public interface Entity extends Cell{
-
-	public enum Direction {
-		LEFT, UP, RIGHT, DOWN 
-	}
 	
 	/**
 	 * 
@@ -22,4 +18,6 @@ public interface Entity extends Cell{
 	 * @param cell
 	 */
 	void setPreviousCell(Cell cell);
+	
+	Direction getDirection();
 }

@@ -14,7 +14,7 @@ public class Board {
 	
 	//list of keys collected 
 	private List<Key> keys = new ArrayList<Key>();
-	
+	private List<Entity> entities;
 	private Cell[][] cells;
 	
 	
@@ -31,14 +31,14 @@ public class Board {
 	 * 
 	 * @param totalTreasure - the number of treasure on the board
 	 */
-	public Board(int totalTreasure, int xSize, int ySize, int playerX, int playerY){
+	public Board(int totalTreasure, int xSize, int ySize, List<Entity> entities){
 		cells = new Cell[xSize][ySize];
 		
 		this.totalTreasure = totalTreasure;
 		cells[0][0] = new Free(0, 0);
 		//add each of the cells of the board e.g. Cell[1][1] = new Cell();
-		cells[playerX][playerY] = new Player(playerX, playerY, cells[playerX][playerY]);
-		player = (Player) cells[playerX][playerY];
+		cells[0][0] = new Player(0, 0, cells[0][0]);
+		player = (Player) cells[0][0];
 		
 		cells[0][1] = new Key(0, 1, Colour.Red);
 		cells[1][1] = new Key(1, 1, Colour.Blue);
@@ -82,6 +82,22 @@ public class Board {
 		 
 	}
 	
+	/**
+	 * 
+	 * Apply a game movement to the board
+	 * 
+	 */
+	public void ping() {
+		entities.forEach(x->{
+			//get the next cell that the player is going to move onto
+			Cell nextPosition = cells[x.getX()+x.getDirection().getX()][x.getY()+x.getDirection().getY()];
+			if(nextPosition == null)return;
+			if(nextPosition.canMoveOn(this) == false)throw new IllegalArgumentException("Player cannot move onto this Cell");
+		});
+		
+		
+	}
+	
 	
 	/**
 	 * 
@@ -107,7 +123,7 @@ public class Board {
 	 * @param args
 	 */
 	public static void main(String[]args){
-	    Board board = new Board(0, 2, 2, 0, 0);
+	    Board board = new Board(0, 2, 2, List.of());
 	    System.out.println(board.toString());
 	  }
 	

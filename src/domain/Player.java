@@ -62,4 +62,9 @@ public class Player implements Entity{
 		this.previousCell = cell;
 		
 	}
+
+	@Override
+	public Direction getDirection() {
+		return direction;
+	}
 }
