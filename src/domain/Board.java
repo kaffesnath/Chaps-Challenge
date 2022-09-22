@@ -32,21 +32,28 @@ public class Board {
 	 * @param totalTreasure - the number of treasure on the board
 	 */
 	public Board(int totalTreasure, int xSize, int ySize, List<Entity> entities){
-		cells = new Cell[xSize][ySize];
-		
+		cells = new Cell[ySize][xSize];
+		//this.entities = entities;
 		this.totalTreasure = totalTreasure;
 		cells[0][0] = new Free(0, 0);
-		//add each of the cells of the board e.g. Cell[1][1] = new Cell();
+		//add each of the cells of the board e.g. Cell[y][x] = new Cell();
 		cells[0][0] = new Player(0, 0, cells[0][0]);
 		player = (Player) cells[0][0];
 		
-		cells[0][1] = new Key(0, 1, Colour.Red);
+		cells[0][1] = new Key(1, 0, Colour.Red);
 		cells[1][1] = new Key(1, 1, Colour.Blue);
 		System.out.println(toString());
+		
 		cells[0][1].act(this);
 		
+		cells[0][2] = new Key(2, 0, Colour.Blue);
+		cells[2][0] = new Key(0, 2, Colour.Red);
+		cells[0][3] = new Wall(3, 0);
 		System.out.println("keys");
 		System.out.println(keys);
+		
+		this.entities = new ArrayList<>();
+		this.entities.add(player);
 		
 	}
 	
@@ -74,7 +81,7 @@ public class Board {
 	 * @param cell - cell to be switched
 	 */
 	public void setFreeCell(Cell cell) {
-		cells[cell.getX()][cell.getY()] = new Free(cell.getX(), cell.getY());
+		cells[cell.getY()][cell.getX()] = new Free(cell.getX(), cell.getY());
 	}
 	
 	
@@ -89,13 +96,20 @@ public class Board {
 	 */
 	public void ping() {
 		entities.forEach(x->{
+			//entity performs an action
+			x.act(this);
 			//get the next cell that the player is going to move onto
-			Cell nextPosition = cells[x.getX()+x.getDirection().getX()][x.getY()+x.getDirection().getY()];
+			Cell nextPosition = cells[x.getY()+x.getDirection().getY()][x.getX()+x.getDirection().getX()];
 			if(nextPosition == null)return;
 			if(nextPosition.canMoveOn(this) == false)throw new IllegalArgumentException("Player cannot move onto this Cell");
-		});
-		
-		
+			//perform action of the next cell
+			nextPosition.act(this);
+			//move cells on the board
+			cells[x.getY()][x.getX()] = x.getPreviousCell();
+			x.setPreviousCell(nextPosition);
+			x.setPosition(nextPosition.getX(), nextPosition.getY());
+			cells[nextPosition.getY()][nextPosition.getX()] = x;
+		});	
 	}
 	
 	
@@ -123,8 +137,14 @@ public class Board {
 	 * @param args
 	 */
 	public static void main(String[]args){
-	    Board board = new Board(0, 2, 2, List.of());
+	    Board board = new Board(0, 4, 3, List.of());
 	    System.out.println(board.toString());
+	    
+	    for(int i = 0; i < 2; i++) {
+	    	board.ping();
+	    	System.out.println(board.toString());
+	    }
+	    System.out.println(board.keys);
 	  }
 	
 }

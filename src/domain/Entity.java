@@ -19,5 +19,10 @@ public interface Entity extends Cell{
 	 */
 	void setPreviousCell(Cell cell);
 	
+	Cell getPreviousCell();
+	
 	Direction getDirection();
+	
+	void setPosition(int x, int y);
 }
+

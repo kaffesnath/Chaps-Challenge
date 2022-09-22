@@ -10,7 +10,7 @@ package domain;
  */
 public class Player implements Entity{
 
-	Direction direction;
+	Direction direction = Direction.Right;
 	final static int SIZE = 32;
 	private int x;
 	private int y;
@@ -29,7 +29,7 @@ public class Player implements Entity{
 	}
 	@Override
 	public Boolean canMoveOn(Board board) {
-		return false;
+		return true;
 	
 }
 	@Override
@@ -66,5 +66,16 @@ public class Player implements Entity{
 	@Override
 	public Direction getDirection() {
 		return direction;
+	}
+
+	@Override
+	public Cell getPreviousCell() {
+		return previousCell;
+	}
+
+	@Override
+	public void setPosition(int x, int y) {
+		this.x = x;
+		this.y = y;
 	}
 }
