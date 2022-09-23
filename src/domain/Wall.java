@@ -20,7 +20,7 @@ public class Wall implements Cell{
 	}
 
 	@Override
-	public Boolean canMoveOn(Board board) {
+	public Boolean canMoveOn(Board board, Entity target) {
 		return false;
 	}
 

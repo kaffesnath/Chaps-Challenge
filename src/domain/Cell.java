@@ -12,7 +12,7 @@ public interface Cell {
 	 * @param board - the board state
  	 * @return - boolean whether it is a valid move
 	 */
-	public Boolean canMoveOn(Board board);
+	public Boolean canMoveOn(Board board, Entity target);
 	
 	/**
 	 * 

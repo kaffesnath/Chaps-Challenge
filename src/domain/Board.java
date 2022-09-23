@@ -44,11 +44,15 @@ public class Board {
 		cells[1][1] = new Key(1, 1, Colour.Blue);
 		System.out.println(toString());
 		
-		cells[0][1].act(this);
+		//cells[0][1].act(this);
 		
 		cells[0][2] = new Key(2, 0, Colour.Blue);
 		cells[2][0] = new Key(0, 2, Colour.Red);
 		cells[0][3] = new Wall(3, 0);
+		cells[1][2] = new Free(2, 1);
+		cells[2][2] = new Door(2, 2, Colour.Blue);
+		
+		
 		System.out.println("keys");
 		System.out.println(keys);
 		
@@ -73,6 +77,9 @@ public class Board {
 	 * @param key - the key to be added
 	 */
 	public void addKey(Key key) {keys.add(key);}
+	
+	public List<Key> getKeys(){return keys;}
+	
 	
 	/**
 	 * 
@@ -101,14 +108,16 @@ public class Board {
 			//get the next cell that the player is going to move onto
 			Cell nextPosition = cells[x.getY()+x.getDirection().getY()][x.getX()+x.getDirection().getX()];
 			if(nextPosition == null)return;
-			if(nextPosition.canMoveOn(this) == false)throw new IllegalArgumentException("Player cannot move onto this Cell");
+			if(nextPosition.canMoveOn(this, x) == false)throw new IllegalArgumentException("Player cannot move onto this Cell");
+			
 			//perform action of the next cell
 			nextPosition.act(this);
 			//move cells on the board
 			cells[x.getY()][x.getX()] = x.getPreviousCell();
-			x.setPreviousCell(nextPosition);
+			x.setPreviousCell(cells[nextPosition.getY()][nextPosition.getX()]); //set the previous cell to what is at the nextPosition
 			x.setPosition(nextPosition.getX(), nextPosition.getY());
 			cells[nextPosition.getY()][nextPosition.getX()] = x;
+			
 		});	
 	}
 	
@@ -145,6 +154,14 @@ public class Board {
 	    	System.out.println(board.toString());
 	    }
 	    System.out.println(board.keys);
+	    board.player.setDirection(Direction.Down);
+	    board.ping();
+    	System.out.println(board.toString());
+    	board.ping();
+    	System.out.println(board.toString());
+    	board.player.setDirection(Direction.Up);
+    	board.ping();
+    	System.out.println(board.toString());
 	  }
 	
 }

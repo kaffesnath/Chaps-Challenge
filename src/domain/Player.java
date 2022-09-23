@@ -28,7 +28,7 @@ public class Player implements Entity{
 		
 	}
 	@Override
-	public Boolean canMoveOn(Board board) {
+	public Boolean canMoveOn(Board board, Entity target) {
 		return true;
 	
 }

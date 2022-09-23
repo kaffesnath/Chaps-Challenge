@@ -9,6 +9,7 @@ package domain;
  */
 public enum Colour {
 	Red("R"),
+	Green("G"),
 	Blue("B");
 
 	private final String text;

@@ -18,7 +18,7 @@ public class Free implements Cell{
 	}
 
 	@Override
-	public Boolean canMoveOn(Board board) {
+	public Boolean canMoveOn(Board board, Entity target) {
 		return true;
 	}
 

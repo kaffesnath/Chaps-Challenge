@@ -25,8 +25,8 @@ public class Key implements Cell {
 	}
 	
 	@Override
-	public Boolean canMoveOn(Board board) {
-		return true;
+	public Boolean canMoveOn(Board board, Entity target) {
+		return true && target instanceof Player;
 	}
 
 	@Override
@@ -43,6 +43,10 @@ public class Key implements Cell {
 	@Override
 	public int getY() {
 		return y;
+	}
+	
+	public Colour getColour() {
+		return colour;
 	}
 	
 	public String toString() {
