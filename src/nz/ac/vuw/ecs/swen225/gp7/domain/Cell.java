@@ -1,0 +1,49 @@
+package nz.ac.vuw.ecs.swen225.gp7.domain;
+
+public interface Cell {
+
+	/**
+	 * Method to draw the current Cell
+	 */
+	public void draw();
+	
+	/**
+	 * Method to check whether entity is able to move onto this cell
+	 * @param board - the board state
+ 	 * @return - boolean whether it is a valid move
+	 */
+	public Boolean canMoveOn(Board board, Entity target);
+	
+	/**
+	 * 
+	 * Performs the action of this cell, doesn't cause the movement
+	 * 
+	 * @param board - represents the current board
+	 */
+	public void act(Board board);
+	
+	/**
+	 * 
+	 * Get the X Co-ordinate of the cell
+	 * 
+	 * @return int - the x co-ord of the cell
+	 */
+	public int getX();
+	
+	/**
+	 * 
+	 * Get the Y Co-ordinate of the cell
+	 * 
+	 * @return int - the y co-ord of the cell
+	 */
+	public int getY();
+	
+	/**
+	 * 
+	 * String representation of the cell
+	 * 
+	 * @return token representing this cell
+	 */
+	public String toString();
+	
+}
