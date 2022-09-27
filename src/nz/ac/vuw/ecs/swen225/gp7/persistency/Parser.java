@@ -32,6 +32,8 @@ public class Parser {
     
 
     private static Cell parseCell(Scanner scan){
+        
+
         String type = scan.next();
     }
 
