@@ -64,6 +64,11 @@ public class Board {
 		
 	}
 	
+	public void addCell(Cell cell) {
+		
+	}
+	
+	
 	/**
 	 * Method to draw all the cells in the board.
 	 */
