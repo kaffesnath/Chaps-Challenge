@@ -1,5 +1,10 @@
 package persistency;
 
+import domain.Board;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.util.Scanner;
+
 public class FileManager {
 
 	
@@ -8,19 +13,16 @@ public class FileManager {
 	 * @param	filepath	the path to the xml file describing the game state
 	 * @return	gameState	an object representing the state of a game
 	 */
-	public MockGameState loadGameState(String filepath) {
+	public static Board loadGame(String filepath) throws GameNotLoadedException{
 		// locate file, give sufficient errors if failure
-
-		MockGameState toReturn = new MockGameState();
-		
-		// parse file - seperate Parser class?
-			// nodes for different components of the file
-				// gamedata
-				// cell
-				// specific kinds of cells
-		
-		// return a new game state object, using domain class/es
-		return toReturn;
+		File file = new File(filepath);
+		System.out.println(file);
+		try {
+            Scanner scan = new Scanner(file);
+			return Parser.parseFile(scan);
+        } catch(FileNotFoundException e) {
+            throw new GameNotLoadedException("Couldn't find file");
+        }
 
 	}
 	
@@ -29,7 +31,7 @@ public class FileManager {
 	 * @param	gameState	the current state of the game to be saved
 	 * @return	filepath	the path to the xml file describing the state of the given game
 	 */
-	public String saveGameState(MockGameState gameState) {
+	public static String saveGame(Board game) {
 		// create a file at the specified location
 
 		// write data to file, calling smaller methods
@@ -38,29 +40,12 @@ public class FileManager {
 
 		return "";
 	}
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	/**
-	 * Temporary class to test saving/loading gamestate objects. Will be replaced by class from domain.
-	 * 
-	 * @author brian
-	 *
-	 */
-	class MockGameState{
-		
-	}
-	
+
+}
+
+class GameNotLoadedException extends Throwable{ 
+	public GameNotLoadedException(String message){ super(message); }
+}
+class GameNotSavedException extends Throwable{
+	public GameNotSavedException(String message){ super(message); }
 }
