@@ -93,7 +93,7 @@ public class Game extends JFrame{
 	}
 	
 	void saveGame() {
-		//tell domain to give game to persistency and to make new file
+		//TODO: tell domain to give game to persistency and to make new file
 		closeGame();
 	}
 	
@@ -123,16 +123,18 @@ public class Game extends JFrame{
 	 * helper method to find filename to send to setLevel
 	 */
 	void loadGame() {
+		//file explorer
+	    //pass path to setLevel
 		JFileChooser fileChooser = new JFileChooser();
 		File pwd = new File(System.getProperty("user.dir"));
 		fileChooser.setCurrentDirectory(pwd);
+		//TODO: will have to add a filter for xml files
+		
 		if (fileChooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
 			File chosen = fileChooser.getSelectedFile();
 			String pathway = chosen.getPath();
 			setLevel(pathway);
 		}
-		//file explorer
-		//pass path to setLevel
 	}
 	
 	/**
@@ -140,7 +142,7 @@ public class Game extends JFrame{
 	 * @param String levelPath; the level to setup for given as pathway
 	 */
 	void setLevel(String levelPath) {
-		/* @Brianna
+		/* persistency domain maybe render ?
 		 * persistency.getLevel(levelPath) which passes the info of the game to domain/me?
 		 * should have Cell[][],list<entities>, next level if any i.e if level 1 then level 2
 		 * would be next. level 2 no next level so home screen. make level in persistency
@@ -150,7 +152,15 @@ public class Game extends JFrame{
 		
 	}
 	
+	void pause() {
+		//TODO: after ping is figured out to temporary stop it
+	}
+	
+	void unpause() {
+		//TODO: unpause
+	}
+	
 	void playLevel() {
-		
+		//TODO: figure out a ping system
 	}
 }
