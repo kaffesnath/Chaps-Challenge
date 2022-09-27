@@ -1,0 +1,33 @@
+package nz.ac.vuw.ecs.swen225.gp7.app;
+
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
+import java.util.HashMap;
+import java.util.Map;
+
+import javax.swing.SwingUtilities;
+
+/**
+ * class to handle the keyListener to allow for user input for the game
+ * taken from Compact project.
+ * @author leona
+ *
+ */
+
+class Keys implements KeyListener {
+  private Map<Integer,Runnable> actionsPressed = new HashMap<>();
+  private Map<Integer,Runnable> actionsReleased = new HashMap<>();
+  public void setAction(int keyCode,Runnable onPressed,Runnable onReleased){
+    actionsPressed.put(keyCode,onPressed);
+    actionsReleased.put(keyCode,onReleased);
+    }
+  public void keyTyped(KeyEvent e){}
+  public void keyPressed(KeyEvent e){
+    assert SwingUtilities.isEventDispatchThread();
+    actionsPressed.getOrDefault(e.getKeyCode(),()->{}).run();
+  }
+  public void keyReleased(KeyEvent e){
+    assert SwingUtilities.isEventDispatchThread();
+    actionsReleased.getOrDefault(e.getKeyCode(),()->{}).run();
+  }
+}
