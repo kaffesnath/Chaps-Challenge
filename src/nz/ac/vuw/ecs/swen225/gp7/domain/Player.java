@@ -11,7 +11,7 @@ import nz.ac.vuw.ecs.swen225.gp7.app.Direction;
  */
 public class Player implements Entity{
 
-	private Direction direction = Direction.Right;
+	private Direction direction;
 	private int x;
 	private int y;
 	private Cell previousCell = null;
