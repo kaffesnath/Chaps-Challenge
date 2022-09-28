@@ -1,4 +1,4 @@
-package nz.ac.vuw.ecs.swen225.gp7.domain;
+package nz.ac.vuw.ecs.swen225.gp7.app;
 
 public enum Direction {
 	None(0,0){},
