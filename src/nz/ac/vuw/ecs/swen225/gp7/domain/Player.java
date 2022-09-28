@@ -76,7 +76,6 @@ public class Player implements Entity{
 
 	@Override
 	public String getType() {
-		// TODO Auto-generated method stub
-		return null;
+		return "Player";
 	}
 }

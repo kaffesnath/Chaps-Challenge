@@ -36,7 +36,7 @@ public class ExitLock implements Cell{
 	@Override
 	public String getType() {
 		// TODO Auto-generated method stub
-		return null;
+		return "ExitLock";
 	}
 
 }

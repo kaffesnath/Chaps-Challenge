@@ -37,6 +37,6 @@ public class Wall implements Cell{
 
 	@Override
 	public String getType() {
-		return null;
+		return "Wall";
 	}
 }
