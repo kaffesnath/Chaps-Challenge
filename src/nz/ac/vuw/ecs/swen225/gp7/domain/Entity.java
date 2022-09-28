@@ -1,5 +1,7 @@
 package nz.ac.vuw.ecs.swen225.gp7.domain;
 
+import nz.ac.vuw.ecs.swen225.gp7.app.Direction;
+
 public interface Entity extends Cell{
 	
 	/**

@@ -6,10 +6,10 @@ import java.util.List;
 
 import org.junit.Test;
 
+import nz.ac.vuw.ecs.swen225.gp7.app.Direction;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Board;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Cell;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Colour;
-import nz.ac.vuw.ecs.swen225.gp7.domain.Direction;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Door;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Free;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Key;
