@@ -1,7 +1,10 @@
 package nz.ac.vuw.ecs.swen225.gp7.recorder;
 import java.io.FileWriter;
+
 import java.io.IOException;
 import java.util.AbstractMap;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -33,7 +36,7 @@ public class Record {
 	 * Because we know the number of seconds in a game, so it will on
 	 */
 	
-	default void ping(Direction move) {
+	public void ping(Direction move) {
 		AbstractMap.SimpleEntry<Integer,Direction> pair = new AbstractMap.SimpleEntry<Integer,T>(pings++,move);
 		moves.add(pair)
 	}
@@ -42,7 +45,7 @@ public class Record {
 	 * Provides an option for app to use to reset recorder when a game starts.
 	 */
 	
-	default void reset() {
+	public void reset() {
 		moves.clear();
 		pings = 0;
 	}
@@ -51,17 +54,17 @@ public class Record {
 	 *  Grabs the filepath and filename that app wants to write to, and writes an xml file with all of the information
 	 */
 
-	default void RecordToXML(String filepath, String fileName) throws ParserConfigurationException, TransformerException {
+	public void RecordToXML(String filepath, String fileName) throws ParserConfigurationException, TransformerException {
 		Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
 		
 		Element rootElement = doc.createElement("moves");
 		
-		for(AbstractMap.SimpleEntry<Integer, String> pair : moves) {
+		for(AbstractMap.SimpleEntry<Integer, Direction> pair : moves) {
 			
 			/**
 			 *	Ensures that a move has been registered if it is going to be saved. This will save space, as we can work out based off the ping number how long to wait
 			 */
-			if(pair.getValue() != Direction.None {
+			if(!pair.getValue().equals(Direction.None)){
 
 				Element pairElement = doc.createElement("pair");
 				Element timeElement = doc.createElement("time");
