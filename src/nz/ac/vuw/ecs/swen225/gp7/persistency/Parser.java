@@ -1,8 +1,8 @@
-package persistency;
+package nz.ac.vuw.ecs.swen225.gp7.persistency;
 
-import domain.Board;
-import domain.Cell;
-import domain.Entity;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Board;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Cell;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Entity;
 import java.util.ArrayList;
 import java.util.Scanner;
 import java.util.regex.Pattern;
@@ -21,7 +21,7 @@ public class Parser {
     public static Board parseFile(Scanner scan){
 
         String tag = scan.next(tagPattern);
-        if(tag.equals())
+        if(tag.equals("")){}
 
         String closeTag = scan.next(closeTagPattern(tag));
 
@@ -32,9 +32,9 @@ public class Parser {
     
 
     private static Cell parseCell(Scanner scan){
-        
 
         String type = scan.next();
+        return null;
     }
 
 }

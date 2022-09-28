@@ -1,4 +1,4 @@
-package persistency;
+package nz.ac.vuw.ecs.swen225.gp7.persistency;
 
 public class Test {
     

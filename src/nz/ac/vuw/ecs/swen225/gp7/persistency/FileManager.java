@@ -1,6 +1,6 @@
 package nz.ac.vuw.ecs.swen225.gp7.persistency;
 
-import domain.Board;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Board;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Scanner;
