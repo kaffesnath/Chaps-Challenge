@@ -7,7 +7,6 @@ public class Door implements Cell{
 	private Colour colour = null;
 	private int x;
 	private int y;
-	final static int SIZE = 32;
 	
 	/**
 	 * 
@@ -23,11 +22,6 @@ public class Door implements Cell{
 		this.colour = colour;
 	}
 	
-	@Override
-	public void draw() {
-		// TODO Auto-generated method stub
-		
-	}
 
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
@@ -59,6 +53,12 @@ public class Door implements Cell{
 	 */
 	public String toString() {
 		return colour+"D_";
+	}
+
+	@Override
+	public String getType() {
+		// TODO Auto-generated method stub
+		return null;
 	}
 
 }

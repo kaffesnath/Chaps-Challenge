@@ -5,7 +5,7 @@ public class Key implements Cell {
 	private Colour colour = null;
 	private int x;
 	private int y;
-	final static int SIZE = 32;
+	
 	/**
 	 * 
 	 * Constructor for the Key class
@@ -16,12 +16,6 @@ public class Key implements Cell {
 		this.colour = colour;
 		this.x = x;
 		this.y = y;
-	}
-	
-	@Override
-	public void draw() {
-		// TODO Auto-generated method stub
-		
 	}
 	
 	@Override
@@ -57,6 +51,11 @@ public class Key implements Cell {
 	
 	public String toString() {
 		return colour.toString() + "K_";
+	}
+
+	@Override
+	public String getType() {
+		return colour.toString()+"_Key";
 	}
 
 }

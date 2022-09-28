@@ -3,11 +3,6 @@ package nz.ac.vuw.ecs.swen225.gp7.domain;
 public interface Cell {
 
 	/**
-	 * Method to draw the current Cell
-	 */
-	public void draw();
-	
-	/**
 	 * Method to check whether entity is able to move onto this cell
 	 * @param board - the board state
  	 * @return - boolean whether it is a valid move
@@ -45,5 +40,7 @@ public interface Cell {
 	 * @return token representing this cell
 	 */
 	public String toString();
+	
+	public String getType();
 	
 }

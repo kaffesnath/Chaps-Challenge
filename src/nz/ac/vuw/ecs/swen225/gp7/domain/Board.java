@@ -2,6 +2,7 @@ package nz.ac.vuw.ecs.swen225.gp7.domain;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 
@@ -23,7 +24,7 @@ public class Board {
 	//number of treasure collected
 	private int treasureChest = 0;
 	
-	private Player player = null;
+	private Optional<Entity> player = null;
 	
 	/**
 	 * 
@@ -34,15 +35,18 @@ public class Board {
 	 * @param ySize - the length of the board in the y direction
 	 * @param entities - a list of entities on the board
 	 */
-	public Board(int totalTreasure, int xSize, int ySize, List<Entity> entities){
-		cells = new Cell[ySize][xSize];
-		//this.entities = entities;
+	public Board(int totalTreasure, Cell[][] board, List<Entity> entities){
+		cells = board;
+		this.entities = entities;
 		this.totalTreasure = totalTreasure;
 		cells[0][0] = new Free(0, 0);
 		//add each of the cells of the board e.g. Cell[y][x] = new Cell();
 		cells[0][0] = new Player(0, 0, cells[0][0]);
-		player = (Player) cells[0][0];
 		
+		player = entities.stream().filter(s-> s instanceof Player)
+				.reduce((x, y) -> {throw new IllegalArgumentException("More than one player");});
+		
+		if(player.isEmpty())throw new IllegalArgumentException("Need a player");
 		cells[0][1] = new Key(1, 0, Colour.Red);
 		cells[1][1] = new Key(1, 1, Colour.Blue);
 		System.out.println(toString());
@@ -59,25 +63,11 @@ public class Board {
 		System.out.println("keys");
 		System.out.println(keys);
 		
-		this.entities = new ArrayList<>();
-		this.entities.add(player);
 		
 	}
-	
-	public void addCell(Cell cell) {
-		
-	}
-	
-	
-	/**
-	 * Method to draw all the cells in the board.
-	 */
-	public void drawAll() {
-		for(int i = 0;i<cells.length; i++) {
-			for(int j = 0; j<cells[i].length;j++) {
-				cells[i][j].draw();
-			}
-		}
+
+	public Player getPlayer() {
+		return (Player) player.get();
 	}
 	
 	/**
@@ -160,7 +150,7 @@ public class Board {
 	 * @param args
 	 */
 	public static void main(String[]args){
-	    Board board = new Board(0, 4, 3, List.of());
+	    Board board = new Board(0, new Cell[3][4], List.of(new Player(0,0, new Free(0, 0))));
 	    System.out.println(board.toString());
 	    
 	    for(int i = 0; i < 2; i++) {
@@ -168,12 +158,12 @@ public class Board {
 	    	System.out.println(board.toString());
 	    }
 	    System.out.println(board.keys);
-	    board.player.setDirection(Direction.Down);
+	    board.getPlayer().setDirection(Direction.Down);
 	    board.ping();
     	System.out.println(board.toString());
     	board.ping();
     	System.out.println(board.toString());
-    	board.player.setDirection(Direction.Up);
+    	board.getPlayer().setDirection(Direction.Up);
     	board.ping();
     	System.out.println(board.toString());
 	  }

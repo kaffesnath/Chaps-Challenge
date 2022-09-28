@@ -4,18 +4,12 @@ public class Exit implements Cell{
 
 	private int x;
 	private int y;
-	final static int SIZE = 32;
 	
 	public Exit(int x, int y) {
 		this.x = x;
 		this.y = y;
 	}
-	
-	@Override
-	public void draw() {
-		// TODO Auto-generated method stub
-		
-	}
+
 
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
@@ -37,6 +31,12 @@ public class Exit implements Cell{
 	@Override
 	public int getY() {
 		return y;
+	}
+
+	@Override
+	public String getType() {
+		// TODO Auto-generated method stub
+		return null;
 	}
 
 }
