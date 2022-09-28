@@ -39,31 +39,13 @@ public class Board {
 		cells = board;
 		this.entities = entities;
 		this.totalTreasure = totalTreasure;
-		cells[0][0] = new Free(0, 0);
 		//add each of the cells of the board e.g. Cell[y][x] = new Cell();
-		cells[0][0] = new Player(0, 0, cells[0][0]);
-		
+
 		player = entities.stream().filter(s-> s instanceof Player)
 				.reduce((x, y) -> {throw new IllegalArgumentException("More than one player");});
 		
-		if(player.isEmpty())throw new IllegalArgumentException("Need a player");
-		cells[0][1] = new Key(1, 0, Colour.Red);
-		cells[1][1] = new Key(1, 1, Colour.Blue);
-		System.out.println(toString());
-		
-		//cells[0][1].act(this);
-		
-		cells[0][2] = new Key(2, 0, Colour.Blue);
-		cells[2][0] = new Key(0, 2, Colour.Red);
-		cells[0][3] = new Wall(3, 0);
-		cells[1][2] = new Free(2, 1);
-		cells[2][2] = new Door(2, 2, Colour.Blue);
-		
-		
-		System.out.println("keys");
-		System.out.println(keys);
-		
-		
+		if(player.isEmpty())throw new IllegalArgumentException("Need a player");	
+		cells[getPlayer().getY()][getPlayer().getX()] = player.get();
 	}
 
 	public Player getPlayer() {

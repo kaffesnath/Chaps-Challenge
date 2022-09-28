@@ -1,0 +1,52 @@
+package test.nz.ac.vuw.ecs.swen225.gp7.domain;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+import java.io.IOException;
+import java.util.List;
+
+import org.junit.Test;
+
+import nz.ac.vuw.ecs.swen225.gp7.domain.Board;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Cell;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Colour;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Direction;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Door;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Free;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Key;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Player;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Wall;
+
+public class DomainTests {
+	
+	//Testing the test
+	@Test public void testValid_01() {
+		String expectedOutput = "|___|___|___|_#_|\n"
+							+ "|   |BK_|_P_|   |\n"
+							+ "|RK_|   |___|   |\n";
+		
+		try {
+			Cell[][] cells = new Cell[3][4];
+			cells[0][1] = new Key(1, 0, Colour.Red);
+			cells[1][1] = new Key(1, 1, Colour.Blue);		
+			cells[0][2] = new Key(2, 0, Colour.Blue);
+			cells[2][0] = new Key(0, 2, Colour.Red);
+			cells[0][3] = new Wall(3, 0);
+			cells[1][2] = new Free(2, 1);
+			cells[2][2] = new Door(2, 2, Colour.Blue);
+			
+			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0))));
+			for(int i = 0; i < 2; i++) {
+		    	board.ping();
+		    }
+		    board.getPlayer().setDirection(Direction.Down);
+		    board.ping();
+	    	board.ping();
+	    	board.getPlayer().setDirection(Direction.Up);
+	    	board.ping();
+			String actualOutput = board.toString();
+			assertEquals(expectedOutput, actualOutput);
+		} catch (Exception e) {
+			fail("test failed because of exception on input");
+		}
+	}
+}
