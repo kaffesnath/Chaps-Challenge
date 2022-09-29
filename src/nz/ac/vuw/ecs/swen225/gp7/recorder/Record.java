@@ -1,6 +1,7 @@
 package nz.ac.vuw.ecs.swen225.gp7.recorder;
 import java.io.FileWriter;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.AbstractMap;
 import java.util.ArrayList;
@@ -16,8 +17,12 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.TransformerException;
 
+
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
+import org.xml.sax.SAXException;
+import org.w3c.dom.Node;
 
 import nz.ac.vuw.ecs.swen225.gp7.app.*;
 import nz.ac.vuw.ecs.swen225.gp7.persistency.*;
@@ -50,6 +55,56 @@ public class Record {
 	public void reset() {
 		moves.clear();
 		pings = 0;
+	}
+	
+	
+	/**
+	 *  This method is for resuming a save file and continue recording when a saved file of an unfinished game beigins being run again
+	 */
+	
+	public void resume(String fileName) {
+		
+		//moves
+		try {
+			pings = moveList.getLength();	
+			/**
+			 *  Grab the file for the unfinished game from recorded files
+			 */
+			File unfinishedReplay = new File(fileName);
+			Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(unfinishedReplay);
+			NodeList moveList = doc.getElementsByTagName("pair");
+			pings = moveList.getLength();	
+			/**
+			 *  Runs through the xml file, and adds all the values back to the moves arrayList
+			 */
+			for(int i = 0; i<pings; i++) {
+				Node moveNode = moveList.item(i);
+				
+				if (moveNode.getNodeType() == Node.ELEMENT_NODE){
+					
+					Element moveElement = (Element) moveNode;
+	
+					try{
+						int ping = Integer.parseInt(pingNode.getElementsByTagName("text").item(0).getTextContent());
+						String moveText = moveNode.getElementsByTagName("move").item(0).getTextContent();
+						
+						AbstractMap.SimpleEntry<Integer,String> pair = new AbstractMap.SimpleEntry<Integer, String>(ping,moveText);
+						moves.add(pair);
+					}
+					catch (NumberFormatException e){
+			            e.printStackTrace();
+			        }
+				}
+			}
+			
+		}
+		catch (IOException e | SAXException e) {
+
+            e.printStackTrace();
+        }
+		
+		//pings = value;
+		
 	}
 	
 	/**
