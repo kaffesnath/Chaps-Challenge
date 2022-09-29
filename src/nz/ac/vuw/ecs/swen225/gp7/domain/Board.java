@@ -43,7 +43,8 @@ public class Board {
 		//Checking For Invalid Player
 		player = entities.stream().filter(s-> s instanceof Player)
 				.reduce((x, y) -> {throw new IllegalArgumentException("More than one player");});
-		if(player.isEmpty())throw new IllegalArgumentException("Need a player");	
+		if(player.isEmpty())throw new IllegalArgumentException("Need a player");
+		
 		cells[getPlayer().getY()][getPlayer().getX()] = player.get();
 	}
 
@@ -136,5 +137,24 @@ public class Board {
 		return board;
 	}
 	
+	/**
+	 * 
+	 * Get the board of cells
+	 * 
+	 * @return cells - 2d array holding the cells for the board
+	 */
+	public Cell[][] getCells(){
+		return this.cells;
+	}
+	
+	/**
+	 * 
+	 * Return immutable copy of the entities list
+	 * 
+	 * @return copy of entities list
+	 */
+	public List<Entity> getEntities(){
+		return List.copyOf(entities);
+	}
 	
 }
