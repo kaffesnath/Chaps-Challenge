@@ -5,7 +5,7 @@ public class InfoField implements Cell{
 	private int y;
 	private String infoText;
 	
-	public InfoField(int x, int y, String text) {
+	public InfoField(int y, int x, String text) {
 		this.x = x;
 		this.y = y;
 		this.infoText = text;
