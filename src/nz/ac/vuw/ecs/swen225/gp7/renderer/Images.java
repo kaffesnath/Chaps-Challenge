@@ -14,7 +14,6 @@ public class Images {
 	}
 	
 	private static BufferedImage load(String name) {
-		System.out.println("img\\" + name + "Tile.png");
 		try {
 			return ImageIO.read(Images.class.getResource("imgs\\" + name + "Tile.png"));
 		} catch (IOException e) { throw new Error(e);}
