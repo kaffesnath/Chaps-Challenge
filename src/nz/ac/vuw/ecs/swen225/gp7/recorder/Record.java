@@ -62,7 +62,7 @@ public class Record {
 	 *  This method is for resuming a save file and continue recording when a saved file of an unfinished game beigins being run again
 	 */
 	
-	public void resume(String fileName) {
+	public void resume(String file) {
 		
 		//moves
 		try {
@@ -70,7 +70,7 @@ public class Record {
 			/**
 			 *  Grab the file for the unfinished game from recorded files
 			 */
-			File unfinishedReplay = new File(fileName);
+			File unfinishedReplay = new File(file);
 			Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(unfinishedReplay);
 			NodeList moveList = doc.getElementsByTagName("pair");
 			pings = moveList.getLength();	
