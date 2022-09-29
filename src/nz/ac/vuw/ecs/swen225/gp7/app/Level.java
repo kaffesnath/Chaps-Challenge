@@ -2,7 +2,7 @@ package nz.ac.vuw.ecs.swen225.gp7.app;
 
 import java.util.List;
 
-import nz.ac.vuw.ecs.swen225.gp7.app.Model;
+
 import nz.ac.vuw.ecs.swen225.gp7.domain.Board;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Cell;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Entity;
@@ -14,13 +14,13 @@ import nz.ac.vuw.ecs.swen225.gp7.domain.Entity;
  * @author leona
  *
  */
-public record Level(Board board, MenuController controller) {
+public record Level(Board board, GameController controller) {
 	public static Level createLevel(Board board, Game game, Runnable complete, Runnable lost, int time) {
 		//add variables aside from cells like what to do on level complete and level lost
 		//set time to passed time
 		//board.setNext(complete);
 		//board.setLost(lost);
 	    //board.setTime(time);
-		return new Level(board, new MenuController(game));
+		return new Level(board, new GameController(game, board.getPlayer()));
 	}
 }
