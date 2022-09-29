@@ -2,7 +2,7 @@ package nz.ac.vuw.ecs.swen225.gp7.app;
 
 import java.util.List;
 
-import nz.ac.vuw.ecs.swen225.gp7.app.Model;
+
 import nz.ac.vuw.ecs.swen225.gp7.domain.Board;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Cell;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Entity;
