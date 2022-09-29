@@ -66,7 +66,6 @@ public class Record {
 		
 		//moves
 		try {
-			pings = moveList.getLength();	
 			/**
 			 *  Grab the file for the unfinished game from recorded files
 			 */
@@ -85,8 +84,8 @@ public class Record {
 					Element moveElement = (Element) moveNode;
 	
 					try{
-						int ping = Integer.parseInt(pingNode.getElementsByTagName("text").item(0).getTextContent());
-						String moveText = moveNode.getElementsByTagName("move").item(0).getTextContent();
+						int ping = Integer.parseInt(moveElement.getElementsByTagName("text").item(0).getTextContent());
+						String moveText = moveElement.getElementsByTagName("move").item(0).getTextContent();
 						
 						AbstractMap.SimpleEntry<Integer,String> pair = new AbstractMap.SimpleEntry<Integer, String>(ping,moveText);
 						moves.add(pair);
@@ -98,7 +97,7 @@ public class Record {
 			}
 			
 		}
-		catch (IOException e | SAXException e) {
+		catch (IOException | SAXException | ParserConfigurationException e) {
 
             e.printStackTrace();
         }
