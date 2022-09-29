@@ -46,4 +46,13 @@ class Keys implements KeyListener {
     	actionsReleased.getOrDefault(e.getKeyCode(),()->{}).run();
     }
   }
+  
+  public void keyPressed(Integer e){
+	    assert SwingUtilities.isEventDispatchThread();
+	    actionsPressed.getOrDefault(e,()->{}).run();
+	  }
+	  public void keyReleased(Integer e){
+	    assert SwingUtilities.isEventDispatchThread();
+	    actionsReleased.getOrDefault(e,()->{}).run();
+	  }
 }

@@ -22,6 +22,8 @@ import javax.swing.Timer;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 import nz.ac.vuw.ecs.swen225.gp7.domain.*;
+import nz.ac.vuw.ecs.swen225.gp7.persistency.FileManager;
+//import nz.ac.vuw.ecs.swen225.gp7.persistency.GameNotLoadedException;
 import nz.ac.vuw.ecs.swen225.gp7.renderer.*;
 
 
@@ -42,7 +44,11 @@ public class Game extends JFrame{
 	private boolean paused = false;
 	
 	//objects to handle keys presses during menu
-	public Keys keys = new Keys();
+	private Keys keys = new Keys();
+	public Keys getKeys() {
+		return keys;
+	}
+	
 	MenuController controls = new MenuController(this);
 	
 	public Game(){
@@ -53,7 +59,10 @@ public class Game extends JFrame{
 	    setVisible(true);
 	    menu();
 	    addWindowListener(new WindowAdapter(){
-	      public void windowClosed(WindowEvent e){endLevel.run();}
+	      public void windowClosed(WindowEvent e){
+	    	  endLevel.run();
+	    	  System.out.println("closed");
+	    	  }
 	    });
 	}
 	
@@ -171,7 +180,7 @@ public class Game extends JFrame{
 		//file explorer
 	    //pass path to setLevel
         String startPath = System.getProperty("user.dir");
-        String pathway = startPath + "//src//levels" + level;
+        String pathway = startPath + "\\src\\levels\\" + level;
         System.out.println("load level: " + level +" here");
         setLevel(pathway);
 	} 
@@ -185,7 +194,7 @@ public class Game extends JFrame{
 	 */
 	public void setLevel(String levelPath) {
 		System.out.println("setLevel called");
-		dummyStart();
+		//dummyStart();
 		/* persistency domain maybe render ?
 		 * persistency.getLevel(levelPath) which passes the info of the game to domain/me?
 		 * should have Cell[][],list<entities>, next level if any i.e if level 1 then level 2
@@ -201,6 +210,15 @@ public class Game extends JFrame{
 		 * playLevel(Level level)
 		 *
 		*/
+		try {
+			Level currentL = FileManager.loadLevel(levelPath, this);
+			System.out.println("tried");
+			playLevel(currentL);
+		} catch (Throwable e) {
+			System.out.println("exception:" + e.toString());
+			// TODO Auto-generated catch block
+			
+		}
 		
 	}
 	
@@ -212,7 +230,36 @@ public class Game extends JFrame{
 		//TODO: unpause
 	}
 	
-	public void playLevel() {
+	public void playLevel(Level level) {
+		System.out.println("playLevel start");
+		JFrame gameScreen = new JFrame();
+		Viewport v = new Viewport(level.board());
+		gameScreen.add(v);
+		gameScreen.addKeyListener(level.controller());
+		
+		gameScreen.setSize(new Dimension(500, 500));
+		gameScreen.setVisible(true);
+		//this.setVisible(false);
+		
+		Timer timer = new Timer(50,unused->{
+		      assert SwingUtilities.isEventDispatchThread();
+		      
+		      level.board().ping();
+		      //System.out.println("X: "+ newL.board().getPlayer().getX() + " Y:" + newL.board().getPlayer().getY());
+		      //System.out.println(newL.board().toString());
+		      v.repaint();
+		});
+		
+		endLevel.run();
+		endLevel=()->{ 
+			timer.stop(); 
+			remove(v); 
+			System.out.println("end run");
+			this.setVisible(true);
+			};
+		//endLevel.run();
+		pack();
+		timer.start();
 		//TODO: figure out a ping system
 		//new viewport().addKeyListener(GameController) from render
 		//timer.start{
@@ -222,6 +269,9 @@ public class Game extends JFrame{
 		//recorder.ping(Direction)
 		//}
 	}
+	
+	
+	
 	
 	public void dummyStart() {
 		System.out.println("dummy called");
@@ -234,22 +284,22 @@ public class Game extends JFrame{
 		//top left
 		c[0][0] = new Wall(0,0);
 		//side left
-		c[1][0] = new Wall(0,1);
-		c[2][0] = new Wall(0,2);
-		c[3][0] = new Wall(0,3);
+		c[1][0] = new Wall(1,0);
+		c[2][0] = new Wall(2,0);
+		c[3][0] = new Wall(3,0);
 		//bottom 
-		c[3][1] = new Wall(1,3);
-		c[3][2] = new Wall(2,3);
+		c[3][1] = new Wall(3,1);
+		c[3][2] = new Wall(3,2);
 		c[3][3] = new Wall(3,3);
 		//top
-		c[0][1] = new Wall(1,0);
-		c[0][2] = new Wall(2,0);
-		c[0][3] = new Wall(3,0);
+		c[0][1] = new Wall(0,1);
+		c[0][2] = new Wall(0,2);
+		c[0][3] = new Wall(0,3);
 		//right
-		c[1][3] = new Wall(3,1);
-		c[2][3] = new Wall(3,2);
+		c[1][3] = new Wall(1,3);
+		c[2][3] = new Wall(2,3);
 		List<Entity> entities = List.of(new Player(1, 1, c[1][1]));
-		Board temp = new Board(1, c, entities);
+		Board temp = new Board(1, c, entities, List.of(), 0);
 		Level newL = Level.createLevel(temp, this, endLevel, endLevel, 1);
 		JFrame gamescreen = new JFrame();
 		Viewport v = new Viewport(newL.board());
@@ -258,16 +308,29 @@ public class Game extends JFrame{
 		
 		gamescreen.setSize(new Dimension(500, 500));
 		gamescreen.setVisible(true);
+		//this.setVisible(false);
+		
+		gamescreen.addWindowListener(new WindowAdapter(){
+		      public void windowClosed(WindowEvent e){
+		    	  System.out.println("yo where the fuck you at");
+		    	  endLevel.run();}
+		    });
+		
 		Timer timer = new Timer(50,unused->{
 		      assert SwingUtilities.isEventDispatchThread();
 		      
 		      newL.board().ping();
-		      System.out.println("X: "+ newL.board().getPlayer().getX() + " Y:" + newL.board().getPlayer().getY());
-		      System.out.println(newL.board().toString());
+		      //System.out.println("X: "+ newL.board().getPlayer().getX() + " Y:" + newL.board().getPlayer().getY());
+		      //System.out.println(newL.board().toString());
 		      v.repaint();
 		});
 		endLevel.run();
-		endLevel=()->{ timer.stop(); remove(v); };
+		endLevel=()->{ 
+			timer.stop(); 
+			remove(v); 
+			System.out.println("end run");
+			this.setVisible(true);
+			};
 		//endLevel.run();
 		pack();
 		timer.start();
