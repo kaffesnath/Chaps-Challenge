@@ -10,6 +10,7 @@ package nz.ac.vuw.ecs.swen225.gp7.domain;
 public enum Colour {
 	Red("R"),
 	Green("G"),
+	Yellow("Y"),
 	Blue("B");
 
 	private final String text;

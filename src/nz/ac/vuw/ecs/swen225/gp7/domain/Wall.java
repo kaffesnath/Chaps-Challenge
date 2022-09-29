@@ -31,7 +31,7 @@ public class Wall implements Cell{
 	}
 
 	public String toString() {
-		return "_#_";
+		return "#";
 	}
 
 
