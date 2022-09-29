@@ -15,8 +15,6 @@ import nz.ac.vuw.ecs.swen225.gp7.domain.Player;
  */
 class GameController extends Keys{
   GameController(Game game, Player p){
-	  //evt.isControlDown() && evt.getKeyCode() == KeyEvent.VK_C
-	  //go directly to domain
       setAction(KeyEvent.VK_W,() -> p.setDirection(Direction.Up),() -> p.setDirection(Direction.None));
       setAction(KeyEvent.VK_S,() -> p.setDirection(Direction.Down),() -> p.setDirection(Direction.None));
       setAction(KeyEvent.VK_A,() -> p.setDirection(Direction.Left),() -> p.setDirection(Direction.None));

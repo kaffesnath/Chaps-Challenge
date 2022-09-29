@@ -115,8 +115,6 @@ public class Game extends JFrame{
 	 * @param The key associated with control
 	 */
 	void handleControlKey(int key) {
-		//check if control is down
-		
 		switch(key) {
 		case KeyEvent.VK_X: closeGame();
 			break;
@@ -177,6 +175,14 @@ public class Game extends JFrame{
 		 * should have Cell[][],list<entities>, next level if any i.e if level 1 then level 2
 		 * would be next. level 2 no next level so home screen. make level in persistency
 		 * return here or return all those separately?
+		 * 
+		 * TODO:
+		 * call load file persistency
+		 * persisitency creates a level object using info taken from save
+		 * persisitency passes level to App
+		 * App then can start playing that level using
+		 * recorder .start(levelPath)
+		 * playLevel(Level level)
 		 *
 		*/
 		
@@ -192,7 +198,12 @@ public class Game extends JFrame{
 	
 	void playLevel() {
 		//TODO: figure out a ping system
+		//new viewport(GameController) from render
+		//send level.board.getPlayer to render?
+		//timer.start{
 		//level.board.ping()
-		//draw(board)
+		//render.draw(level.board)
+		//recorder.ping(Direction)
+		//}
 	}
 }
