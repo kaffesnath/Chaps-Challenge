@@ -7,26 +7,46 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.awt.image.BufferedImage;
 
+import javax.swing.JFrame;
 import javax.swing.JPanel;
 import nz.ac.vuw.ecs.swen225.gp7.domain.*;
 
 
 public class Viewport extends JPanel{
 	private static final long serialVersionUID = 1L;
+	public static final int tileSize = 32;
 	
-	public void drawBoard(Board b) {
-		Cell[][] cells = b.getCells();
+	@Override
+	public void paintComponent(Graphics g) {
+		//Cell[][] cells = b.getCells();
+		Cell[][] cells = {{new Player(0, 0, null), new Wall(0, 1), new Free(0, 2)}, {new Wall(1, 0), new Free(1, 1), new Wall(1, 2)}, {new Free(2, 0), new Wall(2, 1), new Free(2, 2)}};
 		//Draws background of game, first layer is either wall or free tile
 		Stream<Cell> str = Arrays.stream(cells).flatMap(x->Arrays.stream(x));
-		str.forEach(c->drawBackground(c));
+		str.forEach(c->drawBackground(c, g));
+		//Draws item in games, entities and items
+		Stream<Cell> items = Arrays.stream(cells).flatMap(x->Arrays.stream(x));
+		items.forEach(c->drawItems(c, g));
 	}
-	public void drawBackground(Cell c) {
+	public void drawBackground(Cell c, Graphics g) {
 		//if the tile is a wall, draw a wall, else draw a free tile.
 		Boolean b = c.getType().equals("Wall") ? true : false;
-		draw(b ? new Images(c.getType()).img : new Images("Free").img);
+		draw(c, b ? new Images(c.getType()).img : new Images("Free").img, g);
+	}
+	public void drawItems(Cell c, Graphics g) {
+		draw(c, new Images(c.getType()).img, g);
 	}
 	
-	public void draw(BufferedImage img) {
-		
+	public void draw(Cell c, BufferedImage img, Graphics g) {
+		int x = c.getX() * tileSize;
+		int y = c.getY() * tileSize;
+		g.drawImage(img, x, y, null);
+	}
+	
+	public static void main(String[] args) {
+		JFrame j = new JFrame();
+		Viewport p = new Viewport();
+		j.getContentPane().add(p);
+		j.setSize(new Dimension(500, 500));
+		j.setVisible(true);
 	}
 }
