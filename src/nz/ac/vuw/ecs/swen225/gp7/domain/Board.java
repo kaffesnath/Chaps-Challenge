@@ -46,6 +46,7 @@ public class Board {
 		if(player.isEmpty())throw new IllegalArgumentException("Need a player");
 		
 		cells[getPlayer().getY()][getPlayer().getX()] = player.get();
+		System.out.println(this.toString());
 	}
 
 	/**
@@ -126,11 +127,10 @@ public class Board {
 	public String toString() {
 		String board = "";
 		for(int i = 0; i<cells.length;i++) {
-			board += "|";
 			for(int j = 0; j<cells[i].length; j++) {
 				Cell cell = cells[i][j];
-				if(cell!= null)board += cell +"|";
-				else board += "   |";
+				if(cell!= null)board += cell;
+				else board += " ";
 			}
 			board += "\n";
 		}

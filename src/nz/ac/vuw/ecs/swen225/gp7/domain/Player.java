@@ -47,7 +47,7 @@ public class Player implements Entity{
 	}
 	
 	public String toString() {
-		return "_P_";
+		return "P";
 	}
 
 	@Override

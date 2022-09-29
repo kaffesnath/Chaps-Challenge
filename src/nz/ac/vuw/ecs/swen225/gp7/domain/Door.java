@@ -52,7 +52,7 @@ public class Door implements Cell{
 	 * 
 	 */
 	public String toString() {
-		return colour+"D_";
+		return colour.toString();
 	}
 
 	@Override

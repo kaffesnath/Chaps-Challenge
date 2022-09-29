@@ -20,9 +20,9 @@ public class DomainTests {
 	
 	//Testing the test
 	@Test public void testValid_01() {
-		String expectedOutput = "|___|___|___|_#_|\n"
-							+ "|   |BK_|_P_|   |\n"
-							+ "|RK_|   |___|   |\n";
+		String expectedOutput = "___#\n"
+							+ " bP \n"
+							+ "r _ \n";
 		
 		try {
 			Cell[][] cells = new Cell[3][4];
@@ -86,7 +86,7 @@ public class DomainTests {
 	}
 	
 	@Test public void playerMoveNull() {
-		String expectedOutput = "|_P_|   |BD_|\n";
+		String expectedOutput = "P B\n";
 		try {
 			Cell[][] cells = new Cell[1][3];
 			cells[0][2] = new Door(2, 0, Colour.Blue);
