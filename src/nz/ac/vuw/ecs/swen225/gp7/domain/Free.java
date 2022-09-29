@@ -30,7 +30,7 @@ public class Free implements Cell{
 	}
 
 	public String toString() {
-		return "___";
+		return "_";
 	}
 
 	@Override

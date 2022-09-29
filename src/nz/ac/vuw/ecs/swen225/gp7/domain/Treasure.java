@@ -12,8 +12,7 @@ public class Treasure implements Cell{
 
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
-		// TODO Auto-generated method stub
-		return null;
+		return target instanceof Player;
 	}
 
 	@Override
