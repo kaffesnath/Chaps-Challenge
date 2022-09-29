@@ -15,10 +15,15 @@ import nz.ac.vuw.ecs.swen225.gp7.domain.*;
 public class Viewport extends JPanel{
 	private static final long serialVersionUID = 1L;
 	public static final int tileSize = 32;
+	private Board board;
+	
+	public Viewport(Board b) {
+		this.board = b;
+	}
 	
 	@Override
 	public void paintComponent(Graphics g) {
-		//Cell[][] cells = b.getCells();
+		//Cell[][] cells = board.getCells();
 		Cell[][] cells = {{new Player(0, 0, null), new ExitLock(0, 1), new Exit(0, 2)}, {new Key(1, 0, Colour.Red), new Door(1, 1, Colour.Blue), new Treasure(1, 2)}, {new InfoField(2, 0, "Yeah"), new Wall(2, 1), new Free(2, 2)}};
 		//Draws background of game, first layer is either wall or free tile
 		Stream<Cell> str = Arrays.stream(cells).flatMap(x->Arrays.stream(x));
@@ -44,7 +49,7 @@ public class Viewport extends JPanel{
 	
 	public static void main(String[] args) {
 		JFrame j = new JFrame();
-		Viewport p = new Viewport();
+		Viewport p = new Viewport(null);
 		j.getContentPane().add(p);
 		j.setSize(new Dimension(500, 500));
 		j.setVisible(true);
