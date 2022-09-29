@@ -5,5 +5,7 @@ public class Fuzz {
 
     private void generateMove(){}
 
-    public static void main(String args[]){}
+    public static void main(String args[]){
+        System.out.println("This is a branched version");
+    }
 }

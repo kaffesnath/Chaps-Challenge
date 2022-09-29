@@ -1,5 +1,110 @@
 package nz.ac.vuw.ecs.swen225.gp7.recorder;
+import java.io.FileWriter;
+
+import java.io.IOException;
+import java.util.AbstractMap;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+import javax.xml.transform.TransformerException;
+
+
+
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+
+import nz.ac.vuw.ecs.swen225.gp7.app.*;
+import nz.ac.vuw.ecs.swen225.gp7.persistency.*;
 
 public class Record {
+	
+	/**
+	 * Creates a local variable which counts the ammount of pings that happened
+	 * Creates an arraylist which stores a Pair of interger values and moves.
+	 * This is to keep track of the distance inbetween each move, aswell as the order in which they came in.
+	 */
+	int pings = 0; 
+	ArrayList<AbstractMap.SimpleEntry<Integer, Direction>> moves = new ArrayList<>();
+	
+	/**
+	 * Ping is going to be called by app in every ping of app. 
+	 * This means for every time the app updates, a value will be added to move with it's corrosponding ping number.
+	 * Because we know the number of seconds in a game, so it will on
+	 */
+	
+	public void ping(Direction move) {
+		AbstractMap.SimpleEntry<Integer,Direction> pair = new AbstractMap.SimpleEntry<Integer, Direction>(pings++,move);
+		moves.add(pair);
+	}
+	
+	/**
+	 * Provides an option for app to use to reset recorder when a game starts.
+	 */
+	
+	public void reset() {
+		moves.clear();
+		pings = 0;
+	}
+	
+	/**
+	 *  Grabs the filepath and filename that app wants to write to, and writes an xml file with all of the information
+	 */
 
+	public void RecordToXML(String filepath, String fileName) throws ParserConfigurationException, TransformerException {
+		Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+		
+		Element rootElement = doc.createElement("moves");
+		
+		for(AbstractMap.SimpleEntry<Integer, Direction> pair : moves) {
+			
+			/**
+			 *	Ensures that a move has been registered if it is going to be saved. This will save space, as we can work out based off the ping number how long to wait
+			 */
+			if(!pair.getValue().equals(Direction.None)){
+
+				Element pairElement = doc.createElement("pair");
+				Element timeElement = doc.createElement("time");
+				Element moveElement = doc.createElement("move");
+	
+				timeElement.appendChild(doc.createTextNode(String.valueOf(pair.getKey())));
+				moveElement.appendChild(doc.createTextNode(String.valueOf(pair.getValue())));
+				
+				pairElement.appendChild(timeElement);
+				pairElement.appendChild(moveElement);
+				rootElement.appendChild(pairElement);
+			}
+			
+		}
+		doc.appendChild(rootElement);	
+		
+		/**
+		 *	Formats the xml so that it is nice to read
+		 */
+        Transformer transfromer = TransformerFactory.newInstance().newTransformer();
+        transfromer.setOutputProperty(OutputKeys.INDENT, "yes");
+
+        DOMSource source = new DOMSource(doc);
+        try {
+        	/**
+    		 *	Sets the location and name of the xml file
+    		 */
+            FileWriter fos = new FileWriter(filepath + "./" + fileName + ".xml");
+            StreamResult result = new StreamResult(fos);
+            transfromer.transform(source, result);
+
+        } catch (IOException e) {
+
+            e.printStackTrace();
+        }
+	}
+	
 }

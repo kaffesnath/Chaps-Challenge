@@ -1,5 +1,6 @@
 package nz.ac.vuw.ecs.swen225.gp7.domain;
 
+import nz.ac.vuw.ecs.swen225.gp7.app.Direction;
 
 /**
  * 
@@ -10,8 +11,7 @@ package nz.ac.vuw.ecs.swen225.gp7.domain;
  */
 public class Player implements Entity{
 
-	Direction direction = Direction.Right;
-	final static int SIZE = 32;
+	private Direction direction = Direction.Right;
 	private int x;
 	private int y;
 	private Cell previousCell = null;
@@ -22,11 +22,6 @@ public class Player implements Entity{
 		this.previousCell = cell;
 	}
 	
-	@Override
-	public void draw() {
-		// TODO Auto-generated method stub
-		
-	}
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
 		return true;
@@ -77,5 +72,10 @@ public class Player implements Entity{
 	public void setPosition(int x, int y) {
 		this.x = x;
 		this.y = y;
+	}
+
+	@Override
+	public String getType() {
+		return "Player";
 	}
 }
