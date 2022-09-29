@@ -5,7 +5,7 @@ public class Treasure implements Cell{
 	private int x;
 	private int y;
 	
-	public Treasure(int x, int y) {
+	public Treasure(int y, int x) {
 		this.x = x;
 		this.y = y;
 	}

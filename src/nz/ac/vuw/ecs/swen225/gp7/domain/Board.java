@@ -34,19 +34,18 @@ public class Board {
 	 * @param board - the array of cells to act as the board
 	 * @param entities - a list of entities on the board
 	 */
-	public Board(int totalTreasure, Cell[][] board, List<Entity> entities){
+	public Board(int totalTreasure, Cell[][] board, List<Entity> entities, List<Key> keysCollected, int treasureCollected){
 		cells = board;
 		this.entities = entities;
 		this.totalTreasure = totalTreasure;
-		//add each of the cells of the board e.g. Cell[y][x] = new Cell();
+		//add each of the cells of the board e.g. Cell[y][x] = new Cell(y, x);
 
 		//Checking For Invalid Player
 		player = entities.stream().filter(s-> s instanceof Player)
-				.reduce((x, y) -> {throw new IllegalArgumentException("More than one player");});
+				.reduce((x, y) -> {throw new IllegalArgumentException("More th	an one player");});
 		if(player.isEmpty())throw new IllegalArgumentException("Need a player");
 		
 		cells[getPlayer().getY()][getPlayer().getX()] = player.get();
-		System.out.println(this.toString());
 	}
 
 	/**
@@ -82,7 +81,7 @@ public class Board {
 	 * @param cell - cell to be switched
 	 */
 	public void setFreeCell(Cell cell) {
-		cells[cell.getY()][cell.getX()] = new Free(cell.getX(), cell.getY());
+		cells[cell.getY()][cell.getX()] = new Free(cell.getY(), cell.getX());
 	}
 	
 	
@@ -106,15 +105,19 @@ public class Board {
 			//get the next cell that the player is going to move onto
 			Cell nextPosition = cells[x.getY()+x.getDirection().getY()][x.getX()+x.getDirection().getX()];
 			//Pre-Condition Checks
-			if(nextPosition == null)return;
-			if(nextPosition.canMoveOn(this, x) == false)throw new IllegalArgumentException("Player cannot move onto the "+nextPosition.getClass()+" Cell");
-			
+			if(nextPosition == null)nextPosition = cells[x.getY()][x.getX()];
+			try {
+				if(nextPosition.canMoveOn(this, x) == false)throw new IllegalArgumentException("Player cannot move onto the "+nextPosition.getType()+" Cell");
+			}
+			catch(Exception e) {
+				nextPosition = cells[x.getY()][x.getX()];
+			}
 			//perform action of the next cell
 			nextPosition.act(this);
 			//move cells on the board
 			cells[x.getY()][x.getX()] = x.getPreviousCell();
 			x.setPreviousCell(cells[nextPosition.getY()][nextPosition.getX()]); //set the previous cell to what is at the nextPosition
-			x.setPosition(nextPosition.getX(), nextPosition.getY());
+			x.setPosition(nextPosition.getY(), nextPosition.getX());
 			cells[nextPosition.getY()][nextPosition.getX()] = x;
 		});	
 	}

@@ -26,15 +26,15 @@ public class DomainTests {
 		
 		try {
 			Cell[][] cells = new Cell[3][4];
-			cells[0][1] = new Key(1, 0, Colour.Red);
+			cells[0][1] = new Key(0, 1, Colour.Red);
 			cells[1][1] = new Key(1, 1, Colour.Blue);		
-			cells[0][2] = new Key(2, 0, Colour.Blue);
-			cells[2][0] = new Key(0, 2, Colour.Red);
-			cells[0][3] = new Wall(3, 0);
-			cells[1][2] = new Free(2, 1);
+			cells[0][2] = new Key(0, 2, Colour.Blue);
+			cells[2][0] = new Key(2, 0, Colour.Red);
+			cells[0][3] = new Wall(0, 3);
+			cells[1][2] = new Free(1, 2);
 			cells[2][2] = new Door(2, 2, Colour.Blue);
 			
-			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0))));
+			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0))), List.of(), 0);
 			board.getPlayer().setDirection(Direction.Right);
 			for(int i = 0; i < 2; i++) {
 		    	board.ping();
@@ -55,7 +55,7 @@ public class DomainTests {
 		try {
 			Cell[][] cells = new Cell[3][4];
 			
-			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0)), new Player(1,0, new Free(1, 0))));
+			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0)), new Player(1,0, new Free(1, 0))), List.of(), 0);
 			fail("test failed because there are too many players");
 		} catch (Exception e) {
 			return;
@@ -65,23 +65,24 @@ public class DomainTests {
 		try {
 			Cell[][] cells = new Cell[3][4];
 			
-			Board board = new Board(0, cells, List.of());
+			Board board = new Board(0, cells, List.of(), List.of(), 0);
 			fail("test failed because there are no players");
 		} catch (Exception e) {
 			return;
 		}
 	}
 	@Test public void playerHitWall() {
+		String expectedOutput = "P#B\n";
 		try {
 			Cell[][] cells = new Cell[1][3];
-			cells[0][1] = new Wall(1, 0);
-			cells[0][2] = new Door(2, 0, Colour.Blue);
-			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0))));
+			cells[0][1] = new Wall(0, 1);
+			cells[0][2] = new Door(0, 2, Colour.Blue);
+			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0))), List.of(), 0);
 			board.getPlayer().setDirection(Direction.Right);
 			board.ping();
-			fail("test failed because invalid input");
+			assertEquals(expectedOutput, board.toString());
 		} catch (Exception e) {
-			return;
+			fail("test failed because invalid input");
 		}
 	}
 	
@@ -89,8 +90,8 @@ public class DomainTests {
 		String expectedOutput = "P B\n";
 		try {
 			Cell[][] cells = new Cell[1][3];
-			cells[0][2] = new Door(2, 0, Colour.Blue);
-			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0))));
+			cells[0][2] = new Door(0, 2, Colour.Blue);
+			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0))), List.of(), 0);
 			board.getPlayer().setDirection(Direction.Right);
 			board.ping();
 			assertEquals(expectedOutput, board.toString());

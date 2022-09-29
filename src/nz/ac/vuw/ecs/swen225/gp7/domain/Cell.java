@@ -1,5 +1,14 @@
 package nz.ac.vuw.ecs.swen225.gp7.domain;
 
+/**
+ * 
+ * Cell interface that defines a cell
+ * 
+ * Cell is created with (y, x)
+ * 
+ * @author natha
+ *
+ */
 public interface Cell {
 
 	/**

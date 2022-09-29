@@ -5,7 +5,7 @@ public class ExitLock implements Cell{
 	private int x;
 	private int y;
 	
-	public ExitLock(int x, int y) {
+	public ExitLock(int y, int x) {
 		this.x = x;
 		this.y = y;
 	}

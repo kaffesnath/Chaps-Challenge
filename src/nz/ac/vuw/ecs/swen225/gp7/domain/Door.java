@@ -16,7 +16,7 @@ public class Door implements Cell{
 	 * @param y - the y co-ord of the cell
 	 * @param colour - Colour for this door
 	 */
-	public Door(int x, int y, Colour colour) {
+	public Door(int y, int x, Colour colour) {
 		this.x = x;
 		this.y = y;
 		this.colour = colour;
