@@ -27,6 +27,8 @@ public class Door implements Cell{
 	public Boolean canMoveOn(Board board, Entity target) {
 		//find a key in the list with the same colour
 		Optional<Key> key = board.getKeys().stream().filter(k -> k.getColour().equals(colour)).findFirst();
+		//remove the key from the list
+		board.getKeys().removeIf(x->x.equals(key.get()));
 		//check if there is a key and the target is the player
 		return key.isPresent() && target instanceof Player;
 	}

@@ -9,7 +9,7 @@ package nz.ac.vuw.ecs.swen225.gp7.domain;
  */
 public class Player implements Entity{
 
-	private Direction direction;
+	private Direction direction = Direction.None;
 	private int x;
 	private int y;
 	private Cell previousCell = null;

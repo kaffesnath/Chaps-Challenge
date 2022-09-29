@@ -99,4 +99,22 @@ public class DomainTests {
 			return;
 		}
 	}
+	@Test public void loseKey() {
+		String expectedOutput = "__P\n";
+		try {
+			Cell[][] cells = new Cell[1][3];
+			Key key = new Key(0, 1, Colour.Blue);
+			cells[0][1] = key;
+			cells[0][2] = new Door(0, 2, Colour.Blue);
+			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0))), List.of(), 0);
+			board.getPlayer().setDirection(Direction.Right);
+			board.ping();
+			assertEquals(board.getKeys(), List.of(key));
+			board.ping();
+			assertEquals(expectedOutput, board.toString());
+			assertEquals(board.getKeys(), List.of());
+		} catch (Exception e) {
+			fail("test failed because player still has key");
+		}
+	}
 }
