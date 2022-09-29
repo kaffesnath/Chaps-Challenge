@@ -16,9 +16,6 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.TransformerException;
 
-
-
-
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
@@ -33,7 +30,7 @@ public class Record {
 	 * This is to keep track of the distance inbetween each move, aswell as the order in which they came in.
 	 */
 	int pings = 0; 
-	ArrayList<AbstractMap.SimpleEntry<Integer, Direction>> moves = new ArrayList<>();
+	ArrayList<AbstractMap.SimpleEntry<Integer, String>> moves = new ArrayList<>();
 	
 	/**
 	 * Ping is going to be called by app in every ping of app. 
@@ -41,8 +38,8 @@ public class Record {
 	 * Because we know the number of seconds in a game, so it will on
 	 */
 	
-	public void ping(Direction move) {
-		AbstractMap.SimpleEntry<Integer,Direction> pair = new AbstractMap.SimpleEntry<Integer, Direction>(pings++,move);
+	public void ping(String move) {
+		AbstractMap.SimpleEntry<Integer,String> pair = new AbstractMap.SimpleEntry<Integer, String>(pings++,move);
 		moves.add(pair);
 	}
 	
@@ -64,12 +61,12 @@ public class Record {
 		
 		Element rootElement = doc.createElement("moves");
 		
-		for(AbstractMap.SimpleEntry<Integer, Direction> pair : moves) {
+		for(AbstractMap.SimpleEntry<Integer, String> pair : moves) {
 			
 			/**
 			 *	Ensures that a move has been registered if it is going to be saved. This will save space, as we can work out based off the ping number how long to wait
 			 */
-			if(!pair.getValue().equals(Direction.None)){
+			if(!pair.getValue().equals("None")){
 
 				Element pairElement = doc.createElement("pair");
 				Element timeElement = doc.createElement("time");
