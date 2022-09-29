@@ -5,7 +5,7 @@ public class Exit implements Cell{
 	private int x;
 	private int y;
 	
-	public Exit(int x, int y) {
+	public Exit(int y, int x) {
 		this.x = x;
 		this.y = y;
 	}

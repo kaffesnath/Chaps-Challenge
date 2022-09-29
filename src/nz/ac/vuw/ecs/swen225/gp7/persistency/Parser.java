@@ -51,12 +51,12 @@ public class Parser {
                 return Colour.Green;
             case "b":
                 return Colour.Blue;
-            case "y":
+            default:
                 return Colour.Yellow;
         }
     }
 
-    private String parsePattern(Scanner scan, Pattern pattern){
+    private String parsePattern(Scanner scan, Pattern pattern) throws FileFormatException{
         try{
             return scan.next(pattern);
         } catch(InputMismatchException e){
@@ -64,22 +64,22 @@ public class Parser {
         }
     }
 
-    private <T> T parseElement(Scanner scan, String tag, Supplier<T> s){
+    private <T> T parseElement(Scanner scan, String tag, ElementSupplier<T> s) throws FileFormatException{
         parsePattern(scan, openTag(tag));
         T toReturn = s.get();
         parsePattern(scan, closeTag(tag));
         return toReturn;
     }
 
-    private Runnable parseRunnable(Scanner scan, String tag, Game game){
-        parseElement(scan, tag, ()->{
+    private Runnable parseRunnable(Scanner scan, String tag, Game game) throws FileFormatException{
+        return parseElement(scan, tag, ()->{
             Runnable toReturn;
             String action = scan.next(actionPattern);
             if(action.equals("level")){
                 parsePattern(scan, openParen);
                 String filepath = scan.next(Pattern.compile(".*\\)"));
-                filepath = filepath.substring(0, filepath.length() - 1);
-                toReturn = ()->game.setLevel(filepath);
+                final String path = filepath.substring(0, filepath.length() - 1);
+                toReturn = ()->game.setLevel(path);
             } else {
                 toReturn = ()->game.menu();
             }
@@ -92,7 +92,7 @@ public class Parser {
      * @param scan      the scanner for the xml file
      * @param game      the Game object for the level to be loaded into
      */
-    public Level parseFile(Scanner scan, Game game){
+    public Level parseFile(Scanner scan, Game game) throws FileFormatException{
         int time =  parseElement(scan, "time", ()->scan.nextInt());
         Runnable win = parseRunnable(scan, "win", game);
         Runnable lose = parseRunnable(scan, "lose", game);
@@ -111,7 +111,7 @@ public class Parser {
      * @param scan      scanner for xml file being read
      * @return  board   a board object constructed from information from an xml file
      */
-    private Board parseBoard(Scanner scan){
+    private Board parseBoard(Scanner scan) throws FileFormatException{
 
         List<Key> keys = new ArrayList<Key>();
         while(scan.hasNext(openTag("key"))){
@@ -160,11 +160,11 @@ public class Parser {
             constructedEntities.add(entity);
         }
 
-        return new Board(keys, treasureCollected, totalTreasure, cells, entities);
+        return new Board(totalTreasure, cells, constructedEntities, keys, treasureCollected );
 
     }
 
-    private Cell[][] parseCells(Scanner scan, Integer t, Integer k, Integer d){
+    private Cell[][] parseCells(Scanner scan, Integer t, Integer k, Integer d) throws FileFormatException{
 
         //checks
             // count treasure left, add to collected to get total
@@ -190,10 +190,9 @@ public class Parser {
 
     }
 
-    private Cell[] parseRow(Scanner scan, int y){
-        
+    private Cell[] parseRow(Scanner scan, int y) throws FileFormatException{
 
-        parseElement(scan, "row", ()->{
+        return parseElement(scan, "row", ()->{
             int x = 0;
             List<Cell> row = new ArrayList<Cell>();
             while(scan.hasNext(cellPattern)){
@@ -211,7 +210,7 @@ public class Parser {
         });        
     }
     
-    private Cell constructCell(Scanner scan, String flag, int x, int y){
+    private Cell constructCell(Scanner scan, String flag, int x, int y) throws FileFormatException{
         switch(flag){
             case "f":
                 return new Free(x, y);
@@ -230,25 +229,19 @@ public class Parser {
                 return new InfoField(x, y, text);
             case "k":
                 return new Key(x, y, parseColour(scan));
-            case "d":
+            default:
                 return new Door(x, y, parseColour(scan));
         }     
     }
 
-    private Colour parseColour(Scanner scan){
-        String flag = parsePattern(scan, Pattern.compile("[rgby]"));
-        switch(flag){
-            case "r":
-                return Colour.Red;
-            case "g":
-                return Colour.Green;
-            case "b":
-                return Colour.Blue;
-            case "y":
-                return Colour.Yellow;
-        }
+    private Colour parseColour(Scanner scan) throws FileFormatException{
+        return getColour(parsePattern(scan, Pattern.compile("[rgby]")));
     }
 
+}
+
+interface ElementSupplier<T>{
+    public T get() throws FileFormatException;
 }
 
 class FileFormatException extends Exception{

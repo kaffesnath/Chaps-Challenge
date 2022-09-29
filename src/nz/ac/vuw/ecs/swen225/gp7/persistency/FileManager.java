@@ -14,7 +14,7 @@ public class FileManager {
 	 * @param	filepath	the path to the xml file describing the game state
 	 * @return	gameState	an object representing the state of a game
 	 */
-	public static Level loadLevel(String filepath, Game game) throws GameNotLoadedException{
+	public static Level loadLevel(String filepath, Game game) throws GameNotLoadedException, FileFormatException{
 		// locate file, give sufficient errors if failure
 		File file = new File(filepath);
 		Parser parser = new Parser();
