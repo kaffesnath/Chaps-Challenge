@@ -33,6 +33,7 @@ public class Parser {
     static Pattern actionPattern = Pattern.compile("menu|level");
     static Pattern entityPattern = Pattern.compile("player|actor");
     static Pattern cellPattern = Pattern.compile("[1-9]*(k[rgby]|d[rgby]|f|w|t|i\\([A-Za-z \\.]*\\)|l|e)");
+    static Pattern colourPattern = Pattern.compile("[rgby]");
     
     private Pattern openTag(String tag){
         return Pattern.compile(String.format("<%s>", tag));
@@ -40,6 +41,19 @@ public class Parser {
 
     private Pattern closeTag(String tag){
         return Pattern.compile(String.format("<\\%s>", tag));
+    }
+
+    private Colour getColour(String col){
+        switch(col){
+            case "r":
+                return Colour.Red;
+            case "g":
+                return Colour.Green;
+            case "b":
+                return Colour.Blue;
+            case "y":
+                return Colour.Yellow;
+        }
     }
 
     private String parsePattern(Scanner scan, Pattern pattern){
@@ -99,12 +113,15 @@ public class Parser {
      */
     private Board parseBoard(Scanner scan){
 
-        String[] collectables = parseElement(scan, "collectables", ()->{
-            String data = parsePattern(scan, Pattern.compile("[1-9]+,[1-9]+"));
-            return data.split(",");
-        });
-        int keysCollected = Integer.parseInt(collectables[0]);
-        int treasureCollected = Integer.parseInt(collectables[1]);
+        List<Key> keys = new ArrayList<Key>();
+        while(scan.hasNext(openTag("key"))){
+            keys.add(new Key(-1, -1, parseElement(scan, "key", ()->{
+                String colour = parsePattern(scan, colourPattern);
+                return getColour(colour);
+            })));
+        }
+
+        int treasureCollected = scan.nextInt();
         Integer totalTreasure = treasureCollected;
 
         HashMap<int[], String> entities = new HashMap<int[], String>();
@@ -112,11 +129,11 @@ public class Parser {
         while(scan.hasNext(openTag("entity"))){
             scan.next(openTag("entity"));
             String type = scan.next(entityPattern);
-            scan.next("(");
+            parsePattern(scan, openParen);
             int x = scan.nextInt();
-            scan.next(",");
+            parsePattern(scan, Pattern.compile(","));
             int y = scan.nextInt();
-            scan.next(")");
+            parsePattern(scan, closeParen);
             int[] coords = {x, y};
             entities.put(coords, type);   
         }
@@ -143,10 +160,9 @@ public class Parser {
             constructedEntities.add(entity);
         }
 
-        return new Board(keysCollected, treasureCollected, totalTreasure, cells, entities);
+        return new Board(keys, treasureCollected, totalTreasure, cells, entities);
 
     }
-
 
     private Cell[][] parseCells(Scanner scan, Integer t, Integer k, Integer d){
 

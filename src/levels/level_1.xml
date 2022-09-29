@@ -1,7 +1,7 @@
 <time>60</time>
 <win>level(filepath)</win>
 <lose>menu</lose>
-<collectables>0,0</collectables>
+<treasure>0</treasure>
 <entity>player(7,7)</entity>
 <cells>
 	<row>15f</row>
