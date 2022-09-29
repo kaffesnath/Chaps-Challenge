@@ -44,9 +44,4 @@ public class FileManager {
 
 }
 
-class GameNotLoadedException extends Throwable{ 
-	public GameNotLoadedException(String message){ super(message); }
-}
-class GameNotSavedException extends Throwable{
-	public GameNotSavedException(String message){ super(message); }
-}
+

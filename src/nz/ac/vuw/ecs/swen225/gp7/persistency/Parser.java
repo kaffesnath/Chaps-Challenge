@@ -246,6 +246,3 @@ interface ElementSupplier<T>{
     public T get() throws FileFormatException;
 }
 
-class FileFormatException extends Exception{
-    public FileFormatException(String msg){ super(msg); }
-}
