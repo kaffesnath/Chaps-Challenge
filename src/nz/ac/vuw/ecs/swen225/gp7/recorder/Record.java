@@ -23,6 +23,7 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import nz.ac.vuw.ecs.swen225.gp7.app.*;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Direction;
 import nz.ac.vuw.ecs.swen225.gp7.persistency.*;
 
 public class Record {

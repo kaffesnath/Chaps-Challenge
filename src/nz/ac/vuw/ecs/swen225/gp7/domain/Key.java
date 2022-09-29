@@ -50,7 +50,7 @@ public class Key implements Cell {
 	}
 	
 	public String toString() {
-		return colour.toString() + "K_";
+		return colour.toString().toLowerCase();
 	}
 
 	@Override
