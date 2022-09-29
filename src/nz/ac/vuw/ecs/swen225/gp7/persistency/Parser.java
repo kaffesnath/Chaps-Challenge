@@ -107,7 +107,7 @@ public class Parser {
         int treasureCollected = Integer.parseInt(collectables[1]);
         Integer totalTreasure = treasureCollected;
 
-        HashMap<String, int[]> entities = new HashMap<String, int[]>();
+        HashMap<int[], String> entities = new HashMap<int[], String>();
 
         while(scan.hasNext(openTag("entity"))){
             scan.next(openTag("entity"));
@@ -118,19 +118,41 @@ public class Parser {
             int y = scan.nextInt();
             scan.next(")");
             int[] coords = {x, y};
-            entities.put(type, coords);   
+            entities.put(coords, type);   
         }
 
-         //checks
-            // count treasure left, add to collected to get total
-            // check remaining doors & keys are the same
         Integer keyCount = 0;
         Integer doorCount = 0;
         Cell[][] cells = parseCells(scan, totalTreasure, keyCount, doorCount);
+
+        List<Entity> constructedEntities = new ArrayList<Entity>();
+        for(int[] coords : entities.keySet()){
+            int x = coords[0];
+            int y = coords[1];
+
+            Entity entity;
+            String type = entities.get(coords);
+            
+            if(type.equals("player")){
+                entity = new Player(x, y, cells[x][y]);
+            } else {
+                entity = new Player(x, y, cells[x][y]);
+            }
+
+            cells[coords[0]][coords[1]] = entity;
+            constructedEntities.add(entity);
+        }
+
+        return new Board(keysCollected, treasureCollected, totalTreasure, cells, entities);
+
     }
 
 
     private Cell[][] parseCells(Scanner scan, Integer t, Integer k, Integer d){
+
+        //checks
+            // count treasure left, add to collected to get total
+            // check remaining doors & keys are the same
         
         int y = 0;
         Cell[] row = parseRow(scan, y);        
@@ -147,6 +169,9 @@ public class Parser {
             cells.add(row);
             y++;
         }
+
+        return (Cell[][]) cells.toArray();
+
     }
 
     private Cell[] parseRow(Scanner scan, int y){
@@ -185,6 +210,7 @@ public class Parser {
             case "i":
                 parsePattern(scan, openParen);
                 String text = parsePattern(scan, Pattern.compile(".*\\)"));
+                text = text.substring(0, text.length() - 1);
                 return new InfoField(x, y, text);
             case "k":
                 return new Key(x, y, parseColour(scan));
