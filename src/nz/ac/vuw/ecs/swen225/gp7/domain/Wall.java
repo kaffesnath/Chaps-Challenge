@@ -4,20 +4,13 @@ public class Wall implements Cell{
 
 	private int x;
 	private int y;
-	final static int SIZE = 32;
 	
 	
-	public Wall(int x, int y) {
+	public Wall(int y, int x) {
 		this.x = x;
 		this.y = y;
 	}
 	
-	
-	@Override
-	public void draw() {
-		// TODO Auto-generated method stub
-		
-	}
 
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
@@ -38,6 +31,12 @@ public class Wall implements Cell{
 	}
 
 	public String toString() {
-		return "_#_";
+		return "#";
+	}
+
+
+	@Override
+	public String getType() {
+		return "Wall";
 	}
 }

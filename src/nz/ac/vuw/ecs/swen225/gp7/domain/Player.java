@@ -1,6 +1,5 @@
 package nz.ac.vuw.ecs.swen225.gp7.domain;
 
-
 /**
  * 
  * Player class represents the chap playable character that is controlled by the user.
@@ -10,23 +9,17 @@ package nz.ac.vuw.ecs.swen225.gp7.domain;
  */
 public class Player implements Entity{
 
-	Direction direction = Direction.Right;
-	final static int SIZE = 32;
+	private Direction direction = Direction.None;
 	private int x;
 	private int y;
 	private Cell previousCell = null;
 	
-	public Player(int x, int y, Cell cell) {
+	public Player(int y, int x, Cell cell) {
 		this.x = x;
 		this.y = y;
 		this.previousCell = cell;
 	}
 	
-	@Override
-	public void draw() {
-		// TODO Auto-generated method stub
-		
-	}
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
 		return true;
@@ -54,7 +47,7 @@ public class Player implements Entity{
 	}
 	
 	public String toString() {
-		return "_P_";
+		return "P";
 	}
 
 	@Override
@@ -74,8 +67,13 @@ public class Player implements Entity{
 	}
 
 	@Override
-	public void setPosition(int x, int y) {
+	public void setPosition(int y, int x) {
 		this.x = x;
 		this.y = y;
+	}
+
+	@Override
+	public String getType() {
+		return "Player";
 	}
 }

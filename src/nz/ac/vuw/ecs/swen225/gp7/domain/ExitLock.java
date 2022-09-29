@@ -4,18 +4,12 @@ public class ExitLock implements Cell{
 
 	private int x;
 	private int y;
-	final static int SIZE = 32;
 	
-	public ExitLock(int x, int y) {
+	public ExitLock(int y, int x) {
 		this.x = x;
 		this.y = y;
 	}
 	
-	@Override
-	public void draw() {
-		// TODO Auto-generated method stub
-		
-	}
 
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
@@ -37,6 +31,11 @@ public class ExitLock implements Cell{
 	@Override
 	public int getY() {
 		return y;
+	}
+
+	@Override
+	public String getType() {
+		return "ExitLock";
 	}
 
 }

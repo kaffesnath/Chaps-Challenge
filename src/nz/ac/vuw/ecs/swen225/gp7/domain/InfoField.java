@@ -4,18 +4,11 @@ public class InfoField implements Cell{
 	private int x;
 	private int y;
 	private String infoText;
-	final static int SIZE = 32;
 	
-	public InfoField(int x, int y, String text) {
+	public InfoField(int y, int x, String text) {
 		this.x = x;
 		this.y = y;
 		this.infoText = text;
-	}
-	
-	@Override
-	public void draw() {
-		// TODO Auto-generated method stub
-		
 	}
 
 	@Override
@@ -40,6 +33,12 @@ public class InfoField implements Cell{
 
 	public String toString() {
 		return "_I_";
+	}
+
+	@Override
+	public String getType() {
+		// TODO Auto-generated method stub
+		return "InfoField";
 	}
 	
 }

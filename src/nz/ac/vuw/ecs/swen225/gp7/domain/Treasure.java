@@ -4,23 +4,15 @@ public class Treasure implements Cell{
 
 	private int x;
 	private int y;
-	final static int SIZE = 32;
 	
-	public Treasure(int x, int y) {
+	public Treasure(int y, int x) {
 		this.x = x;
 		this.y = y;
-	}
-	
-	@Override
-	public void draw() {
-		// TODO Auto-generated method stub
-		
 	}
 
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
-		// TODO Auto-generated method stub
-		return null;
+		return target instanceof Player;
 	}
 
 	@Override
@@ -37,6 +29,11 @@ public class Treasure implements Cell{
 	@Override
 	public int getY() {
 		return y;
+	}
+
+	@Override
+	public String getType() {
+		return "Treasure";
 	}
 
 	

@@ -1,12 +1,16 @@
 package nz.ac.vuw.ecs.swen225.gp7.domain;
 
+/**
+ * 
+ * Cell interface that defines a cell
+ * 
+ * Cell is created with (y, x)
+ * 
+ * @author natha
+ *
+ */
 public interface Cell {
 
-	/**
-	 * Method to draw the current Cell
-	 */
-	public void draw();
-	
 	/**
 	 * Method to check whether entity is able to move onto this cell
 	 * @param board - the board state
@@ -45,5 +49,7 @@ public interface Cell {
 	 * @return token representing this cell
 	 */
 	public String toString();
+	
+	public String getType();
 	
 }
