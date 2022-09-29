@@ -1,5 +1,6 @@
 package nz.ac.vuw.ecs.swen225.gp7.persistency;
 
+import nz.ac.vuw.ecs.swen225.gp7.app.Game;
 import nz.ac.vuw.ecs.swen225.gp7.app.Level;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -13,13 +14,13 @@ public class FileManager {
 	 * @param	filepath	the path to the xml file describing the game state
 	 * @return	gameState	an object representing the state of a game
 	 */
-	public static Level loadGame(String filepath) throws GameNotLoadedException{
+	public static Level loadLevel(String filepath, Game game) throws GameNotLoadedException{
 		// locate file, give sufficient errors if failure
 		File file = new File(filepath);
 		Parser parser = new Parser();
 		try {
             Scanner scan = new Scanner(file);
-			return parser.parseFile(scan);
+			return parser.parseFile(scan, game);
         } catch(FileNotFoundException e) {
             throw new GameNotLoadedException("Couldn't find file");
         }
@@ -31,7 +32,7 @@ public class FileManager {
 	 * @param	gameState	the current state of the game to be saved
 	 * @return	filepath	the path to the xml file describing the state of the given game
 	 */
-	public static String saveGame(Board game) {
+	public static String saveGame(String filepath, Level level) {
 		// create a file at the specified location
 
 		// write data to file, calling smaller methods

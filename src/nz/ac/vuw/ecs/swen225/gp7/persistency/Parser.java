@@ -4,18 +4,32 @@ import nz.ac.vuw.ecs.swen225.gp7.app.Game;
 import nz.ac.vuw.ecs.swen225.gp7.app.Level;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Board;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Cell;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Colour;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Door;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Entity;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Exit;
+import nz.ac.vuw.ecs.swen225.gp7.domain.ExitLock;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Free;
+import nz.ac.vuw.ecs.swen225.gp7.domain.InfoField;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Key;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Player;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Treasure;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Wall;
+
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 
 public class Parser {
 
-    static Pattern detailPattern = Pattern.compile("\\(.*\\)");
+
+    static Pattern openParen = Pattern.compile("(");
+    static Pattern closeParen = Pattern.compile(")");
     static Pattern actionPattern = Pattern.compile("menu|level");
     static Pattern entityPattern = Pattern.compile("player|actor");
     static Pattern cellPattern = Pattern.compile("[1-9]*(k[rgby]|d[rgby]|f|w|t|i\\([A-Za-z \\.]*\\)|l|e)");
@@ -23,51 +37,52 @@ public class Parser {
     private Pattern openTag(String tag){
         return Pattern.compile(String.format("<%s>", tag));
     }
+
     private Pattern closeTag(String tag){
-        return Pattern.compile(String.format("</%s>", tag));
+        return Pattern.compile(String.format("<\\%s>", tag));
     }
 
-    private Runnable parseRunnable(Scanner scan, Game game, String tag){
-        Runnable toReturn;
-        scan.next(openTag(tag));
-        String action = scan.next(actionPattern);
-        if(action.equals("level")){
-            String filepath = scan.next(detailPattern);
-            toReturn = ()->game.setLevel(filepath);
-        } else {
-            toReturn = ()->game.menu();
+    private String parsePattern(Scanner scan, Pattern pattern){
+        try{
+            return scan.next(pattern);
+        } catch(InputMismatchException e){
+            throw new FileFormatException("expected '" + pattern + "'");
         }
+    }
+
+    private <T> T parseElement(Scanner scan, String tag, Supplier<T> s){
+        parsePattern(scan, openTag(tag));
+        T toReturn = s.get();
+        parsePattern(scan, closeTag(tag));
         return toReturn;
     }
 
+    private Runnable parseRunnable(Scanner scan, String tag, Game game){
+        parseElement(scan, tag, ()->{
+            Runnable toReturn;
+            String action = scan.next(actionPattern);
+            if(action.equals("level")){
+                parsePattern(scan, openParen);
+                String filepath = scan.next(Pattern.compile(".*\\)"));
+                filepath = filepath.substring(0, filepath.length() - 1);
+                toReturn = ()->game.setLevel(filepath);
+            } else {
+                toReturn = ()->game.menu();
+            }
+            return toReturn;
+        });        
+    }
 
     /*
      * Creates a Level object from an xml file
-     * may have to pass in game if required for level constructor
+     * @param scan      the scanner for the xml file
+     * @param game      the Game object for the level to be loaded into
      */
-    private Level parseFile(Scanner scan, Game game){
-
-        int time;
-        Runnable win;
-        Runnable lose;
-
-        //String tag = scan.next(tagPattern);
-        //String closeTag = scan.next(closeTagPattern(tag));
-
-        scan.next(openTag("time"));
-        time = scan.nextInt();
-        scan.next(closeTag("time"));
-
-        win = parseRunnable(scan, game, "win");
-        lose = parseRunnable(scan, game, "lose");
-
-        // create board
-            // keys collected, treasure collected, total treasure
-            // entities
-            // cells
+    public Level parseFile(Scanner scan, Game game){
+        int time =  parseElement(scan, "time", ()->scan.nextInt());
+        Runnable win = parseRunnable(scan, "win", game);
+        Runnable lose = parseRunnable(scan, "lose", game);
         Board board = parseBoard(scan);
-
-
         return Level.createLevel(board, game, win, lose, time);
     }
 
@@ -83,27 +98,16 @@ public class Parser {
      * @return  board   a board object constructed from information from an xml file
      */
     private Board parseBoard(Scanner scan){
-        // keys collected
-        // treasure collected
-        // treasure total
-            // just count as adding cells?
-            // would be counted + collected
 
-        // should also check keys left == doors left
+        String[] collectables = parseElement(scan, "collectables", ()->{
+            String data = parsePattern(scan, Pattern.compile("[1-9]+,[1-9]+"));
+            return data.split(",");
+        });
+        int keysCollected = Integer.parseInt(collectables[0]);
+        int treasureCollected = Integer.parseInt(collectables[1]);
+        Integer totalTreasure = treasureCollected;
 
-        // entites list - use <entity> tag?
-
-        // cells - <row> containing series of flags
-
-        int keysCollected;
-        int treasureCollected;
         HashMap<String, int[]> entities = new HashMap<String, int[]>();
-
-        scan.next(openTag("collectabiles"));
-        keysCollected = scan.nextInt();
-        scan.next(",");
-        treasureCollected = scan.nextInt();
-        scan.next(closeTag("collectibles"));
 
         while(scan.hasNext(openTag("entity"))){
             scan.next(openTag("entity"));
@@ -116,34 +120,95 @@ public class Parser {
             int[] coords = {x, y};
             entities.put(type, coords);   
         }
-        Cell[][] cells = parseCells(scan);
 
-
+         //checks
+            // count treasure left, add to collected to get total
+            // check remaining doors & keys are the same
+        Integer keyCount = 0;
+        Integer doorCount = 0;
+        Cell[][] cells = parseCells(scan, totalTreasure, keyCount, doorCount);
     }
 
 
-    private Cell[][] parseCells(Scanner scan){
-        // check that each row has same num entries (fill in at end if not?)
+    private Cell[][] parseCells(Scanner scan, Integer t, Integer k, Integer d){
+        
+        int y = 0;
+        Cell[] row = parseRow(scan, y);        
+        int gridWidth = row.length;
+        List<Cell[]> cells = new ArrayList<Cell[]>();
+        cells.add(row);
+        y++;
+    
         while(scan.hasNext(openTag("row"))){
-            parseRow(scan);
+            row = parseRow(scan, y);
+            if(row.length != gridWidth){
+                throw new FileFormatException("inconsistent row lengths");
+            }
+            cells.add(row);
+            y++;
         }
     }
 
-    private Cell[] parseRow(Scanner scan){
-        scan.next(openTag("row"));
-        while(scan.hasNext(cellPattern)){
-            parseCell(scan);
-        }
-        scan.next(closeTag("row"));
+    private Cell[] parseRow(Scanner scan, int y){
+        
+
+        parseElement(scan, "row", ()->{
+            int x = 0;
+            List<Cell> row = new ArrayList<Cell>();
+            while(scan.hasNext(cellPattern)){
+                int repeat = 1;
+                if(scan.hasNextInt()){
+                    repeat = scan.nextInt();
+                }
+                String flag = parsePattern(scan, cellPattern);
+                for(int i = 0; i < repeat; i++){
+                    row.add(constructCell(scan, flag, x, y));
+                }
+                x++;
+            }
+            return (Cell[]) row.toArray();
+        });        
     }
     
-    private Cell parseCell(Scanner scan){
-        // get token
-            // if token is number
-                // get next token, parse cell with that token n times
-            // else if token is letter
-                // parse cell with that token
-            // else throw error
+    private Cell constructCell(Scanner scan, String flag, int x, int y){
+        switch(flag){
+            case "f":
+                return new Free(x, y);
+            case "w":
+                return new Wall(x, y);
+            case "t":
+                return new Treasure(x, y);
+            case "e":
+                return new Exit(x, y);
+            case "l":
+                return new ExitLock(x, y);
+            case "i":
+                parsePattern(scan, openParen);
+                String text = parsePattern(scan, Pattern.compile(".*\\)"));
+                return new InfoField(x, y, text);
+            case "k":
+                return new Key(x, y, parseColour(scan));
+            case "d":
+                return new Door(x, y, parseColour(scan));
+        }     
     }
 
+    private Colour parseColour(Scanner scan){
+        String flag = parsePattern(scan, Pattern.compile("[rgby]"));
+        switch(flag){
+            case "r":
+                return Colour.Red;
+            case "g":
+                return Colour.Green;
+            case "b":
+                return Colour.Blue;
+            case "y":
+                return Colour.Yellow;
+        }
+    }
+
+}
+
+class FileFormatException extends Exception{
+    public FileFormatException(String msg){ super(msg); }
 }
