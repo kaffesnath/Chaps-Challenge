@@ -42,7 +42,11 @@ public class Game extends JFrame{
 	private boolean paused = false;
 	
 	//objects to handle keys presses during menu
-	public Keys keys = new Keys();
+	private Keys keys = new Keys();
+	public Keys getKeys() {
+		return keys;
+	}
+	
 	MenuController controls = new MenuController(this);
 	
 	public Game(){
@@ -53,7 +57,10 @@ public class Game extends JFrame{
 	    setVisible(true);
 	    menu();
 	    addWindowListener(new WindowAdapter(){
-	      public void windowClosed(WindowEvent e){endLevel.run();}
+	      public void windowClosed(WindowEvent e){
+	    	  endLevel.run();
+	    	  System.out.println("closed");
+	    	  }
 	    });
 	}
 	
@@ -223,6 +230,9 @@ public class Game extends JFrame{
 		//}
 	}
 	
+	
+	
+	
 	public void dummyStart() {
 		System.out.println("dummy called");
 		Cell[][] c = new Cell[4][4]; 
@@ -258,16 +268,29 @@ public class Game extends JFrame{
 		
 		gamescreen.setSize(new Dimension(500, 500));
 		gamescreen.setVisible(true);
+		this.setVisible(false);
+		
+		gamescreen.addWindowListener(new WindowAdapter(){
+		      public void windowClosed(WindowEvent e){
+		    	  System.out.println("yo where the fuck you at");
+		    	  endLevel.run();}
+		    });
+		
 		Timer timer = new Timer(50,unused->{
 		      assert SwingUtilities.isEventDispatchThread();
 		      
 		      newL.board().ping();
-		      System.out.println("X: "+ newL.board().getPlayer().getX() + " Y:" + newL.board().getPlayer().getY());
-		      System.out.println(newL.board().toString());
+		      //System.out.println("X: "+ newL.board().getPlayer().getX() + " Y:" + newL.board().getPlayer().getY());
+		      //System.out.println(newL.board().toString());
 		      v.repaint();
 		});
 		endLevel.run();
-		endLevel=()->{ timer.stop(); remove(v); };
+		endLevel=()->{ 
+			timer.stop(); 
+			remove(v); 
+			System.out.println("end run");
+			this.setVisible(true);
+			};
 		//endLevel.run();
 		pack();
 		timer.start();
