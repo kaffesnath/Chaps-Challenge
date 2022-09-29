@@ -23,7 +23,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 
 import nz.ac.vuw.ecs.swen225.gp7.domain.*;
 import nz.ac.vuw.ecs.swen225.gp7.persistency.FileManager;
-import nz.ac.vuw.ecs.swen225.gp7.persistency.GameNotLoadedException;
+//import nz.ac.vuw.ecs.swen225.gp7.persistency.GameNotLoadedException;
 import nz.ac.vuw.ecs.swen225.gp7.renderer.*;
 
 
@@ -180,7 +180,7 @@ public class Game extends JFrame{
 		//file explorer
 	    //pass path to setLevel
         String startPath = System.getProperty("user.dir");
-        String pathway = startPath + "//src//levels" + level;
+        String pathway = startPath + "\\src\\levels\\" + level;
         System.out.println("load level: " + level +" here");
         setLevel(pathway);
 	} 
@@ -212,8 +212,10 @@ public class Game extends JFrame{
 		*/
 		try {
 			Level currentL = FileManager.loadLevel(levelPath, this);
+			System.out.println("tried");
 			playLevel(currentL);
-		} catch (Exception e) {
+		} catch (Throwable e) {
+			System.out.println("exception:" + e.toString());
 			// TODO Auto-generated catch block
 			
 		}
@@ -229,6 +231,7 @@ public class Game extends JFrame{
 	}
 	
 	public void playLevel(Level level) {
+		System.out.println("playLevel start");
 		JFrame gameScreen = new JFrame();
 		Viewport v = new Viewport(level.board());
 		gameScreen.add(v);
