@@ -28,11 +28,11 @@ import java.util.regex.Pattern;
 public class Parser {
 
 
-    static Pattern openParen = Pattern.compile("(");
-    static Pattern closeParen = Pattern.compile(")");
+    static Pattern openParen = Pattern.compile("\\(");
+    static Pattern closeParen = Pattern.compile("\\)");
     static Pattern actionPattern = Pattern.compile("menu|level");
     static Pattern entityPattern = Pattern.compile("player|actor");
-    static Pattern cellPattern = Pattern.compile("[1-9]*(k[rgby]|d[rgby]|f|w|t|i\\([A-Za-z \\.]*\\)|l|e)");
+    static Pattern cellPattern = Pattern.compile("[0-9]*(k[rgby]|d[rgby]|f|w|t|i\\([A-Za-z \\.]*\\)|l|e)");
     static Pattern colourPattern = Pattern.compile("[rgby]");
     
     private Pattern openTag(String tag){
