@@ -1,6 +1,7 @@
 package nz.ac.vuw.ecs.swen225.gp7.app;
 
 import java.awt.BorderLayout;
+
 import java.awt.Dimension;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
@@ -17,6 +18,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
+import javax.swing.filechooser.FileNameExtensionFilter;
+
 
 public class Game extends JFrame{
 	/**
@@ -27,7 +30,16 @@ public class Game extends JFrame{
 	//runnable to close levels
 	Runnable endLevel = ()->{};
 	
+	//level pathway constants
+	private final String LEVEL1 = "level_1.xml";
+	private final String LEVEL2 = "level_2.xml";
+	
+	Keys keys = new Keys();
+	MenuController controls = new MenuController(this);
+	
 	Game(){
+		this.addKeyListener(controls);
+	    this.setFocusable(true);
 		assert SwingUtilities.isEventDispatchThread();
 	    setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 	    setVisible(true);
@@ -76,7 +88,7 @@ public class Game extends JFrame{
 	     };
 	     
 	     //start always starts level 1, later might be from last load?
-	     start.addActionListener(e->setLevel("level1")); //setLevel(1) string "1" and for load "filename"
+	     start.addActionListener(e->loadGame(LEVEL1)); //setLevel(1) string "1" and for load "filename"
 	     //quit always exits the program
 	     quit.addActionListener(e -> closeGame());
 	     
@@ -94,6 +106,7 @@ public class Game extends JFrame{
 	
 	void saveGame() {
 		//TODO: tell domain to give game to persistency and to make new file
+		System.out.println("save game here");
 		closeGame();
 	}
 	
@@ -101,22 +114,22 @@ public class Game extends JFrame{
 	 * handle special control + key inputs 
 	 * @param The key associated with control
 	 */
-	void handleControlKey(KeyEvent key) {
+	void handleControlKey(int key) {
 		//check if control is down
-		if(key.isControlDown()) {
-			switch(key.getKeyCode()) {
-			case KeyEvent.VK_X: closeGame();
-				break;
-			case KeyEvent.VK_S: saveGame();
-				break;
-			case KeyEvent.VK_R: loadGame();
-				break;
-			case KeyEvent.VK_1: setLevel("1");
-				break;
-			case KeyEvent.VK_2: setLevel("2");
-				break;
-			}
+		
+		switch(key) {
+		case KeyEvent.VK_X: closeGame();
+			break;
+		case KeyEvent.VK_S: saveGame();
+			break;
+		case KeyEvent.VK_R: loadGame();
+			break;
+		case KeyEvent.VK_1: loadGame(LEVEL1);
+			break;
+		case KeyEvent.VK_2: loadGame(LEVEL2);
+			break;
 		}
+		
 	}
 	
 	/**
@@ -126,16 +139,33 @@ public class Game extends JFrame{
 		//file explorer
 	    //pass path to setLevel
 		JFileChooser fileChooser = new JFileChooser();
-		File pwd = new File(System.getProperty("user.dir"));
+		fileChooser.setAcceptAllFileFilterUsed(false);
+        FileNameExtensionFilter filter = new FileNameExtensionFilter("only xml files", "xml");
+        fileChooser.addChoosableFileFilter(filter);
+        String startPath = System.getProperty("user.dir");
+        startPath = startPath + "//src//levels";
+        File pwd = new File(startPath);
 		fileChooser.setCurrentDirectory(pwd);
-		//TODO: will have to add a filter for xml files
 		
 		if (fileChooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
 			File chosen = fileChooser.getSelectedFile();
 			String pathway = chosen.getPath();
-			setLevel(pathway);
+			System.out.println(pathway);
+			//setLevel(pathway);
 		}
 	}
+	
+	void loadGame(String level) {
+		//file explorer
+	    //pass path to setLevel
+        String startPath = System.getProperty("user.dir");
+        String pathway = startPath + "//src//levels" + level;
+        System.out.println("load level: " + level +" here");
+        //setLevel(pathway);
+	} 
+
+	
+	
 	
 	/**
 	 * control the changing of levels to the level given
@@ -162,5 +192,7 @@ public class Game extends JFrame{
 	
 	void playLevel() {
 		//TODO: figure out a ping system
+		//level.board.ping()
+		//draw(board)
 	}
 }

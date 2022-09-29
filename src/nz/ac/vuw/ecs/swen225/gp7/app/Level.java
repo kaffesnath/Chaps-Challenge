@@ -13,7 +13,7 @@ import nz.ac.vuw.ecs.swen225.gp7.domain.Entity;
  * @author leona
  *
  */
-record Level(Model model, Controller controller) {
+record Level(Model model, MenuController controller) {
 	static Level createLevel(Cell[][] cells, Game game, List<Entity> e, Runnable complete, Runnable lost) {
 		//new camera
 	    var m = new Model(){
@@ -29,6 +29,6 @@ record Level(Model model, Controller controller) {
 	        public void onGameOver(){ lost.run(); }
 	        public void onNextLevel(){ complete.run(); }
 	    };
-		return new Level(m, new Controller(game));
+		return new Level(m, new MenuController(game));
 	}
 }
