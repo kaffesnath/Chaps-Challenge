@@ -19,7 +19,7 @@ public class Viewport extends JPanel{
 	@Override
 	public void paintComponent(Graphics g) {
 		//Cell[][] cells = b.getCells();
-		Cell[][] cells = {{new Player(0, 0, null), new Wall(0, 1), new Free(0, 2)}, {new Wall(1, 0), new Free(1, 1), new Wall(1, 2)}, {new Free(2, 0), new Wall(2, 1), new Free(2, 2)}};
+		Cell[][] cells = {{new Player(0, 0, null), new ExitLock(0, 1), new Exit(0, 2)}, {new Key(1, 0, Colour.Red), new Door(1, 1, Colour.Blue), new Treasure(1, 2)}, {new InfoField(2, 0, "Yeah"), new Wall(2, 1), new Free(2, 2)}};
 		//Draws background of game, first layer is either wall or free tile
 		Stream<Cell> str = Arrays.stream(cells).flatMap(x->Arrays.stream(x));
 		str.forEach(c->drawBackground(c, g));
