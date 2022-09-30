@@ -7,6 +7,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.File;
+import java.nio.file.Path;
 import java.util.List;
 
 import javax.swing.Box;
@@ -20,11 +21,15 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.TransformerException;
 
 import nz.ac.vuw.ecs.swen225.gp7.domain.*;
 import nz.ac.vuw.ecs.swen225.gp7.persistency.FileManager;
 //import nz.ac.vuw.ecs.swen225.gp7.persistency.GameNotLoadedException;
 import nz.ac.vuw.ecs.swen225.gp7.renderer.*;
+import nz.ac.vuw.ecs.swen225.gp7.recorder.*;
+import nz.ac.vuw.ecs.swen225.gp7.recorder.Record;
 
 
 public class Game extends JFrame{
@@ -50,6 +55,8 @@ public class Game extends JFrame{
 	}
 	
 	MenuController controls = new MenuController(this);
+	
+	Record rec = new Record();
 	
 	public Game(){
 		this.addKeyListener(controls);
@@ -87,6 +94,10 @@ public class Game extends JFrame{
 	    menu.add(load);
 	    menu.add(watch);
 	    menu.add(quit);
+	    
+	    var recordbutton = new JButton("Save replay");
+		menu.add(recordbutton);
+		recordbutton.addActionListener(e->saveReplay(rec));
 	    
 	    //trying to center the buttons into the middle
 	    JComponent box = Box.createHorizontalBox();
@@ -131,6 +142,26 @@ public class Game extends JFrame{
 	
 	public void loadReplay() {
 		//TODO: call method to load replay
+		dummyStart();
+	}
+	
+	public void saveReplay(Record rec) {
+		//TODO: call method to load replay
+		JFileChooser fileChooser = new JFileChooser();
+		File pwd = new File("user.dir");
+		fileChooser.setCurrentDirectory(pwd);
+		int response = fileChooser.showSaveDialog(null);
+		if(response == JFileChooser.APPROVE_OPTION) {
+			File fileR = fileChooser.getSelectedFile();
+			System.out.println(fileR);
+			String str = fileR.getPath();
+			try {
+				rec.RecordToXML(str);
+			} catch (ParserConfigurationException | TransformerException e) {
+				// TODO Auto-generated catch block
+				System.out.println("saving recorder fail");
+			}
+		}
 	}
 	
 	/**
@@ -172,7 +203,7 @@ public class Game extends JFrame{
 			File chosen = fileChooser.getSelectedFile();
 			String pathway = chosen.getPath();
 			System.out.println(pathway);
-			//setLevel(pathway);
+			setLevel(pathway);
 		}
 	}
 	
@@ -240,11 +271,11 @@ public class Game extends JFrame{
 		gameScreen.setSize(new Dimension(500, 500));
 		gameScreen.setVisible(true);
 		//this.setVisible(false);
-		
 		Timer timer = new Timer(50,unused->{
 		      assert SwingUtilities.isEventDispatchThread();
 		      
 		      level.board().ping();
+		      
 		      //System.out.println("X: "+ newL.board().getPlayer().getX() + " Y:" + newL.board().getPlayer().getY());
 		      //System.out.println(newL.board().toString());
 		      v.repaint();
@@ -275,29 +306,26 @@ public class Game extends JFrame{
 	
 	public void dummyStart() {
 		System.out.println("dummy called");
-		Cell[][] c = new Cell[4][4]; 
-		for(int i=0; i<4; i++) {
-			for(int j=0; j<4; j++) {
-				c[j][i] = new Free(i,j);
+		int size = 15;
+		Cell[][] c = new Cell[size][size]; 
+		for(int i=0; i<size; i++) {
+			for(int j=0; j<size; j++) {
+				c[j][i] = new Free(j,i);
 			}
 		}
-		//top left
-		c[0][0] = new Wall(0,0);
-		//side left
-		c[1][0] = new Wall(1,0);
-		c[2][0] = new Wall(2,0);
-		c[3][0] = new Wall(3,0);
-		//bottom 
-		c[3][1] = new Wall(3,1);
-		c[3][2] = new Wall(3,2);
-		c[3][3] = new Wall(3,3);
-		//top
-		c[0][1] = new Wall(0,1);
-		c[0][2] = new Wall(0,2);
-		c[0][3] = new Wall(0,3);
-		//right
-		c[1][3] = new Wall(1,3);
-		c[2][3] = new Wall(2,3);
+		
+		for(int i=0; i<size; i++) {
+			c[i][0] = new Wall(i,0);
+			c[0][i] = new Wall(0,i);
+			c[i][size-1] = new Wall(i,size-1);
+			c[size-1][i] = new Wall(size-1,i);
+		}
+		
+		c[3][3] = new Door(3,3, Colour.Green);
+		c[7][7] = new Door(7,7, Colour.Blue);
+		
+		c[5][5] = new Key(5,5, Colour.Blue);
+		
 		List<Entity> entities = List.of(new Player(1, 1, c[1][1]));
 		Board temp = new Board(1, c, entities, List.of(), 0);
 		Level newL = Level.createLevel(temp, this, endLevel, endLevel, 1);
@@ -309,17 +337,24 @@ public class Game extends JFrame{
 		gamescreen.setSize(new Dimension(500, 500));
 		gamescreen.setVisible(true);
 		//this.setVisible(false);
-		
+		gamescreen.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 		gamescreen.addWindowListener(new WindowAdapter(){
 		      public void windowClosed(WindowEvent e){
-		    	  System.out.println("yo where the fuck you at");
+		    	  System.out.println("yo why not call");
 		    	  endLevel.run();}
 		    });
+		
+		//Recorder stuff
+		//Record rec = new Record();
+		//var recordbutton = new JButton("Start");
+		//gamescreen.add(recordbutton);
+		//recordbutton.addActionListener(e->saveReplay(rec));
 		
 		Timer timer = new Timer(50,unused->{
 		      assert SwingUtilities.isEventDispatchThread();
 		      
 		      newL.board().ping();
+		      rec.ping(newL.board().getPlayer().getDirection().toString());
 		      //System.out.println("X: "+ newL.board().getPlayer().getX() + " Y:" + newL.board().getPlayer().getY());
 		      //System.out.println(newL.board().toString());
 		      v.repaint();
