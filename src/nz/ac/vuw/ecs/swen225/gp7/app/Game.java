@@ -56,6 +56,8 @@ public class Game extends JFrame{
 	
 	MenuController controls = new MenuController(this);
 	
+	
+	//A recorder obj for sending recordings to
 	Record rec = new Record();
 	
 	public Game(){
@@ -271,11 +273,14 @@ public class Game extends JFrame{
 		gameScreen.setSize(new Dimension(500, 500));
 		gameScreen.setVisible(true);
 		//this.setVisible(false);
+		
+		//restart recorder
+		rec.reset();
 		Timer timer = new Timer(50,unused->{
 		      assert SwingUtilities.isEventDispatchThread();
 		      
 		      level.board().ping();
-		      
+		      rec.ping(level.board().getPlayer().getDirection().toString());
 		      //System.out.println("X: "+ newL.board().getPlayer().getX() + " Y:" + newL.board().getPlayer().getY());
 		      //System.out.println(newL.board().toString());
 		      v.repaint();
