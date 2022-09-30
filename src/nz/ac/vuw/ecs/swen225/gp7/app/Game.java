@@ -203,7 +203,7 @@ public class Game extends JFrame{
 			File chosen = fileChooser.getSelectedFile();
 			String pathway = chosen.getPath();
 			System.out.println(pathway);
-			//setLevel(pathway);
+			setLevel(pathway);
 		}
 	}
 	
