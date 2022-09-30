@@ -25,7 +25,6 @@ import org.xml.sax.SAXException;
 import org.w3c.dom.Node;
 
 import nz.ac.vuw.ecs.swen225.gp7.app.*;
-import nz.ac.vuw.ecs.swen225.gp7.domain.Direction;
 import nz.ac.vuw.ecs.swen225.gp7.persistency.*;
 
 public class Record {
