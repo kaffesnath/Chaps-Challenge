@@ -1,6 +1,7 @@
 package nz.ac.vuw.ecs.swen225.gp7.domain;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,7 +18,7 @@ public class Board {
 	private List<Key> keys = new ArrayList<Key>();
 	private List<Entity> entities;
 	private Cell[][] cells;
-	
+	private String gameState = "running";
 	
 
 	private int totalTreasure;
@@ -38,7 +39,6 @@ public class Board {
 		cells = board;
 		this.entities = entities;
 		this.totalTreasure = totalTreasure;
-		//add each of the cells of the board e.g. Cell[y][x] = new Cell(y, x);
 
 		//Checking For Invalid Player
 		player = entities.stream().filter(s-> s instanceof Player)
@@ -46,6 +46,9 @@ public class Board {
 		if(player.isEmpty())throw new IllegalArgumentException("Need a player");
 		
 		cells[getPlayer().getY()][getPlayer().getX()] = player.get();
+		
+		//Post condition check to make sure that the total Treasure on board matches
+		assert totalTreasure - treasureCollected == countTreasure();
 	}
 
 	/**
@@ -84,14 +87,26 @@ public class Board {
 		cells[cell.getY()][cell.getX()] = new Free(cell.getY(), cell.getX());
 	}
 	
-	
-	public void doGameOver() {
-		 
+	/**
+	 * 
+	 * Get the current Game State e.g. running, doNext, doGameOver
+	 * 
+	 * @return String gameState
+	 */
+	public String getGameState() {
+		 return this.gameState;
 	}
 	
-	public void doNextLevel() {
-		 
+	/**
+	 * 
+	 * Set the Game State of the board e.g. running, doNextLevel, doGameOver
+	 * 
+	 * @param gameState - String that specifies the current game state
+	 */
+	public void setGameState(String gameState) {
+		this.gameState = gameState;
 	}
+
 	
 	/**
 	 * 
@@ -158,6 +173,48 @@ public class Board {
 	 */
 	public List<Entity> getEntities(){
 		return List.copyOf(entities);
+	}
+	
+	/**
+	 * 
+	 * Count the number of treasure left on the board
+	 * 
+	 * @return int the number of treasure
+	 */
+	public int countTreasure() {
+		return (int) Arrays.stream(cells) 
+		        .flatMap(Arrays::stream) 
+		        .filter(x-> x instanceof Treasure) 
+		        .count(); 
+	}
+	
+	/**
+	 * 
+	 * Get the total treasure collected in the game
+	 * 
+	 * @return
+	 */
+	public int getTreasureChest() {
+		return this.treasureChest;
+	}
+	
+	/**
+	 * 
+	 * Add a treasure to the treasure chest
+	 * 
+	 */
+	public void addTreasure() {
+		this.treasureChest++;
+	}
+	
+	/**
+	 * 
+	 * get the total treasure of the game
+	 * 
+	 * @return
+	 */
+	public int getTotalTreasure() {
+		return this.totalTreasure;
 	}
 	
 }
