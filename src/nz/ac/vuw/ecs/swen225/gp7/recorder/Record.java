@@ -30,7 +30,7 @@ import nz.ac.vuw.ecs.swen225.gp7.persistency.*;
 public class Record {
 	
 	
-	Record(){}
+	public Record(){}
 	/**
 	 * Creates a local variable which counts the ammount of pings that happened
 	 * Creates an arraylist which stores a Pair of interger values and moves.
