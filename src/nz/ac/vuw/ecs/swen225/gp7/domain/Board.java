@@ -48,7 +48,7 @@ public class Board {
 		cells[getPlayer().getY()][getPlayer().getX()] = player.get();
 		
 		//Post condition check to make sure that the total Treasure on board matches
-		assert totalTreasure == countTreasure();
+		assert totalTreasure - treasureCollected == countTreasure();
 	}
 
 	/**
