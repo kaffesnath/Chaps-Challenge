@@ -17,7 +17,12 @@ public class Treasure implements Cell{
 
 	@Override
 	public void act(Board board) {
-		// TODO Auto-generated method stub
+		int uncollectedTreasure = board.countTreasure();
+		board.addTreasure();
+		board.setFreeCell(this);
+		//Post condition check
+		assert board.getTotalTreasure()-board.getTreasureChest() == board.countTreasure();
+		assert uncollectedTreasure == board.countTreasure() -1;
 		
 	}
 
@@ -36,5 +41,8 @@ public class Treasure implements Cell{
 		return "Treasure";
 	}
 
+	public String toString() {
+		return "T";
+	}
 	
 }

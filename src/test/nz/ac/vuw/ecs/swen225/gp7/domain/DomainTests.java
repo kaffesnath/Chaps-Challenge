@@ -117,4 +117,18 @@ public class DomainTests {
 			fail("test failed because player still has key");
 		}
 	}
+	
+	@Test public void noKeyDoor() {
+		String expectedOutput = "PB\n";
+		try {
+			Cell[][] cells = new Cell[1][2];
+			cells[0][1] = new Door(0, 1, Colour.Blue);
+			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0))), List.of(), 0);
+			board.getPlayer().setDirection(Direction.Right);
+			board.ping();
+			assertEquals(expectedOutput, board.toString());
+		} catch (Exception e) {
+			fail("test failed because player doesn't have the correct key");
+		}
+	}
 }
