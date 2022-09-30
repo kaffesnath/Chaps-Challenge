@@ -39,7 +39,7 @@ public class Fuzz {
             System.out.println(e);
             assert false;
         } catch (IllegalArgumentException e) {
-            System.out.println("cock"+e);
+            System.out.println(e);
             assert false;
         } catch (Exception e) {
             System.out.println(e);
