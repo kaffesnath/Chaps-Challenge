@@ -1,5 +1,10 @@
 package nz.ac.vuw.ecs.swen225.gp7.domain;
 
+import java.awt.Dimension;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+
 public class InfoField implements Cell{
 	private int x;
 	private int y;
@@ -19,6 +24,17 @@ public class InfoField implements Cell{
 	@Override
 	public void act(Board board) {
 		// display help text to the user
+		
+		//create a new JFrame to display the text
+		JFrame infoFrame = new JFrame();
+		JPanel textField = new JPanel();
+		JLabel text = new JLabel("Hint...");
+		//JLabel text = new JLabel(this.infoText);
+		textField.add(text);
+		infoFrame.add(textField);
+		
+		infoFrame.setSize(new Dimension(300, 300));
+		infoFrame.setVisible(true);
 	}
 
 	@Override
@@ -32,12 +48,11 @@ public class InfoField implements Cell{
 	}
 
 	public String toString() {
-		return "_I_";
+		return "I";
 	}
 
 	@Override
 	public String getType() {
-		// TODO Auto-generated method stub
 		return "InfoField";
 	}
 	

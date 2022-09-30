@@ -141,6 +141,7 @@ public class Board {
 	/**
 	 * 
 	 * create a representation of the board in string format
+	 * 
 	 */
 	public String toString() {
 		String board = "";
