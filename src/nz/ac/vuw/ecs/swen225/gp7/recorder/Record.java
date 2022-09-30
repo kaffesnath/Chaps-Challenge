@@ -112,7 +112,7 @@ public class Record {
 	 *  Grabs the filepath and filename that app wants to write to, and writes an xml file with all of the information
 	 */
 
-	public void RecordToXML(String filepath, String fileName) throws ParserConfigurationException, TransformerException {
+	public void RecordToXML(String file) throws ParserConfigurationException, TransformerException {
 		Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
 		
 		Element rootElement = doc.createElement("moves");
@@ -150,7 +150,7 @@ public class Record {
         	/**
     		 *	Sets the location and name of the xml file
     		 */
-            FileWriter fos = new FileWriter(filepath + "./" + fileName + ".xml");
+            FileWriter fos = new FileWriter(file + ".xml");
             StreamResult result = new StreamResult(fos);
             transfromer.transform(source, result);
 
