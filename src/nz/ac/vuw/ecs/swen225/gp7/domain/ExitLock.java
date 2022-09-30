@@ -35,4 +35,7 @@ public class ExitLock implements Cell{
 		return "ExitLock";
 	}
 
+	public String toString() {
+		return "L";
+	}
 }
