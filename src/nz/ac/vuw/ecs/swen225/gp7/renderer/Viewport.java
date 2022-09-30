@@ -38,10 +38,6 @@ public class Viewport extends JPanel{
 		}
 	}
 	
-	public void draw(Cell c, BufferedImage img, Graphics g, int x, int y) {
-		g.drawImage(img, x * tileSize, y * tileSize, null);
-	}
-	
 	public void draw(Cell c, BufferedImage img, Graphics g) {
 		int x = c.getX() * tileSize;
 		int y = c.getY() * tileSize;
