@@ -1,24 +1,24 @@
 <root>
-	<time>60</time>
-	<win>level(filepath)</win>
-	<lose>menu</lose>
-	<treasure>0</treasure>
-	<entity>player(7,7)</entity>
-	<cells>
-		<row>15f</row>
-		<row>2f5wf5w2f</row>
-		<row>2fw3f3w3fw2f</row>
-		<row>2fwftfwewftfw2f</row>
-		<row>5wdgwlwdg5w</row>
-		<row>wfkyfdb5fdrfkyfw</row>
-		<row>wftfwkbfi(collect chips to get past the chip socket. use keys to open doors.)fkrwftfw</row>
-		<row>5wt3ft5w</row>
-		<row>wftfwkb3fkrwftfw</row>
-		<row>w3fdr5fdb3fw</row>
-		<row>6wdywdy6w</row>
-		<row>4fw2fw2fw4f</row>
-		<row>4fwftwtfw4f</row>
-		<row>4fwfkgwkgfw4f</row>
-		<row>4f7w4f</row>
+	<time> 60 </time>
+	<win> level filepath </win>
+	<lose> menu </lose>
+	<treasure> 0 </treasure>
+	<entity> player 7 7 </entity>
+	<cells> 
+		<row> 15 f </row>
+		<row> 2 f 5 w f 5 w 2 f </row>
+		<row> 2 f w 3 f 3 w 3 f w 2 f </row>
+		<row> 2 f w f t f w e w f t f w 2 f </row>
+		<row> 5 w d g w l w d g 5 w </row>
+		<row> w f k y f d b 5 f d r f k y f w </row>
+		<row> w f t f w k b f i f k r w f t f w </row>
+		<row> 5 w t 3 f t 5 w </row>
+		<row> w f t f w k b 3 f k r w f t f w </row>
+		<row> w 3 f d r 5 f d b 3 f w </row>
+		<row> 6 w d y w d y 6 w </row>
+		<row> 4 f w 2 f w 2 f w 4 f </row>
+		<row> 4 f w f t w t f w 4 f </row>
+		<row> 4 f w f k g w k g f w 4 f </row>
+		<row> 4 f 7 w 4 f </row>
 	</cells>
 </root>
