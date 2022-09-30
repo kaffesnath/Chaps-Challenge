@@ -7,6 +7,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.File;
+import java.nio.file.Path;
 import java.util.List;
 
 import javax.swing.Box;
@@ -20,6 +21,8 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.TransformerException;
 
 import nz.ac.vuw.ecs.swen225.gp7.domain.*;
 import nz.ac.vuw.ecs.swen225.gp7.persistency.FileManager;
@@ -149,9 +152,15 @@ public class Game extends JFrame{
 		fileChooser.setCurrentDirectory(pwd);
 		int response = fileChooser.showSaveDialog(null);
 		if(response == JFileChooser.APPROVE_OPTION) {
-			File file = new File(fileChooser.getSelectedFile().getAbsolutePath());
-			System.out.println(file);
-			rec.RecordToXML(file);
+			File fileR = fileChooser.getSelectedFile();
+			System.out.println(fileR);
+			String str = fileR.getPath();
+			try {
+				rec.RecordToXML(str);
+			} catch (ParserConfigurationException | TransformerException e) {
+				// TODO Auto-generated catch block
+				System.out.println("saving recorder fail");
+			}
 		}
 	}
 	
