@@ -22,7 +22,7 @@ public class Treasure implements Cell{
 		board.setFreeCell(this);
 		//Post condition check
 		assert board.getTotalTreasure()-board.getTreasureChest() == board.countTreasure();
-		assert uncollectedTreasure == board.countTreasure() -1;
+		assert uncollectedTreasure-1 == board.countTreasure();
 		
 	}
 

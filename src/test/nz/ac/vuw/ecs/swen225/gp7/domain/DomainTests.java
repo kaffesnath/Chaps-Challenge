@@ -14,6 +14,7 @@ import nz.ac.vuw.ecs.swen225.gp7.domain.Door;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Free;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Key;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Player;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Treasure;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Wall;
 
 public class DomainTests {
@@ -129,6 +130,37 @@ public class DomainTests {
 			assertEquals(expectedOutput, board.toString());
 		} catch (Exception e) {
 			fail("test failed because player doesn't have the correct key");
+		}
+	}
+	
+	@Test public void CollectTreasure() {
+		String expectedOutput = "_P\n";
+		try {
+			Cell[][] cells = new Cell[1][2];
+			cells[0][1] = new Treasure(0, 1);
+			Board board = new Board(1, cells, List.of(new Player(0,0, new Free(0, 0))), List.of(), 0);
+			board.getPlayer().setDirection(Direction.Right);
+			board.ping();
+			assertEquals(expectedOutput, board.toString());
+			assertEquals(board.getTreasureChest(), 1);
+		} catch (Exception e) {
+			fail("test failed because player doesn't collect the treasure");
+		}
+	}
+	
+	@Test public void TreasureToFree() {
+		String expectedOutput = "P_\n";
+		try {
+			Cell[][] cells = new Cell[1][2];
+			cells[0][1] = new Treasure(0, 1);
+			Board board = new Board(1, cells, List.of(new Player(0,0, new Free(0, 0))), List.of(), 0);
+			board.getPlayer().setDirection(Direction.Right);
+			board.ping();
+			board.getPlayer().setDirection(Direction.Left);
+			board.ping();
+			assertEquals(expectedOutput, board.toString());
+		} catch (Exception e) {
+			fail("test failed because treasure didn't become free");
 		}
 	}
 }
