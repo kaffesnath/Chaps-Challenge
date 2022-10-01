@@ -122,7 +122,7 @@ public class Record {
 	 */
 	
 	public void Automatic() {
-		while(steps++ != moves.size()) {
+		while(steps++ <= moves.size()) {
 			Integer key = moves.get(steps).getValue();
 			rb.keyPress(key);
             Thread.sleep(50);
