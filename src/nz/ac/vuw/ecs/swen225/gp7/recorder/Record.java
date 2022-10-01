@@ -123,8 +123,7 @@ public class Record {
 			rb.keyPress(key);
             Thread.sleep(50);
             rb.keyRelease(key);
-            Thread.sleep(moves.get(steps).getKey()*replaySpeed);
-
+            Thread.sleep(moves.get(steps).getKey()/replaySpeed);
 		}
 	}
 	
@@ -147,6 +146,8 @@ public class Record {
 			/**
 			 *  Runs through the xml file, and adds all the values back to the moves arrayList
 			 */
+			
+			
 			for(int i = 0; i<pings; i++) {
 				Node moveNode = moveList.item(i);
 				
