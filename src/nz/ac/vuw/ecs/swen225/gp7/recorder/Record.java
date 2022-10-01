@@ -27,36 +27,109 @@ import org.w3c.dom.Node;
 import nz.ac.vuw.ecs.swen225.gp7.app.*;
 import nz.ac.vuw.ecs.swen225.gp7.persistency.*;
 
+import java.awt.Robot;
+
+
+import java.awt.Robot;
+
+
+
 public class Record {
 	
 	
-	public Record(){}
 	/**
 	 * Creates a local variable which counts the ammount of pings that happened
 	 * Creates an arraylist which stores a Pair of interger values and moves.
 	 * This is to keep track of the distance inbetween each move, aswell as the order in which they came in.
 	 */
 	int pings = 0; 
-	ArrayList<AbstractMap.SimpleEntry<Integer, String>> moves = new ArrayList<>();
+	int steps = -1;
+	int replaySpeed = 1;
+	//int steps = 0;
+	ArrayList<AbstractMap.SimpleEntry<Integer, Integer>> moves = new ArrayList<>();
 	
+	/**
+	 * Creates a new robot action to run app via replay
+	 */
+	
+	Robot rb = new Robot();
 	/**
 	 * Ping is going to be called by app in every ping of app. 
 	 * This means for every time the app updates, a value will be added to move with it's corrosponding ping number.
 	 * Because we know the number of seconds in a game, so it will on
 	 */
 	
-	public void ping(String move) {
-		AbstractMap.SimpleEntry<Integer,String> pair = new AbstractMap.SimpleEntry<Integer, String>(pings++,move);
+	public void ping(Integer move) {
+		AbstractMap.SimpleEntry<Integer,Integer> pair = new AbstractMap.SimpleEntry<Integer, Integer>(pings++,move);
 		moves.add(pair);
 	}
 	
 	/**
-	 * Provides an option for app to use to reset recorder when a game starts.
+	 * Provides an option for app to use to create a record instance and reset recorder when a game starts.
 	 */
 	
-	public void reset() {
-		moves.clear();
+	public Record(){
 		pings = 0;
+		steps = -1;
+		replaySpeed = 1;
+		moves.clear();
+		
+	}
+	
+	/**
+	 * Allows the user to set the level that they want to run the replay on
+	 */
+	
+	public void setLevel(int level) {
+		
+		Thread.sleep(1000);
+        rb.keyPress(KeyEvent.VK_CONTROL);
+        level==1 ? rb.keyPress(KeyEvent.VK_1) : rb.keyPress(KeyEvent.VK_2);
+    
+        Thread.sleep(50);
+        rb.keyRelease(KeyEvent.VK_CONTROL);
+        level==1 ? rb.keyPress(KeyEvent.VK_1) : rb.keyPress(KeyEvent.VK_2);
+		
+	}
+	
+	
+	/**
+	 * Allows the user to run the game step by step.
+	 * Every time the user hits the button, app calls the step by step method which will run the next value in the list
+	 */
+	
+	public void StepByStep() {
+		steps++;
+		Integer k = moves.get(steps).getValue();
+		rb.keyPress(key);
+        Thread.sleep(50);
+        rb.keyRelease(key);
+
+	}
+
+	
+	/**
+	 * App calls this method with the selected replay speed from the user
+	 */
+	
+	public void setReplaySpeed(int speed) {
+		replaySpeed = speed;
+	}
+	
+	/**
+	 * Allows the user to run the game back automatically
+	 * App calls this method once, and if they adjust the replay speed using setReplaySpeed, it will be altered accordingly.
+	 */
+	
+	public void Automatic() {
+		while(steps++ != moves.size()) {
+			Integer key = moves.get(steps).getValue();
+			rb.keyPress(key);
+            Thread.sleep(50);
+            rb.keyRelease(key);
+            Thread.sleep(moves.get(steps).getKey()*replaySpeed);
+
+		}
 	}
 	
 	
@@ -64,7 +137,7 @@ public class Record {
 	 *  This method is for resuming a save file and continue recording when a saved file of an unfinished game beigins being run again
 	 */
 	
-	public void resume(String file) {
+	public void LoadFromXML(String file) {
 		
 		//moves
 		try {
@@ -87,9 +160,9 @@ public class Record {
 	
 					try{
 						int ping = Integer.parseInt(moveElement.getElementsByTagName("text").item(0).getTextContent());
-						String moveText = moveElement.getElementsByTagName("move").item(0).getTextContent();
+						int moveInt = Integer.parseInt(moveElement.getElementsByTagName("move").item(0).getTextContent());
 						
-						AbstractMap.SimpleEntry<Integer,String> pair = new AbstractMap.SimpleEntry<Integer, String>(ping,moveText);
+						AbstractMap.SimpleEntry<Integer,Integer> pair = new AbstractMap.SimpleEntry<Integer, Integer>(ping,moveInt);
 						moves.add(pair);
 					}
 					catch (NumberFormatException e){
@@ -117,12 +190,12 @@ public class Record {
 		
 		Element rootElement = doc.createElement("moves");
 		
-		for(AbstractMap.SimpleEntry<Integer, String> pair : moves) {
+		for(AbstractMap.SimpleEntry<Integer, Integer> pair : moves) {
 			
 			/**
 			 *	Ensures that a move has been registered if it is going to be saved. This will save space, as we can work out based off the ping number how long to wait
 			 */
-			if(!pair.getValue().equals("None")){
+			if(!pair.getValue() == 0){
 
 				Element pairElement = doc.createElement("pair");
 				Element timeElement = doc.createElement("time");
