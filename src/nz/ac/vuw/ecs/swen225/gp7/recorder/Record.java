@@ -30,10 +30,6 @@ import nz.ac.vuw.ecs.swen225.gp7.persistency.*;
 import java.awt.Robot;
 
 
-import java.awt.Robot;
-
-
-
 public class Record {
 	
 	
