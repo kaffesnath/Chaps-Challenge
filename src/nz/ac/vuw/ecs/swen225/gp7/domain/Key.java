@@ -27,6 +27,8 @@ public class Key implements Cell {
 	public void act(Board board) {
 		board.addKey(this);
 		board.setFreeCell(this);
+		//Post condition Check
+		assert(board.getKeys().contains(this));
 	}
 
 	@Override
