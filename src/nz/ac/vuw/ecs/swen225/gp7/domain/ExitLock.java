@@ -13,14 +13,11 @@ public class ExitLock implements Cell{
 
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
-		// TODO Auto-generated method stub
-		return null;
+		return board.countTreasure() == 0 && target instanceof Player;
 	}
 
 	@Override
 	public void act(Board board) {
-		// TODO Auto-generated method stub
-		
 	}
 
 	@Override

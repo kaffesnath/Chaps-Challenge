@@ -154,7 +154,7 @@ public class Record {
             StreamResult result = new StreamResult(fos);
             transfromer.transform(source, result);
 
-        } catch (IOException e) {
+        } catch (IOException | TransformerException e) {
 
             e.printStackTrace();
         }
