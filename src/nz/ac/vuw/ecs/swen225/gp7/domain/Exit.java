@@ -18,7 +18,7 @@ public class Exit implements Cell{
 
 	@Override
 	public void act(Board board) {
-		board.setGameState("doNextLevel");
+		board.doNextLevel();
 	}
 
 	@Override
