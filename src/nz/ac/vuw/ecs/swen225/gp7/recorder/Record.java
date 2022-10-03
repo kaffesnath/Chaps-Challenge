@@ -123,7 +123,7 @@ public class Record {
 			rb.keyPress(key);
             Thread.sleep(50);
             rb.keyRelease(key);
-            Thread.sleep(moves.get(steps).getKey()/replaySpeed);
+            Thread.sleep((moves.get(steps).getKey() - moves.get(steps-1).getKey()) /replaySpeed);
 		}
 	}
 	
