@@ -31,11 +31,12 @@ import nz.ac.vuw.ecs.swen225.gp7.renderer.*;
 import nz.ac.vuw.ecs.swen225.gp7.recorder.*;
 import nz.ac.vuw.ecs.swen225.gp7.recorder.Record;
 
-
+/**
+ * Game class is the main hub/center connector of all other components
+ * 	handles things such as menu and its functionality, starting games
+ *  load/save of levels and replays
+ */
 public class Game extends JFrame{
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = 1L;
 	
 	//runnable to close levels
@@ -60,6 +61,10 @@ public class Game extends JFrame{
 	//A recorder obj for sending recordings to
 	Record rec = new Record();
 	
+	/**
+	 * Constructor for game object 
+	 * 
+	 */
 	public Game(){
 		this.addKeyListener(controls);
 	    this.setFocusable(true);
@@ -69,7 +74,6 @@ public class Game extends JFrame{
 	    menu();
 	    addWindowListener(new WindowAdapter(){
 	      public void windowClosed(WindowEvent e){
-	    	  endLevel.run();
 	    	  System.out.println("closed");
 	    	  }
 	    });
@@ -81,7 +85,9 @@ public class Game extends JFrame{
 	 * handles the main menu screen + buttons
 	 * 
 	 */
+	
 	public void menu() {
+		this.setVisible(true);
 		//buttons and menu for start screen
 		JPanel menu = new JPanel();
 		var welcome =new JLabel("Chaps challenge!");
@@ -111,22 +117,22 @@ public class Game extends JFrame{
 	    add(BorderLayout.NORTH,welcome);
 	    
 	    //remove jpanels upon finishing with the menu
-	    endLevel.run();
+	    
 	    endLevel=()->{
 	     remove(welcome);
 	     remove(menu);
-	     };
+	    };
+	    endLevel.run(); 
+	    //start always starts level 1, later might be from last load?
+	    start.addActionListener(e->loadGame(LEVEL1)); //setLevel(1) string "1" and for load "filename"
+	    //quit always exits the program
+	    quit.addActionListener(e -> closeGame());
 	     
-	     //start always starts level 1, later might be from last load?
-	     start.addActionListener(e->loadGame(LEVEL1)); //setLevel(1) string "1" and for load "filename"
-	     //quit always exits the program
-	     quit.addActionListener(e -> closeGame());
+	    load.addActionListener(e -> loadGame());
 	     
-	     load.addActionListener(e -> loadGame());
-	     
-	     watch.addActionListener(e->loadReplay());
-	     setPreferredSize(new Dimension(500,500));
-	     pack();
+	    watch.addActionListener(e->loadReplay());
+	    setPreferredSize(new Dimension(500,500));
+	    pack();
 	}
 	
 	/**
@@ -136,19 +142,29 @@ public class Game extends JFrame{
 		System.exit(0);
 	}
 	
+	/**
+	 * Calls Persistency to save current state of game
+	 * passes level object to Persisitency
+	 */
 	public void saveGame() {
 		//TODO: tell domain to give game to persistency and to make new file
 		System.out.println("save game here");
 		closeGame();
 	}
 	
+	
+	/**
+	 * Method to call recorder to load a saved replay
+	 * finds file and sends path to recorder
+	 * 
+	 */
 	public void loadReplay() {
-		//TODO: call method to load replay
+		
 		dummyStart();
 	}
 	
 	public void saveReplay(Record rec) {
-		//TODO: call method to load replay
+		// call method to save replay
 		JFileChooser fileChooser = new JFileChooser();
 		File pwd = new File("user.dir");
 		fileChooser.setCurrentDirectory(pwd);
@@ -160,7 +176,6 @@ public class Game extends JFrame{
 			try {
 				rec.RecordToXML(str);
 			} catch (ParserConfigurationException | TransformerException e) {
-				// TODO Auto-generated catch block
 				System.out.println("saving recorder fail");
 			}
 		}
@@ -257,22 +272,43 @@ public class Game extends JFrame{
 	
 	public void pause() {
 		//TODO: after ping is figured out to temporary stop it
+		paused = true;
 	}
 	
 	public void unpause() {
 		//TODO: unpause
+		paused = false;
 	}
 	
 	public void playLevel(Level level) {
 		System.out.println("playLevel start");
+		
+		//new window for the game to run on
 		JFrame gameScreen = new JFrame();
+		
+		//add the viewport
 		Viewport v = new Viewport(level.board());
 		gameScreen.add(v);
+		
+		//add the key listener for controls
 		gameScreen.addKeyListener(level.controller());
 		
+		//set size and make it visible
 		gameScreen.setSize(new Dimension(500, 500));
 		gameScreen.setVisible(true);
-		//this.setVisible(false);
+		
+		//what to do when screen closes
+		gameScreen.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+		gameScreen.addWindowListener(new WindowAdapter(){
+		      public void windowClosed(WindowEvent e){
+		    	  endLevel.run();
+		    	  System.out.println("gamescreen close");
+		    	  }
+		    });
+		
+		//hide menu
+		this.setVisible(false);
+		
 		
 		//restart recorder
 		rec.reset();
@@ -287,11 +323,12 @@ public class Game extends JFrame{
 		});
 		
 		endLevel.run();
+		//stop timer 
 		endLevel=()->{ 
 			timer.stop(); 
 			remove(v); 
 			System.out.println("end run");
-			this.setVisible(true);
+			menu();
 			};
 		//endLevel.run();
 		pack();
@@ -341,12 +378,13 @@ public class Game extends JFrame{
 		
 		gamescreen.setSize(new Dimension(500, 500));
 		gamescreen.setVisible(true);
-		//this.setVisible(false);
+		this.setVisible(false);
 		gamescreen.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 		gamescreen.addWindowListener(new WindowAdapter(){
 		      public void windowClosed(WindowEvent e){
 		    	  System.out.println("yo why not call");
-		    	  endLevel.run();}
+		    	  endLevel.run();
+		    	  }
 		    });
 		
 		//Recorder stuff
@@ -369,7 +407,7 @@ public class Game extends JFrame{
 			timer.stop(); 
 			remove(v); 
 			System.out.println("end run");
-			this.setVisible(true);
+			menu();
 			};
 		//endLevel.run();
 		pack();

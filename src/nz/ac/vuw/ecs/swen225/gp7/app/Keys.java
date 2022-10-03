@@ -47,11 +47,16 @@ class Keys implements KeyListener {
     }
   }
   
+  /**
+   * Handle key presses as integers used for replay and testing
+   * @param e the integer value of that key
+   */
   public void keyPressed(Integer e){
 	    assert SwingUtilities.isEventDispatchThread();
 	    actionsPressed.getOrDefault(e,()->{}).run();
 	  }
-	  public void keyReleased(Integer e){
+  
+  public void keyReleased(Integer e){
 	    assert SwingUtilities.isEventDispatchThread();
 	    actionsReleased.getOrDefault(e,()->{}).run();
 	  }
