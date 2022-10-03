@@ -85,7 +85,9 @@ public class Game extends JFrame{
 	 * handles the main menu screen + buttons
 	 * 
 	 */
+	
 	public void menu() {
+		this.setVisible(true);
 		//buttons and menu for start screen
 		JPanel menu = new JPanel();
 		var welcome =new JLabel("Chaps challenge!");
@@ -115,22 +117,22 @@ public class Game extends JFrame{
 	    add(BorderLayout.NORTH,welcome);
 	    
 	    //remove jpanels upon finishing with the menu
-	    endLevel.run();
+	    
 	    endLevel=()->{
 	     remove(welcome);
 	     remove(menu);
-	     };
+	    };
+	    endLevel.run(); 
+	    //start always starts level 1, later might be from last load?
+	    start.addActionListener(e->loadGame(LEVEL1)); //setLevel(1) string "1" and for load "filename"
+	    //quit always exits the program
+	    quit.addActionListener(e -> closeGame());
 	     
-	     //start always starts level 1, later might be from last load?
-	     start.addActionListener(e->loadGame(LEVEL1)); //setLevel(1) string "1" and for load "filename"
-	     //quit always exits the program
-	     quit.addActionListener(e -> closeGame());
+	    load.addActionListener(e -> loadGame());
 	     
-	     load.addActionListener(e -> loadGame());
-	     
-	     watch.addActionListener(e->loadReplay());
-	     setPreferredSize(new Dimension(500,500));
-	     pack();
+	    watch.addActionListener(e->loadReplay());
+	    setPreferredSize(new Dimension(500,500));
+	    pack();
 	}
 	
 	/**
@@ -280,22 +282,33 @@ public class Game extends JFrame{
 	
 	public void playLevel(Level level) {
 		System.out.println("playLevel start");
+		
+		//new window for the game to run on
 		JFrame gameScreen = new JFrame();
+		
+		//add the viewport
 		Viewport v = new Viewport(level.board());
 		gameScreen.add(v);
+		
+		//add the key listener for controls
 		gameScreen.addKeyListener(level.controller());
 		
+		//set size and make it visible
 		gameScreen.setSize(new Dimension(500, 500));
 		gameScreen.setVisible(true);
 		
+		//what to do when screen closes
 		gameScreen.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 		gameScreen.addWindowListener(new WindowAdapter(){
 		      public void windowClosed(WindowEvent e){
-		    	  
+		    	  endLevel.run();
 		    	  System.out.println("gamescreen close");
 		    	  }
 		    });
+		
+		//hide menu
 		this.setVisible(false);
+		
 		
 		//restart recorder
 		rec.reset();
@@ -310,11 +323,12 @@ public class Game extends JFrame{
 		});
 		
 		endLevel.run();
+		//stop timer 
 		endLevel=()->{ 
 			timer.stop(); 
 			remove(v); 
 			System.out.println("end run");
-			this.setVisible(true);
+			menu();
 			};
 		//endLevel.run();
 		pack();
@@ -366,7 +380,6 @@ public class Game extends JFrame{
 		gamescreen.setVisible(true);
 		this.setVisible(false);
 		gamescreen.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-		JFrame m = this;
 		gamescreen.addWindowListener(new WindowAdapter(){
 		      public void windowClosed(WindowEvent e){
 		    	  System.out.println("yo why not call");
@@ -394,7 +407,7 @@ public class Game extends JFrame{
 			timer.stop(); 
 			remove(v); 
 			System.out.println("end run");
-			m.setVisible(true);
+			menu();
 			};
 		//endLevel.run();
 		pack();
