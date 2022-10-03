@@ -89,7 +89,7 @@ public class Board {
 	}
 	
 	public void doGameOver() {
-		doGameOver.run();
+		if(doGameOver!=null)doGameOver.run();
 	}
 	
 	
@@ -106,7 +106,7 @@ public class Board {
 	
 	
 	public void doNextLevel() {
-		doNextLevel.run();
+		if(doNextLevel!=null)doNextLevel.run();
 	}
 	
 	

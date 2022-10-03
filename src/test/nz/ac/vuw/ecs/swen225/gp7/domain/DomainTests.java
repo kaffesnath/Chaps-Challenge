@@ -222,7 +222,22 @@ public class DomainTests {
 			board.getPlayer().setDirection(Direction.Right);
 			board.ping();
 			assertEquals(expectedOutput, board.toString());
-			assertEquals(board.activeSign, "HINT");
+			assertEquals(board.getInfo(), "HINT");
+		} catch (Exception e) {
+			fail("test failed because player isn't in exit state");
+		}
+	}
+	
+	@Test public void ExitLevel2() {
+		String expectedOutput = "_P\n";
+		try {
+			Cell[][] cells = new Cell[1][2];
+			cells[0][1] = new Exit(0, 1);
+			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0))), List.of(), 0);
+			board.getPlayer().setDirection(Direction.Right);
+			board.setNextLevel(()-> System.out.println("NextLevel"));
+			board.ping();
+			assertEquals(expectedOutput, board.toString());
 		} catch (Exception e) {
 			fail("test failed because player isn't in exit state");
 		}
