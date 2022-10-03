@@ -31,11 +31,12 @@ import nz.ac.vuw.ecs.swen225.gp7.renderer.*;
 import nz.ac.vuw.ecs.swen225.gp7.recorder.*;
 import nz.ac.vuw.ecs.swen225.gp7.recorder.Record;
 
-
+/**
+ * Game class is the main hub/center connector of all other components
+ * 	handles things such as menu and its functionality, starting games
+ *  load/save of levels and replays
+ */
 public class Game extends JFrame{
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = 1L;
 	
 	//runnable to close levels
@@ -60,6 +61,10 @@ public class Game extends JFrame{
 	//A recorder obj for sending recordings to
 	Record rec = new Record();
 	
+	/**
+	 * Constructor for game object 
+	 * 
+	 */
 	public Game(){
 		this.addKeyListener(controls);
 	    this.setFocusable(true);
@@ -69,7 +74,6 @@ public class Game extends JFrame{
 	    menu();
 	    addWindowListener(new WindowAdapter(){
 	      public void windowClosed(WindowEvent e){
-	    	  endLevel.run();
 	    	  System.out.println("closed");
 	    	  }
 	    });
@@ -136,19 +140,29 @@ public class Game extends JFrame{
 		System.exit(0);
 	}
 	
+	/**
+	 * Calls Persistency to save current state of game
+	 * passes level object to Persisitency
+	 */
 	public void saveGame() {
 		//TODO: tell domain to give game to persistency and to make new file
 		System.out.println("save game here");
 		closeGame();
 	}
 	
+	
+	/**
+	 * Method to call recorder to load a saved replay
+	 * finds file and sends path to recorder
+	 * 
+	 */
 	public void loadReplay() {
-		//TODO: call method to load replay
+		
 		dummyStart();
 	}
 	
 	public void saveReplay(Record rec) {
-		//TODO: call method to load replay
+		// call method to save replay
 		JFileChooser fileChooser = new JFileChooser();
 		File pwd = new File("user.dir");
 		fileChooser.setCurrentDirectory(pwd);
@@ -160,7 +174,6 @@ public class Game extends JFrame{
 			try {
 				rec.RecordToXML(str);
 			} catch (ParserConfigurationException | TransformerException e) {
-				// TODO Auto-generated catch block
 				System.out.println("saving recorder fail");
 			}
 		}
@@ -257,10 +270,12 @@ public class Game extends JFrame{
 	
 	public void pause() {
 		//TODO: after ping is figured out to temporary stop it
+		paused = true;
 	}
 	
 	public void unpause() {
 		//TODO: unpause
+		paused = false;
 	}
 	
 	public void playLevel(Level level) {
@@ -272,7 +287,15 @@ public class Game extends JFrame{
 		
 		gameScreen.setSize(new Dimension(500, 500));
 		gameScreen.setVisible(true);
-		//this.setVisible(false);
+		
+		gameScreen.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+		gameScreen.addWindowListener(new WindowAdapter(){
+		      public void windowClosed(WindowEvent e){
+		    	  
+		    	  System.out.println("gamescreen close");
+		    	  }
+		    });
+		this.setVisible(false);
 		
 		//restart recorder
 		rec.reset();
@@ -341,12 +364,14 @@ public class Game extends JFrame{
 		
 		gamescreen.setSize(new Dimension(500, 500));
 		gamescreen.setVisible(true);
-		//this.setVisible(false);
+		this.setVisible(false);
 		gamescreen.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+		JFrame m = this;
 		gamescreen.addWindowListener(new WindowAdapter(){
 		      public void windowClosed(WindowEvent e){
 		    	  System.out.println("yo why not call");
-		    	  endLevel.run();}
+		    	  endLevel.run();
+		    	  }
 		    });
 		
 		//Recorder stuff
@@ -369,7 +394,7 @@ public class Game extends JFrame{
 			timer.stop(); 
 			remove(v); 
 			System.out.println("end run");
-			this.setVisible(true);
+			m.setVisible(true);
 			};
 		//endLevel.run();
 		pack();
