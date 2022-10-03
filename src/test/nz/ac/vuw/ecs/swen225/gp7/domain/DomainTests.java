@@ -11,11 +11,14 @@ import nz.ac.vuw.ecs.swen225.gp7.domain.Cell;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Colour;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Direction;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Door;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Exit;
+import nz.ac.vuw.ecs.swen225.gp7.domain.ExitLock;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Free;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Key;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Player;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Treasure;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Wall;
+import nz.ac.vuw.ecs.swen225.gp7.domain.InfoField;
 
 public class DomainTests {
 	
@@ -161,6 +164,67 @@ public class DomainTests {
 			assertEquals(expectedOutput, board.toString());
 		} catch (Exception e) {
 			fail("test failed because treasure didn't become free");
+		}
+	}
+	
+	@Test public void canExit() {
+		String expectedOutput = "__P\n";
+		try {
+			Cell[][] cells = new Cell[1][3];
+			cells[0][1] = new Treasure(0, 1);
+			cells[0][2] = new ExitLock(0, 2);
+			Board board = new Board(1, cells, List.of(new Player(0,0, new Free(0, 0))), List.of(), 0);
+			board.getPlayer().setDirection(Direction.Right);
+			board.ping();
+			board.ping();
+			assertEquals(expectedOutput, board.toString());
+		} catch (Exception e) {
+			fail("test failed because player can't enter exitlock");
+		}
+	}
+	
+	@Test public void cannotExit() {
+		String expectedOutput = "_PLT\n";
+		try {
+			Cell[][] cells = new Cell[1][4];
+			cells[0][1] = new Free(0, 1);
+			cells[0][2] = new ExitLock(0, 2);
+			cells[0][3] = new Treasure(0, 3);
+			Board board = new Board(1, cells, List.of(new Player(0,0, new Free(0, 0))), List.of(), 0);
+			board.getPlayer().setDirection(Direction.Right);
+			board.ping();
+			board.ping();
+			assertEquals(expectedOutput, board.toString());
+		} catch (Exception e) {
+			fail("test failed because player entered exitlock");
+		}
+	}
+	@Test public void ExitLevel() {
+		String expectedOutput = "_P\n";
+		try {
+			Cell[][] cells = new Cell[1][2];
+			cells[0][1] = new Exit(0, 1);
+			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0))), List.of(), 0);
+			board.getPlayer().setDirection(Direction.Right);
+			board.ping();
+			assertEquals(expectedOutput, board.toString());
+		} catch (Exception e) {
+			fail("test failed because player isn't in exit state");
+		}
+	}
+	
+	@Test public void InfoField() {
+		String expectedOutput = "_P\n";
+		try {
+			Cell[][] cells = new Cell[1][2];
+			cells[0][1] = new InfoField(0, 1, "HINT");
+			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0))), List.of(), 0);
+			board.getPlayer().setDirection(Direction.Right);
+			board.ping();
+			assertEquals(expectedOutput, board.toString());
+			assertEquals(board.activeSign, "HINT");
+		} catch (Exception e) {
+			fail("test failed because player isn't in exit state");
 		}
 	}
 }
