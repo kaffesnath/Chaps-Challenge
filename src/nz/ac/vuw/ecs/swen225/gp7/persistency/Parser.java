@@ -67,7 +67,26 @@ public class Parser {
             return toReturn;
         });        
     }
-    
+
+    /*
+     * Creates a Level object from an xml file
+     * @param scan      the scanner for the xml file
+     * @param game      the Game object for the level to be loaded into
+     */
+    public Level parseFile(Scanner scan, Game game) throws FileFormatException{
+
+        Level toReturn = parseElement(scan, "root", ()->{
+            int time =  parseElement(scan, "time", ()->scan.nextInt());
+            Runnable win = parseRunnable(scan, "win", game);
+            Runnable lose = parseRunnable(scan, "lose", game);
+            Board board = parseBoard(scan);
+            return Level.createLevel(board, game, win, lose, time);
+        });
+
+        return toReturn;
+        
+    }
+
     /**
      * Gets data about board from xml file, including:
      *  keys collected
