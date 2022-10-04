@@ -4,10 +4,11 @@ import nz.ac.vuw.ecs.swen225.gp7.app.Game;
 import nz.ac.vuw.ecs.swen225.gp7.app.Level;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.Scanner;
 
 public class FileManager {
-
 	
 	/**
 	 * Creates an object representing the state of a game from an xml file, specified by the provided path.
@@ -29,17 +30,36 @@ public class FileManager {
 	
 	/**
 	 * Writes a given game state into xml format, returning the path to the xml file.
-	 * @param	gameState	the current state of the game to be saved
-	 * @return	filepath	the path to the xml file describing the state of the given game
+	 * @param	level	the current state of the game to be saved
+	 * @param	saveName	the name of the file to write to, which will be created in the "saves" folder
+	 * @return	filepath	the path to the saved file
 	 */
-	public static String saveGame(String filepath, Level level) {
-		// create a file at the specified location
+	public static String saveGame(String saveName, Level level) throws GameNotSavedException, FileWritingException {
+		if(saveName == null || level == null){
+			throw new GameNotSavedException("must provide non-empty name and level");
+		}
 
-		// write data to file, calling smaller methods
-			// writeCell
-			// writeGameData
+		// create a file in the saves folder with the specified name
+		File file = new File("src\\saves\\" + saveName + ".xml");
+		try{
+			if(!file.createNewFile()){
+				throw new GameNotSavedException("file already exists");
+			}
+		} catch(IOException | SecurityException e){
+			throw new GameNotSavedException("issue creating file: " + e);
+		}
 
-		return "";
+		// create FileWriter for the file
+		Writer writer = new Writer();
+		try{
+			FileWriter w = new FileWriter(file);
+			writer.writeFile(w, level);
+		} catch(IOException e){
+			throw new GameNotSavedException("couldn't create writer");
+		}
+
+		return file.getPath();
+
 	}
 
 }
