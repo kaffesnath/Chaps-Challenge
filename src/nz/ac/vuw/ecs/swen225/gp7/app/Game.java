@@ -49,12 +49,15 @@ public class Game extends JFrame{
 	//boolean on if the game is paused or not
 	private boolean paused = false;
 	
+	private boolean replay = false;
+	
 	//objects to handle keys presses during menu
 	private Keys keys = new Keys();
 	public Keys getKeys() {
 		return keys;
 	}
 	
+	//controller for the menu
 	MenuController controls = new MenuController(this);
 	
 	
@@ -81,11 +84,10 @@ public class Game extends JFrame{
 	
 	
 	/**
-	 * The main menu upon launch
+ 	 * The main menu upon launch
 	 * handles the main menu screen + buttons
 	 * 
 	 */
-	
 	public void menu() {
 		this.setVisible(true);
 		//buttons and menu for start screen
@@ -128,7 +130,7 @@ public class Game extends JFrame{
 	    //quit always exits the program
 	    quit.addActionListener(e -> closeGame());
 	     
-	    load.addActionListener(e -> loadGame());
+	    load.addActionListener(e -> selectFile());
 	     
 	    watch.addActionListener(e->loadReplay());
 	    setPreferredSize(new Dimension(500,500));
@@ -152,16 +154,6 @@ public class Game extends JFrame{
 		closeGame();
 	}
 	
-	
-	/**
-	 * Method to call recorder to load a saved replay
-	 * finds file and sends path to recorder
-	 * 
-	 */
-	public void loadReplay() {
-		
-		dummyStart();
-	}
 	
 	public void saveReplay(Record rec) {
 		// call method to save replay
@@ -191,7 +183,7 @@ public class Game extends JFrame{
 			break;
 		case KeyEvent.VK_S: saveGame();
 			break;
-		case KeyEvent.VK_R: loadGame();
+		case KeyEvent.VK_R: selectFile();
 			break;
 		case KeyEvent.VK_1: loadGame(LEVEL1);
 			break;
@@ -201,9 +193,44 @@ public class Game extends JFrame{
 		
 	}
 	
+	/** 
+	 * Method to call recorder to load a saved replay
+	 * finds file and sends path to recorder
+	 * 
+	 */
+	public void loadReplay() {
+		//select level true as player is a replay
+		replay = true;
+		selectFile();
+			//rec.resume(pathway);
+			//rec.loadReplay(pathway, this);
+		//dummyStart();
+	}
+	
+	public void selectFile() {
+		JFileChooser fileChooser = new JFileChooser();
+		fileChooser.setAcceptAllFileFilterUsed(false);
+	    FileNameExtensionFilter filter = new FileNameExtensionFilter("only xml files", "xml");
+	    fileChooser.addChoosableFileFilter(filter);
+	    String startPath = System.getProperty("user.dir");
+	    startPath = startPath + "//src//levels";
+	    File pwd = new File(startPath);
+		fileChooser.setCurrentDirectory(pwd);
+		
+		if (fileChooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
+			File chosen = fileChooser.getSelectedFile();
+			String pathway = chosen.getName();
+			System.out.println(pathway);
+			loadGame(pathway);
+			//rec.resume(pathway);
+			//rec.loadReplay(pathway, this);
+		}
+	}
+
 	/**
 	 * helper method to find filename to send to setLevel
 	 */
+	/*
 	public void loadGame() {
 		//file explorer
 	    //pass path to setLevel
@@ -218,11 +245,13 @@ public class Game extends JFrame{
 		
 		if (fileChooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
 			File chosen = fileChooser.getSelectedFile();
+			chosen.getName();
 			String pathway = chosen.getPath();
 			System.out.println(pathway);
 			setLevel(pathway);
 		}
 	}
+	*/
 	
 	public void loadGame(String level) {
 		//file explorer
@@ -291,8 +320,9 @@ public class Game extends JFrame{
 		gameScreen.add(v);
 		
 		//add the key listener for controls
-		gameScreen.addKeyListener(level.controller());
-		
+		if(!replay) {
+			gameScreen.addKeyListener(level.controller());
+		}
 		//set size and make it visible
 		gameScreen.setSize(new Dimension(500, 500));
 		gameScreen.setVisible(true);
@@ -314,9 +344,10 @@ public class Game extends JFrame{
 		rec.reset();
 		Timer timer = new Timer(50,unused->{
 		      assert SwingUtilities.isEventDispatchThread();
-		      
-		      level.board().ping();
-		      rec.ping(level.board().getPlayer().getDirection().toString());
+		      if(!paused) {
+		    	  level.board().ping();
+		    	  rec.ping(level.board().getPlayer().getDirection().toString());
+		      }
 		      //System.out.println("X: "+ newL.board().getPlayer().getX() + " Y:" + newL.board().getPlayer().getY());
 		      //System.out.println(newL.board().toString());
 		      v.repaint();
