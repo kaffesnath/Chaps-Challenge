@@ -23,6 +23,8 @@ public interface Entity extends Cell{
 	
 	Direction getDirection();
 	
-	void setPosition(int x, int y);
+	void setPosition(int y, int x);
+	
+	void setUnlockDirection(boolean locked);
 }
 
