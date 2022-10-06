@@ -78,10 +78,7 @@ public class Record {
 	}
 	
 	public void startGame(Game g) {
-		g.level(level);
-		g.detectKeys(false);
-		g.startGame();
-		
+		g.loadGame(level);
 		
 	}
 	
@@ -93,10 +90,13 @@ public class Record {
 	
 	public void StepByStep() {
 		steps++;
-		Integer k = moves.get(steps).getValue();
-		//rb.keyPress(key);
-        Thread.sleep(50);
-        //rb.keyRelease(key);
+		Integer key = moves.get(steps).getValue();
+		Keys keys = g.getKeys();
+		
+		keys.keyPress(key);
+		Thread.sleep(0.5*(moves.get(steps).getKey() - moves.get(steps-1).getKey()));
+        
+        keys.keyRelease(key);
 
 	}
 
@@ -115,12 +115,14 @@ public class Record {
 	 */
 	
 	public void Automatic() {
+		Keys keys = g.getKeys();
 		while(steps++ <= moves.size()) {
+			
 			Integer key = moves.get(steps).getValue();
-			//rb.keyPress(key);
-            Thread.sleep(50);
-           // rb.keyRelease(key);
-            Thread.sleep((moves.get(steps).getKey() - moves.get(steps-1).getKey()) /replaySpeed);
+			keys.keyPress(key);
+			Thread.sleep(((moves.get(steps).getKey() - moves.get(steps-1).getKey())/2) /replaySpeed);
+            keys.keyRelease(key);
+            Thread.sleep(((moves.get(steps).getKey() - moves.get(steps-1).getKey())/2) /replaySpeed);
 		}
 	}
 	
