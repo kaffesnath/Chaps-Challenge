@@ -14,8 +14,10 @@ import nz.ac.vuw.ecs.swen225.gp7.domain.Door;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Exit;
 import nz.ac.vuw.ecs.swen225.gp7.domain.ExitLock;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Free;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Ice;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Key;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Player;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Saw;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Treasure;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Wall;
 import nz.ac.vuw.ecs.swen225.gp7.domain.InfoField;
@@ -240,6 +242,161 @@ public class DomainTests {
 			assertEquals(expectedOutput, board.toString());
 		} catch (Exception e) {
 			fail("test failed because player isn't in exit state");
+		}
+	}
+	
+	@Test public void cannotMoveIce() {
+		String expectedOutput = "_iiiiP\n"
+				+"    _ \n";
+		try {
+			Cell[][] cells = new Cell[2][6];
+			cells[0][1] = new Ice(0, 1);
+			cells[0][2] = new Ice(0, 2);
+			cells[0][3] = new Ice(0, 3);
+			cells[0][4] = new Ice(0, 4);
+			cells[0][5] = new Free(0, 5);
+			cells[1][4] = new Free(1, 4);
+			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0))), List.of(), 0);
+			board.getPlayer().setDirection(Direction.Right);
+			board.ping();
+			board.ping();
+			board.ping();
+			board.ping();
+			board.getPlayer().setDirection(Direction.Down);
+			board.ping();
+			assertEquals(expectedOutput, board.toString());
+		} catch (Exception e) {
+			fail("test failed because player moved while on ice");
+		}
+	}
+	
+	@Test public void canMoveAfterIce() {
+		String expectedOutput = "_iiii_\n"
+				+"     P\n";
+		try {
+			Cell[][] cells = new Cell[2][6];
+			cells[0][1] = new Ice(0, 1);
+			cells[0][2] = new Ice(0, 2);
+			cells[0][3] = new Ice(0, 3);
+			cells[0][4] = new Ice(0, 4);
+			cells[0][5] = new Free(0, 5);
+			cells[1][5] = new Free(1, 5);
+			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0))), List.of(), 0);
+			board.getPlayer().setDirection(Direction.Right);
+			board.ping();
+			board.ping();
+			board.ping();
+			board.ping();
+			board.getPlayer().setDirection(Direction.Down);
+			board.ping();
+			board.getPlayer().setDirection(Direction.Down);
+			board.ping();
+			assertEquals(expectedOutput, board.toString());
+		} catch (Exception e) {
+			fail("test failed because player cannot move after on free cell");
+		}
+	}
+	
+	@Test public void canMoveAfterIce2() {
+		String expectedOutput = "_iiii#\n"
+				+"    P \n";
+		try {
+			Cell[][] cells = new Cell[2][6];
+			cells[0][1] = new Ice(0, 1);
+			cells[0][2] = new Ice(0, 2);
+			cells[0][3] = new Ice(0, 3);
+			cells[0][4] = new Ice(0, 4);
+			cells[0][5] = new Wall(0, 5);
+			cells[1][4] = new Free(1, 4);
+			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0))), List.of(), 0);
+			board.getPlayer().setDirection(Direction.Right);
+			board.ping();
+			board.ping();
+			board.ping();
+			board.ping();
+			board.getPlayer().setDirection(Direction.Down);
+			board.ping();
+			board.getPlayer().setDirection(Direction.Down);
+			board.ping();
+			assertEquals(expectedOutput, board.toString());
+		} catch (Exception e) {
+			fail("test failed because player cannot move after on free cell");
+		}
+	}
+	
+	@Test public void sawHorizontal() {
+		String expectedOutput = "_P#\n"
+				+"S_#\n";
+		try {
+			Cell[][] cells = new Cell[2][3];
+			cells[0][1] = new Free(0, 1);
+			cells[0][2] = new Wall(0, 2);
+			cells[1][1] = new Free(1, 1);
+			cells[1][2] = new Wall(1, 2);
+			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0)), new Saw(1,0, new Free(1, 0), false)), List.of(), 0);
+			board.getPlayer().setDirection(Direction.Right);
+			board.ping();
+			board.ping();
+			assertEquals(expectedOutput, board.toString());
+		} catch (Exception e) {
+			fail("test failed because saw didn't change direction");
+		}
+	}
+	
+	@Test public void sawGameOver() {
+		String expectedOutput = "_S#\n";
+		try {
+			Cell[][] cells = new Cell[1][3];
+			cells[0][2] = new Wall(0, 2);
+			Board board = new Board(0, cells, List.of(new Player(0,1, new Free(0, 1)), new Saw(0,0, new Free(0, 0), false)), List.of(), 0);
+			board.getPlayer().setDirection(Direction.Right);
+			board.setGameOver(()->System.out.println("In gameover"));
+			board.ping();
+			assertEquals(expectedOutput, board.toString());
+		} catch (Exception e) {
+			fail("test failed because board is not in gameover");
+		}
+	}
+	@Test public void sawVertical() {
+		String expectedOutput = "##\n"
+				+"__\n"
+				+"SP\n"
+				+"##\n";
+		try {
+			Cell[][] cells = new Cell[4][2];
+			cells[0][0] = new Wall(0, 0);
+			cells[0][1] = new Wall(0, 1);
+			cells[2][1] = new Free(2, 1);
+			cells[2][0] = new Free(2, 0);
+			cells[3][0] = new Wall(3, 0);
+			cells[3][1] = new Wall(3, 1);
+			Board board = new Board(0, cells, List.of(new Player(1,1, new Free(1, 1)), new Saw(1,0, new Free(1, 0), true)), List.of(), 0);
+			board.getPlayer().setDirection(Direction.Down);
+			board.ping();
+			board.ping();
+			board.ping();
+			assertEquals(expectedOutput, board.toString());
+		} catch (Exception e) {
+			fail("test failed because saw didn't change direction");
+		}
+	}
+	
+	@Test public void sawGameOver2() {
+		String expectedOutput = "_S#\n"
+				+"_P#\n";
+		try {
+			Cell[][] cells = new Cell[2][3];
+			cells[0][2] = new Wall(0, 2);
+			cells[1][0] = new Free(1, 0);
+			cells[0][1] = new Free(0, 1);
+			cells[1][2] = new Wall(1, 2);
+			Board board = new Board(0, cells, List.of(new Saw(0,0, new Free(0, 0), false), new Player(1,1, new Free(1, 1))), List.of(), 0);
+			board.getPlayer().setDirection(Direction.Up);
+			board.setGameOver(()->System.out.println("In gameover 2"));
+			board.ping();
+			assertEquals(expectedOutput, board.toString());
+		} catch (Exception e) {
+			fail("test failed because board is not in gameover");
 		}
 	}
 }
