@@ -5,7 +5,7 @@ public class Free implements Cell{
 	private int y;
 	
 	
-	public Free(int x, int y) {
+	public Free(int y, int x) {
 		this.x = x;
 		this.y = y;
 	}
@@ -30,7 +30,7 @@ public class Free implements Cell{
 	}
 
 	public String toString() {
-		return "___";
+		return "_";
 	}
 
 	@Override

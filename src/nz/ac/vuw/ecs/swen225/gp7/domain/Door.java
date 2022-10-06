@@ -16,7 +16,7 @@ public class Door implements Cell{
 	 * @param y - the y co-ord of the cell
 	 * @param colour - Colour for this door
 	 */
-	public Door(int x, int y, Colour colour) {
+	public Door(int y, int x, Colour colour) {
 		this.x = x;
 		this.y = y;
 		this.colour = colour;
@@ -27,6 +27,8 @@ public class Door implements Cell{
 	public Boolean canMoveOn(Board board, Entity target) {
 		//find a key in the list with the same colour
 		Optional<Key> key = board.getKeys().stream().filter(k -> k.getColour().equals(colour)).findFirst();
+		//remove the key from the list
+		board.getKeys().removeIf(x->x.equals(key.get()));
 		//check if there is a key and the target is the player
 		return key.isPresent() && target instanceof Player;
 	}
@@ -52,12 +54,11 @@ public class Door implements Cell{
 	 * 
 	 */
 	public String toString() {
-		return colour+"D_";
+		return colour.toString();
 	}
 
 	@Override
 	public String getType() {
-		// TODO Auto-generated method stub
 		return colour.toString()+"_Door";
 	}
 

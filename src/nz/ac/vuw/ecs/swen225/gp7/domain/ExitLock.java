@@ -5,7 +5,7 @@ public class ExitLock implements Cell{
 	private int x;
 	private int y;
 	
-	public ExitLock(int x, int y) {
+	public ExitLock(int y, int x) {
 		this.x = x;
 		this.y = y;
 	}
@@ -13,14 +13,11 @@ public class ExitLock implements Cell{
 
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
-		// TODO Auto-generated method stub
-		return null;
+		return board.countTreasure() == 0 && target instanceof Player;
 	}
 
 	@Override
 	public void act(Board board) {
-		// TODO Auto-generated method stub
-		
 	}
 
 	@Override
@@ -35,7 +32,6 @@ public class ExitLock implements Cell{
 
 	@Override
 	public String getType() {
-		// TODO Auto-generated method stub
 		return "ExitLock";
 	}
 

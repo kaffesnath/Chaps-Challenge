@@ -1,11 +1,14 @@
 package nz.ac.vuw.ecs.swen225.gp7.app;
 
 import java.awt.BorderLayout;
+
 import java.awt.Dimension;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.File;
+import java.nio.file.Path;
+import java.util.List;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -17,23 +20,62 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.TransformerException;
 
+import nz.ac.vuw.ecs.swen225.gp7.domain.*;
+import nz.ac.vuw.ecs.swen225.gp7.persistency.FileManager;
+//import nz.ac.vuw.ecs.swen225.gp7.persistency.GameNotLoadedException;
+import nz.ac.vuw.ecs.swen225.gp7.renderer.*;
+import nz.ac.vuw.ecs.swen225.gp7.recorder.*;
+import nz.ac.vuw.ecs.swen225.gp7.recorder.Record;
+
+/**
+ * Game class is the main hub/center connector of all other components
+ * 	handles things such as menu and its functionality, starting games
+ *  load/save of levels and replays
+ */
 public class Game extends JFrame{
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = 1L;
 	
 	//runnable to close levels
 	Runnable endLevel = ()->{};
 	
-	Game(){
+	//level pathway constants
+	private final String LEVEL1 = "level_1.xml";
+	private final String LEVEL2 = "level_2.xml";
+	
+	//boolean on if the game is paused or not
+	private boolean paused = false;
+	
+	//objects to handle keys presses during menu
+	private Keys keys = new Keys();
+	public Keys getKeys() {
+		return keys;
+	}
+	
+	MenuController controls = new MenuController(this);
+	
+	
+	//A recorder obj for sending recordings to
+	Record rec = new Record();
+	
+	/**
+	 * Constructor for game object 
+	 * 
+	 */
+	public Game(){
+		this.addKeyListener(controls);
+	    this.setFocusable(true);
 		assert SwingUtilities.isEventDispatchThread();
 	    setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 	    setVisible(true);
 	    menu();
 	    addWindowListener(new WindowAdapter(){
-	      public void windowClosed(WindowEvent e){endLevel.run();}
+	      public void windowClosed(WindowEvent e){
+	    	  System.out.println("closed");
+	    	  }
 	    });
 	}
 	
@@ -43,7 +85,9 @@ public class Game extends JFrame{
 	 * handles the main menu screen + buttons
 	 * 
 	 */
-	private void menu() {
+	
+	public void menu() {
+		this.setVisible(true);
 		//buttons and menu for start screen
 		JPanel menu = new JPanel();
 		var welcome =new JLabel("Chaps challenge!");
@@ -59,6 +103,10 @@ public class Game extends JFrame{
 	    menu.add(watch);
 	    menu.add(quit);
 	    
+	    var recordbutton = new JButton("Save replay");
+		menu.add(recordbutton);
+		recordbutton.addActionListener(e->saveReplay(rec));
+	    
 	    //trying to center the buttons into the middle
 	    JComponent box = Box.createHorizontalBox();
 	    box.add(Box.createHorizontalGlue());
@@ -69,88 +117,301 @@ public class Game extends JFrame{
 	    add(BorderLayout.NORTH,welcome);
 	    
 	    //remove jpanels upon finishing with the menu
-	    endLevel.run();
+	    
 	    endLevel=()->{
 	     remove(welcome);
-	     remove(start);
-	     };
+	     remove(menu);
+	    };
+	    endLevel.run(); 
+	    //start always starts level 1, later might be from last load?
+	    start.addActionListener(e->loadGame(LEVEL1)); //setLevel(1) string "1" and for load "filename"
+	    //quit always exits the program
+	    quit.addActionListener(e -> closeGame());
 	     
-	     //start always starts level 1, later might be from last load?
-	     start.addActionListener(e->setLevel("level1")); //setLevel(1) string "1" and for load "filename"
-	     //quit always exits the program
-	     quit.addActionListener(e -> closeGame());
+	    load.addActionListener(e -> loadGame());
 	     
-	     load.addActionListener(e -> loadGame());
-	     setPreferredSize(new Dimension(500,500));
-	     pack();
+	    watch.addActionListener(e->loadReplay());
+	    setPreferredSize(new Dimension(500,500));
+	    pack();
 	}
 	
 	/**
 	 * Quick method to close the game
 	 */
-	void closeGame() {
+	public void closeGame() {
 		System.exit(0);
 	}
 	
-	void saveGame() {
-		//tell domain to give game to persistency and to make new file
+	/**
+	 * Calls Persistency to save current state of game
+	 * passes level object to Persisitency
+	 */
+	public void saveGame() {
+		//TODO: tell domain to give game to persistency and to make new file
+		System.out.println("save game here");
 		closeGame();
+	}
+	
+	
+	/**
+	 * Method to call recorder to load a saved replay
+	 * finds file and sends path to recorder
+	 * 
+	 */
+	public void loadReplay() {
+		
+		dummyStart();
+	}
+	
+	public void saveReplay(Record rec) {
+		// call method to save replay
+		JFileChooser fileChooser = new JFileChooser();
+		File pwd = new File("user.dir");
+		fileChooser.setCurrentDirectory(pwd);
+		int response = fileChooser.showSaveDialog(null);
+		if(response == JFileChooser.APPROVE_OPTION) {
+			File fileR = fileChooser.getSelectedFile();
+			System.out.println(fileR);
+			String str = fileR.getPath();
+			try {
+				rec.RecordToXML(str);
+			} catch (ParserConfigurationException | TransformerException e) {
+				System.out.println("saving recorder fail");
+			}
+		}
 	}
 	
 	/**
 	 * handle special control + key inputs 
 	 * @param The key associated with control
 	 */
-	void handleControlKey(KeyEvent key) {
-		//check if control is down
-		if(key.isControlDown()) {
-			switch(key.getKeyCode()) {
-			case KeyEvent.VK_X: closeGame();
-				break;
-			case KeyEvent.VK_S: saveGame();
-				break;
-			case KeyEvent.VK_R: loadGame();
-				break;
-			case KeyEvent.VK_1: setLevel("1");
-				break;
-			case KeyEvent.VK_2: setLevel("2");
-				break;
-			}
+	public void handleControlKey(int key) {
+		switch(key) {
+		case KeyEvent.VK_X: closeGame();
+			break;
+		case KeyEvent.VK_S: saveGame();
+			break;
+		case KeyEvent.VK_R: loadGame();
+			break;
+		case KeyEvent.VK_1: loadGame(LEVEL1);
+			break;
+		case KeyEvent.VK_2: loadGame(LEVEL2);
+			break;
 		}
+		
 	}
 	
 	/**
 	 * helper method to find filename to send to setLevel
 	 */
-	void loadGame() {
+	public void loadGame() {
+		//file explorer
+	    //pass path to setLevel
 		JFileChooser fileChooser = new JFileChooser();
-		File pwd = new File(System.getProperty("user.dir"));
+		fileChooser.setAcceptAllFileFilterUsed(false);
+        FileNameExtensionFilter filter = new FileNameExtensionFilter("only xml files", "xml");
+        fileChooser.addChoosableFileFilter(filter);
+        String startPath = System.getProperty("user.dir");
+        startPath = startPath + "//src//levels";
+        File pwd = new File(startPath);
 		fileChooser.setCurrentDirectory(pwd);
+		
 		if (fileChooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
 			File chosen = fileChooser.getSelectedFile();
 			String pathway = chosen.getPath();
+			System.out.println(pathway);
 			setLevel(pathway);
 		}
-		//file explorer
-		//pass path to setLevel
 	}
+	
+	public void loadGame(String level) {
+		//file explorer
+	    //pass path to setLevel
+        String startPath = System.getProperty("user.dir");
+        String pathway = startPath + "\\src\\levels\\" + level;
+        System.out.println("load level: " + level +" here");
+        setLevel(pathway);
+	} 
+
+	
+	
 	
 	/**
 	 * control the changing of levels to the level given
 	 * @param String levelPath; the level to setup for given as pathway
 	 */
-	void setLevel(String levelPath) {
-		/* @Brianna
+	public void setLevel(String levelPath) {
+		System.out.println("setLevel called");
+		//dummyStart();
+		/* persistency domain maybe render ?
 		 * persistency.getLevel(levelPath) which passes the info of the game to domain/me?
 		 * should have Cell[][],list<entities>, next level if any i.e if level 1 then level 2
 		 * would be next. level 2 no next level so home screen. make level in persistency
 		 * return here or return all those separately?
+		 * 
+		 * TODO:
+		 * call load file persistency
+		 * persisitency creates a level object using info taken from save
+		 * persisitency passes level to App
+		 * App then can start playing that level using
+		 * recorder .start(levelPath)
+		 * playLevel(Level level)
 		 *
 		*/
+		try {
+			Level currentL = FileManager.loadLevel(levelPath, this);
+			System.out.println("tried");
+			playLevel(currentL);
+		} catch (Throwable e) {
+			System.out.println("exception:" + e.toString());
+			// TODO Auto-generated catch block
+			
+		}
 		
 	}
 	
-	void playLevel() {
+	public void pause() {
+		//TODO: after ping is figured out to temporary stop it
+		paused = true;
+	}
+	
+	public void unpause() {
+		//TODO: unpause
+		paused = false;
+	}
+	
+	public void playLevel(Level level) {
+		System.out.println("playLevel start");
+		
+		//new window for the game to run on
+		JFrame gameScreen = new JFrame();
+		
+		//add the viewport
+		Viewport v = new Viewport(level.board());
+		gameScreen.add(v);
+		
+		//add the key listener for controls
+		gameScreen.addKeyListener(level.controller());
+		
+		//set size and make it visible
+		gameScreen.setSize(new Dimension(500, 500));
+		gameScreen.setVisible(true);
+		
+		//what to do when screen closes
+		gameScreen.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+		gameScreen.addWindowListener(new WindowAdapter(){
+		      public void windowClosed(WindowEvent e){
+		    	  endLevel.run();
+		    	  System.out.println("gamescreen close");
+		    	  }
+		    });
+		
+		//hide menu
+		this.setVisible(false);
+		
+		
+		//restart recorder
+		rec.reset();
+		Timer timer = new Timer(50,unused->{
+		      assert SwingUtilities.isEventDispatchThread();
+		      
+		      level.board().ping();
+		      rec.ping(level.board().getPlayer().getDirection().toString());
+		      //System.out.println("X: "+ newL.board().getPlayer().getX() + " Y:" + newL.board().getPlayer().getY());
+		      //System.out.println(newL.board().toString());
+		      v.repaint();
+		});
+		
+		endLevel.run();
+		//stop timer 
+		endLevel=()->{ 
+			timer.stop(); 
+			remove(v); 
+			System.out.println("end run");
+			menu();
+			};
+		//endLevel.run();
+		pack();
+		timer.start();
+		//TODO: figure out a ping system
+		//new viewport().addKeyListener(GameController) from render
+		//timer.start{
+		//if(paused = false)
+		//level.board.ping()
+		//render.draw(level.board)
+		//recorder.ping(Direction)
+		//}
+	}
+	
+	
+	
+	
+	public void dummyStart() {
+		System.out.println("dummy called");
+		int size = 15;
+		Cell[][] c = new Cell[size][size]; 
+		for(int i=0; i<size; i++) {
+			for(int j=0; j<size; j++) {
+				c[j][i] = new Free(j,i);
+			}
+		}
+		
+		for(int i=0; i<size; i++) {
+			c[i][0] = new Wall(i,0);
+			c[0][i] = new Wall(0,i);
+			c[i][size-1] = new Wall(i,size-1);
+			c[size-1][i] = new Wall(size-1,i);
+		}
+		
+		c[3][3] = new Door(3,3, Colour.Green);
+		c[7][7] = new Door(7,7, Colour.Blue);
+		
+		c[5][5] = new Key(5,5, Colour.Blue);
+		
+		List<Entity> entities = List.of(new Player(1, 1, c[1][1]));
+		Board temp = new Board(1, c, entities, List.of(), 0);
+		Level newL = Level.createLevel(temp, this, endLevel, endLevel, 1);
+		JFrame gamescreen = new JFrame();
+		Viewport v = new Viewport(newL.board());
+		gamescreen.add(v);
+		gamescreen.addKeyListener(newL.controller());
+		
+		gamescreen.setSize(new Dimension(500, 500));
+		gamescreen.setVisible(true);
+		this.setVisible(false);
+		gamescreen.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+		gamescreen.addWindowListener(new WindowAdapter(){
+		      public void windowClosed(WindowEvent e){
+		    	  System.out.println("yo why not call");
+		    	  endLevel.run();
+		    	  }
+		    });
+		
+		//Recorder stuff
+		//Record rec = new Record();
+		//var recordbutton = new JButton("Start");
+		//gamescreen.add(recordbutton);
+		//recordbutton.addActionListener(e->saveReplay(rec));
+		
+		Timer timer = new Timer(50,unused->{
+		      assert SwingUtilities.isEventDispatchThread();
+		      
+		      newL.board().ping();
+		      rec.ping(newL.board().getPlayer().getDirection().toString());
+		      //System.out.println("X: "+ newL.board().getPlayer().getX() + " Y:" + newL.board().getPlayer().getY());
+		      //System.out.println(newL.board().toString());
+		      v.repaint();
+		});
+		endLevel.run();
+		endLevel=()->{ 
+			timer.stop(); 
+			remove(v); 
+			System.out.println("end run");
+			menu();
+			};
+		//endLevel.run();
+		pack();
+		timer.start();
 		
 	}
 }

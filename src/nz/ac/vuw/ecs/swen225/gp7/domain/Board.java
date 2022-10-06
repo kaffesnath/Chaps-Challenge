@@ -1,6 +1,7 @@
 package nz.ac.vuw.ecs.swen225.gp7.domain;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,7 +18,7 @@ public class Board {
 	private List<Key> keys = new ArrayList<Key>();
 	private List<Entity> entities;
 	private Cell[][] cells;
-	
+	private String gameState = "running";
 	
 
 	private int totalTreasure;
@@ -34,17 +35,20 @@ public class Board {
 	 * @param board - the array of cells to act as the board
 	 * @param entities - a list of entities on the board
 	 */
-	public Board(int totalTreasure, Cell[][] board, List<Entity> entities){
+	public Board(int totalTreasure, Cell[][] board, List<Entity> entities, List<Key> keysCollected, int treasureCollected){
 		cells = board;
 		this.entities = entities;
 		this.totalTreasure = totalTreasure;
-		//add each of the cells of the board e.g. Cell[y][x] = new Cell();
 
 		//Checking For Invalid Player
 		player = entities.stream().filter(s-> s instanceof Player)
-				.reduce((x, y) -> {throw new IllegalArgumentException("More than one player");});
-		if(player.isEmpty())throw new IllegalArgumentException("Need a player");	
+				.reduce((x, y) -> {throw new IllegalArgumentException("More th	an one player");});
+		if(player.isEmpty())throw new IllegalArgumentException("Need a player");
+		
 		cells[getPlayer().getY()][getPlayer().getX()] = player.get();
+		
+		//Post condition check to make sure that the total Treasure on board matches
+		assert totalTreasure - treasureCollected == countTreasure();
 	}
 
 	/**
@@ -80,17 +84,29 @@ public class Board {
 	 * @param cell - cell to be switched
 	 */
 	public void setFreeCell(Cell cell) {
-		cells[cell.getY()][cell.getX()] = new Free(cell.getX(), cell.getY());
+		cells[cell.getY()][cell.getX()] = new Free(cell.getY(), cell.getX());
 	}
 	
-	
-	public void doGameOver() {
-		 
+	/**
+	 * 
+	 * Get the current Game State e.g. running, doNext, doGameOver
+	 * 
+	 * @return String gameState
+	 */
+	public String getGameState() {
+		 return this.gameState;
 	}
 	
-	public void doNextLevel() {
-		 
+	/**
+	 * 
+	 * Set the Game State of the board e.g. running, doNextLevel, doGameOver
+	 * 
+	 * @param gameState - String that specifies the current game state
+	 */
+	public void setGameState(String gameState) {
+		this.gameState = gameState;
 	}
+
 	
 	/**
 	 * 
@@ -104,15 +120,19 @@ public class Board {
 			//get the next cell that the player is going to move onto
 			Cell nextPosition = cells[x.getY()+x.getDirection().getY()][x.getX()+x.getDirection().getX()];
 			//Pre-Condition Checks
-			if(nextPosition == null)return;
-			if(nextPosition.canMoveOn(this, x) == false)throw new IllegalArgumentException("Player cannot move onto the "+nextPosition.getClass()+" Cell");
-			
+			if(nextPosition == null)nextPosition = cells[x.getY()][x.getX()];
+			try {
+				if(nextPosition.canMoveOn(this, x) == false)throw new IllegalArgumentException("Player cannot move onto the "+nextPosition.getType()+" Cell");
+			}
+			catch(Exception e) {
+				nextPosition = cells[x.getY()][x.getX()];
+			}
 			//perform action of the next cell
 			nextPosition.act(this);
 			//move cells on the board
 			cells[x.getY()][x.getX()] = x.getPreviousCell();
 			x.setPreviousCell(cells[nextPosition.getY()][nextPosition.getX()]); //set the previous cell to what is at the nextPosition
-			x.setPosition(nextPosition.getX(), nextPosition.getY());
+			x.setPosition(nextPosition.getY(), nextPosition.getX());
 			cells[nextPosition.getY()][nextPosition.getX()] = x;
 		});	
 	}
@@ -125,16 +145,76 @@ public class Board {
 	public String toString() {
 		String board = "";
 		for(int i = 0; i<cells.length;i++) {
-			board += "|";
 			for(int j = 0; j<cells[i].length; j++) {
 				Cell cell = cells[i][j];
-				if(cell!= null)board += cell +"|";
-				else board += "   |";
+				if(cell!= null)board += cell;
+				else board += " ";
 			}
 			board += "\n";
 		}
 		return board;
 	}
 	
+	/**
+	 * 
+	 * Get the board of cells
+	 * 
+	 * @return cells - 2d array holding the cells for the board
+	 */
+	public Cell[][] getCells(){
+		return this.cells;
+	}
+	
+	/**
+	 * 
+	 * Return immutable copy of the entities list
+	 * 
+	 * @return copy of entities list
+	 */
+	public List<Entity> getEntities(){
+		return List.copyOf(entities);
+	}
+	
+	/**
+	 * 
+	 * Count the number of treasure left on the board
+	 * 
+	 * @return int the number of treasure
+	 */
+	public int countTreasure() {
+		return (int) Arrays.stream(cells) 
+		        .flatMap(Arrays::stream) 
+		        .filter(x-> x instanceof Treasure) 
+		        .count(); 
+	}
+	
+	/**
+	 * 
+	 * Get the total treasure collected in the game
+	 * 
+	 * @return
+	 */
+	public int getTreasureChest() {
+		return this.treasureChest;
+	}
+	
+	/**
+	 * 
+	 * Add a treasure to the treasure chest
+	 * 
+	 */
+	public void addTreasure() {
+		this.treasureChest++;
+	}
+	
+	/**
+	 * 
+	 * get the total treasure of the game
+	 * 
+	 * @return
+	 */
+	public int getTotalTreasure() {
+		return this.totalTreasure;
+	}
 	
 }

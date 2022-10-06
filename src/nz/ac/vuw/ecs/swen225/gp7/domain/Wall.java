@@ -6,7 +6,7 @@ public class Wall implements Cell{
 	private int y;
 	
 	
-	public Wall(int x, int y) {
+	public Wall(int y, int x) {
 		this.x = x;
 		this.y = y;
 	}
@@ -31,7 +31,7 @@ public class Wall implements Cell{
 	}
 
 	public String toString() {
-		return "_#_";
+		return "#";
 	}
 
 
