@@ -27,9 +27,7 @@ import org.w3c.dom.Node;
 import nz.ac.vuw.ecs.swen225.gp7.app.*;
 import nz.ac.vuw.ecs.swen225.gp7.persistency.*;
 
-import java.awt.Robot;
-
-
+import java.awt.thread;
 public class Record {
 	
 	
@@ -41,14 +39,11 @@ public class Record {
 	int pings = 0; 
 	int steps = -1;
 	int replaySpeed = 1;
+	String level = "";
 	//int steps = 0;
 	ArrayList<AbstractMap.SimpleEntry<Integer, Integer>> moves = new ArrayList<>();
 	
-	/**
-	 * Creates a new robot action to run app via replay
-	 */
-	
-	Robot rb = new Robot();
+
 	/**
 	 * Ping is going to be called by app in every ping of app. 
 	 * This means for every time the app updates, a value will be added to move with it's corrosponding ping number.
@@ -76,15 +71,17 @@ public class Record {
 	 * Allows the user to set the level that they want to run the replay on
 	 */
 	
-	public void setLevel(int level) {
+	public void setLevel(String level) {
+		//Make a game obect, call keypressed via that
+		this.level = level;
 		
-		Thread.sleep(1000);
-        rb.keyPress(KeyEvent.VK_CONTROL);
-        level==1 ? rb.keyPress(KeyEvent.VK_1) : rb.keyPress(KeyEvent.VK_2);
-    
-        Thread.sleep(50);
-        rb.keyRelease(KeyEvent.VK_CONTROL);
-        level==1 ? rb.keyPress(KeyEvent.VK_1) : rb.keyPress(KeyEvent.VK_2);
+	}
+	
+	public void startGame(Game g) {
+		g.level(level);
+		g.detectKeys(false);
+		g.startGame();
+		
 		
 	}
 	
@@ -97,9 +94,9 @@ public class Record {
 	public void StepByStep() {
 		steps++;
 		Integer k = moves.get(steps).getValue();
-		rb.keyPress(key);
+		//rb.keyPress(key);
         Thread.sleep(50);
-        rb.keyRelease(key);
+        //rb.keyRelease(key);
 
 	}
 
@@ -120,9 +117,9 @@ public class Record {
 	public void Automatic() {
 		while(steps++ <= moves.size()) {
 			Integer key = moves.get(steps).getValue();
-			rb.keyPress(key);
+			//rb.keyPress(key);
             Thread.sleep(50);
-            rb.keyRelease(key);
+           // rb.keyRelease(key);
             Thread.sleep((moves.get(steps).getKey() - moves.get(steps-1).getKey()) /replaySpeed);
 		}
 	}
@@ -147,6 +144,11 @@ public class Record {
 			 *  Runs through the xml file, and adds all the values back to the moves arrayList
 			 */
 			
+			Node levelNode = doc.getElementsByTagName("level");
+			
+			Element levelElement = (Element) levelNode;
+			
+			level = levelElement.getTagName("level").item(0).getTextContent();
 			
 			for(int i = 0; i<pings; i++) {
 				Node moveNode = moveList.item(i);
@@ -186,6 +188,9 @@ public class Record {
 		Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
 		
 		Element rootElement = doc.createElement("moves");
+		
+		Element levelElement = doc.createElement("level");
+		levelElement.appendChild(doc.createTextNode(String.valueOf(level)));
 		
 		for(AbstractMap.SimpleEntry<Integer, Integer> pair : moves) {
 			
