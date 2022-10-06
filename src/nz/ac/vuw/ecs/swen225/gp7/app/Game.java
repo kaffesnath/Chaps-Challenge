@@ -9,7 +9,9 @@ import java.awt.event.WindowEvent;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.TimerTask;
 
+import javax.swing.*;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -50,6 +52,11 @@ public class Game extends JFrame{
 	private boolean paused = false;
 	
 	private boolean replay = false;
+	
+	
+	//clock for the game
+	java.util.Timer clock = new java.util.Timer();
+	int time = 60;
 	
 	//objects to handle keys presses during menu
 	private Keys keys = new Keys();
@@ -301,12 +308,30 @@ public class Game extends JFrame{
 	
 	public void pause() {
 		//TODO: after ping is figured out to temporary stop it
+		System.out.println("called pause");
 		paused = true;
+		clock.cancel();
 	}
 	
 	public void unpause() {
 		//TODO: unpause
+		System.out.println("called unpause");
 		paused = false;
+		startTime();
+	}
+	
+	public void startTime() {
+		clock = new java.util.Timer();
+		clock.scheduleAtFixedRate(new TimerTask() {
+			public void run() {
+				time--;
+				System.out.println("Time: "+ time);
+				if(time < 0) {
+					System.out.println("Game over");
+					pause();
+				}
+			}
+		}, 0, 1000);
 	}
 	
 	public void playLevel(Level level) {
@@ -342,11 +367,17 @@ public class Game extends JFrame{
 		
 		//restart recorder
 		rec.reset();
+		
+		startTime();
 		Timer timer = new Timer(50,unused->{
 		      assert SwingUtilities.isEventDispatchThread();
 		      if(!paused) {
+		    	  System.out.println("not paused");
 		    	  level.board().ping();
 		    	  rec.ping(level.board().getPlayer().getDirection().toString());
+		      }
+		      else {
+		    	  System.out.println("paused");
 		      }
 		      //System.out.println("X: "+ newL.board().getPlayer().getX() + " Y:" + newL.board().getPlayer().getY());
 		      //System.out.println(newL.board().toString());
@@ -360,6 +391,8 @@ public class Game extends JFrame{
 			remove(v); 
 			System.out.println("end run");
 			menu();
+			clock.cancel();
+			time = 60;
 			};
 		//endLevel.run();
 		pack();
