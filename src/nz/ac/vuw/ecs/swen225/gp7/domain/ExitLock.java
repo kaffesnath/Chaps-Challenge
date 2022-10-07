@@ -17,7 +17,8 @@ public class ExitLock implements Cell{
 	}
 
 	@Override
-	public void act(Board board) {
+	public Cell act(Board board) {
+		return this;
 	}
 
 	@Override
@@ -35,4 +36,7 @@ public class ExitLock implements Cell{
 		return "ExitLock";
 	}
 
+	public String toString() {
+		return "L";
+	}
 }

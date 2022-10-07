@@ -14,10 +14,12 @@ public class Wall implements Cell{
 
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
+		target.setUnlockDirection(true);
 		return false;
 	}
 
-	public void act(Board board) {
+	public Cell act(Board board) {
+		return this;
 	}
 
 	@Override

@@ -29,13 +29,17 @@ public class Door implements Cell{
 		Optional<Key> key = board.getKeys().stream().filter(k -> k.getColour().equals(colour)).findFirst();
 		//remove the key from the list
 		board.getKeys().removeIf(x->x.equals(key.get()));
+		
+		//Post condition check
+		assert(!board.getKeys().stream().anyMatch(x->x.equals(key.get())));	
 		//check if there is a key and the target is the player
 		return key.isPresent() && target instanceof Player;
 	}
 
 	@Override
-	public void act(Board board) {
+	public Cell act(Board board) {
 		board.setFreeCell(this);
+		return this;
 	}
 
 	@Override

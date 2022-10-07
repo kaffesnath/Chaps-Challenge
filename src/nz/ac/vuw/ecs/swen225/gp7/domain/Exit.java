@@ -13,14 +13,13 @@ public class Exit implements Cell{
 
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
-		// TODO Auto-generated method stub
-		return null;
+		return target instanceof Player;
 	}
 
 	@Override
-	public void act(Board board) {
-		// TODO Auto-generated method stub
-		
+	public Cell act(Board board) {
+		board.doNextLevel();
+		return this;
 	}
 
 	@Override
@@ -35,8 +34,11 @@ public class Exit implements Cell{
 
 	@Override
 	public String getType() {
-		// TODO Auto-generated method stub
 		return "Exit";
 	}
 
+	public String toString() {
+		return "E";
+	}
+	
 }

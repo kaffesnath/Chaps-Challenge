@@ -4,7 +4,6 @@ public class Free implements Cell{
 	private int x;
 	private int y;
 	
-	
 	public Free(int y, int x) {
 		this.x = x;
 		this.y = y;
@@ -12,11 +11,14 @@ public class Free implements Cell{
 
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
+		target.setUnlockDirection(true);
+		board.resetInfo();
 		return true;
 	}
 
 	@Override
-	public void act(Board board) {
+	public Cell act(Board board) {
+		return this;
 	}
 
 	@Override
@@ -35,7 +37,6 @@ public class Free implements Cell{
 
 	@Override
 	public String getType() {
-		// TODO Auto-generated method stub
 		return "Free";
 	}
 }

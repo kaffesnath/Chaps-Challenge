@@ -18,8 +18,9 @@ public class Board {
 	private List<Key> keys = new ArrayList<Key>();
 	private List<Entity> entities;
 	private Cell[][] cells;
-	private String gameState = "running";
-	
+	private Runnable doGameOver;
+	private Runnable doNextLevel;
+	public String activeSign = null;
 
 	private int totalTreasure;
 	//number of treasure collected
@@ -42,7 +43,7 @@ public class Board {
 
 		//Checking For Invalid Player
 		player = entities.stream().filter(s-> s instanceof Player)
-				.reduce((x, y) -> {throw new IllegalArgumentException("More th	an one player");});
+				.reduce((x, y) -> {throw new IllegalArgumentException("More than one player");});
 		if(player.isEmpty())throw new IllegalArgumentException("Need a player");
 		
 		cells[getPlayer().getY()][getPlayer().getX()] = player.get();
@@ -87,15 +88,10 @@ public class Board {
 		cells[cell.getY()][cell.getX()] = new Free(cell.getY(), cell.getX());
 	}
 	
-	/**
-	 * 
-	 * Get the current Game State e.g. running, doNext, doGameOver
-	 * 
-	 * @return String gameState
-	 */
-	public String getGameState() {
-		 return this.gameState;
+	public void doGameOver() {
+		if(doGameOver!=null)doGameOver.run();
 	}
+	
 	
 	/**
 	 * 
@@ -103,10 +99,26 @@ public class Board {
 	 * 
 	 * @param gameState - String that specifies the current game state
 	 */
-	public void setGameState(String gameState) {
-		this.gameState = gameState;
+	public void setGameOver(Runnable gameState) {
+		this.doGameOver = gameState;
 	}
 
+	
+	
+	public void doNextLevel() {
+		if(doNextLevel!=null)doNextLevel.run();
+	}
+	
+	
+	/**
+	 * 
+	 * Set the Game State of the board e.g. running, doNextLevel, doGameOver
+	 * 
+	 * @param gameState - String that specifies the current game state
+	 */
+	public void setNextLevel(Runnable gameState) {
+		this.doNextLevel = gameState;
+	}
 	
 	/**
 	 * 
@@ -128,7 +140,7 @@ public class Board {
 				nextPosition = cells[x.getY()][x.getX()];
 			}
 			//perform action of the next cell
-			nextPosition.act(this);
+			nextPosition = nextPosition.act(this);
 			//move cells on the board
 			cells[x.getY()][x.getX()] = x.getPreviousCell();
 			x.setPreviousCell(cells[nextPosition.getY()][nextPosition.getX()]); //set the previous cell to what is at the nextPosition
@@ -141,6 +153,7 @@ public class Board {
 	/**
 	 * 
 	 * create a representation of the board in string format
+	 * 
 	 */
 	public String toString() {
 		String board = "";
@@ -216,5 +229,20 @@ public class Board {
 	public int getTotalTreasure() {
 		return this.totalTreasure;
 	}
+	
+	/**
+	 * Method to give the text of the info to the renderer
+	 * @param text
+	 */
+	public void setInfo(String text) {
+		this.activeSign = text;
+	}
+	
+	/**
+	 * Resets the info text after a movement
+	 */
+	public void resetInfo() {this.activeSign = null;}
+	
+	public String getInfo() {return this.activeSign;}
 	
 }
