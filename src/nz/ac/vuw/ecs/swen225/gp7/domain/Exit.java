@@ -17,8 +17,9 @@ public class Exit implements Cell{
 	}
 
 	@Override
-	public void act(Board board) {
+	public Cell act(Board board) {
 		board.doNextLevel();
+		return this;
 	}
 
 	@Override

@@ -18,6 +18,7 @@ import nz.ac.vuw.ecs.swen225.gp7.domain.Ice;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Key;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Player;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Saw;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Teleporter;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Treasure;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Wall;
 import nz.ac.vuw.ecs.swen225.gp7.domain.InfoField;
@@ -397,6 +398,55 @@ public class DomainTests {
 			assertEquals(expectedOutput, board.toString());
 		} catch (Exception e) {
 			fail("test failed because board is not in gameover");
+		}
+	}
+	@Test public void validTeleportation() {
+		String expectedOutput = "_T_\n"
+				+"___\n"
+				+"_P_\n";
+		try {
+			Cell[][] cells = new Cell[3][3];
+			cells[0][2] = new Free(0, 2);
+			cells[1][0] = new Free(1, 0);
+			cells[0][1] = new Teleporter(0, 1, 2, 1);
+			cells[1][1] = new Free(1, 1);
+			cells[1][2] = new Free(1, 2);
+			cells[2][0] = new Free(2, 0);
+			cells[2][1] = new Free(2, 1);
+			cells[2][2] = new Free(2, 2);
+			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0))), List.of(), 0);
+			board.getPlayer().setDirection(Direction.Right);
+			board.ping();
+			assertEquals(expectedOutput, board.toString());
+		} catch (Exception e) {
+			fail("test failed because player didn't teleport properly");
+		}
+	}
+	
+	@Test public void invalidTeleportation() {
+		String expectedOutput = "PT_\n"
+				+"___\n"
+				+"___\n";
+		try {
+			Cell[][] cells = new Cell[3][3];
+			cells[0][2] = new Free(0, 2);
+			cells[1][0] = new Free(1, 0);
+			cells[0][1] = new Teleporter(0, 1, 2, 1);
+			cells[1][1] = new Free(1, 1);
+			cells[1][2] = new Free(1, 2);
+			cells[2][0] = new Free(2, 0);
+			cells[2][1] = new Wall(2, 1);
+			cells[2][2] = new Free(2, 2);
+			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0))), List.of(), 0);
+			board.getPlayer().setDirection(Direction.Right);
+			board.ping();
+			assertEquals(expectedOutput, board.toString());
+			fail("test failed because player didn't teleport properly");
+		} catch (Exception e) {
+			fail("test failed because player didn't teleport properly");
+		} catch (AssertionError e) {
+			//catch the assertion error
+			return;
 		}
 	}
 }

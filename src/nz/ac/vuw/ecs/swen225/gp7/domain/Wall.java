@@ -18,7 +18,8 @@ public class Wall implements Cell{
 		return false;
 	}
 
-	public void act(Board board) {
+	public Cell act(Board board) {
+		return this;
 	}
 
 	@Override

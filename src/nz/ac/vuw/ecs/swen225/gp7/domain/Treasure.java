@@ -16,14 +16,14 @@ public class Treasure implements Cell{
 	}
 
 	@Override
-	public void act(Board board) {
+	public Cell act(Board board) {
 		int uncollectedTreasure = board.countTreasure();
 		board.addTreasure();
 		board.setFreeCell(this);
 		//Post condition check
 		assert board.getTotalTreasure()-board.getTreasureChest() == board.countTreasure();
 		assert uncollectedTreasure-1 == board.countTreasure();
-		
+		return this;
 	}
 
 	@Override

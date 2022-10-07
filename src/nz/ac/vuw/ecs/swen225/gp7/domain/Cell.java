@@ -24,7 +24,7 @@ public interface Cell {
 	 * 
 	 * @param board - represents the current board
 	 */
-	public void act(Board board);
+	public Cell act(Board board);
 	
 	/**
 	 * 

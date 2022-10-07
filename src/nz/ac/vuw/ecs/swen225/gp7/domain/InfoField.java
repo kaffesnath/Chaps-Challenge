@@ -22,7 +22,7 @@ public class InfoField implements Cell{
 	}
 
 	@Override
-	public void act(Board board) {
+	public Cell act(Board board) {
 		// display help text to the user
 		
 		//create a new JFrame to display the text
@@ -36,6 +36,7 @@ public class InfoField implements Cell{
 		infoFrame.setSize(new Dimension(300, 300));
 		infoFrame.setVisible(true);
 		board.setInfo(this.infoText);
+		return this;
 	}
 
 	@Override
