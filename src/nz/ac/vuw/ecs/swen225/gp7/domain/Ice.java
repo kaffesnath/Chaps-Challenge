@@ -17,7 +17,8 @@ public class Ice implements Cell{
 	}
 
 	@Override
-	public void act(Board board) {
+	public Cell act(Board board) {
+		return this;
 	}
 
 	@Override

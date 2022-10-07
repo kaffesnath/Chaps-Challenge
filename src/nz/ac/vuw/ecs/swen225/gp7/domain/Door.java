@@ -37,8 +37,9 @@ public class Door implements Cell{
 	}
 
 	@Override
-	public void act(Board board) {
+	public Cell act(Board board) {
 		board.setFreeCell(this);
+		return this;
 	}
 
 	@Override

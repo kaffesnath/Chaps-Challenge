@@ -140,7 +140,7 @@ public class Board {
 				nextPosition = cells[x.getY()][x.getX()];
 			}
 			//perform action of the next cell
-			nextPosition.act(this);
+			nextPosition = nextPosition.act(this);
 			//move cells on the board
 			cells[x.getY()][x.getX()] = x.getPreviousCell();
 			x.setPreviousCell(cells[nextPosition.getY()][nextPosition.getX()]); //set the previous cell to what is at the nextPosition

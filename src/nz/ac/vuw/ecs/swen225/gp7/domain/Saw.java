@@ -33,7 +33,7 @@ public class Saw implements Entity{
 	}
 
 	@Override
-	public void act(Board board) {
+	public Cell act(Board board) {
 		//Check if the saw will need to change direction
 		Cell nextCell = board.getCells()[this.y+direction.getY()][this.x+direction.getX()];
 		if(nextCell.canMoveOn(board, this) == false) {
@@ -42,6 +42,7 @@ public class Saw implements Entity{
 		//decide the direction depending on its vertical and toggle fields
 		Direction direction = vertical ? (toggle ? Direction.Up : Direction.Down) : (toggle ? Direction.Right : Direction.Left);
 		setDirection(direction);
+		return this;
 	}
 
 	@Override
