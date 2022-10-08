@@ -7,6 +7,7 @@ import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Scanner;
+import java.util.regex.Pattern;
 
 public class FileManager {
 	
@@ -21,7 +22,9 @@ public class FileManager {
 		Parser parser = new Parser();
 		try {
             Scanner scan = new Scanner(file);
-			return parser.parseFile(scan, game);
+			Level toReturn = parser.parseFile(scan, game);
+			scan.close();
+			return toReturn;
         } catch(FileNotFoundException e) {
             throw new GameNotLoadedException("Couldn't find file");
         }
@@ -61,6 +64,14 @@ public class FileManager {
 		return file.getPath();
 
 	}
+
+	public static Pattern openTag(String tag){
+        return Pattern.compile(String.format("<%s>", tag));
+    }
+
+    public static Pattern closeTag(String tag){
+        return Pattern.compile(String.format("</%s>", tag));
+    }
 
 }
 
