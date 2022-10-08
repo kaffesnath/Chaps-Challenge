@@ -2,23 +2,25 @@
 	<time>60</time>
 	<win>level(filepath)</win>
 	<lose>menu</lose>
-	<treasure>0</treasure>
-	<entity>player(7)(7)</entity>
-	<cells> 
-		<row>fffffffffffffff</row>
-		<row>ffwwwwwfwwwwwff</row>
-		<row>ffwfffwwwfffwff</row>
-		<row>ffwftfwewftfwff</row>
-		<row>wwwwwdgwlwdgwwwww</row>
-		<row>wfkyfdbfffffdrfkyfw</row>
-		<row>wftfwkbfi(hello)fkrwftfw</row>
-		<row>wwwwwtffftwwwww</row>
-		<row>wftfwkbfffkrwftfw</row>
-		<row>wfffdrfffffdbfffw</row>
-		<row>wwwwwwdywdywwwwww</row>
-		<row>ffffwffwffwffff</row>
-		<row>ffffwftwtfwffff</row>
-		<row>ffffwfkgwkgfwffff</row>
-		<row>ffffwwwwwwwffff</row>
-	</cells>
+	<board>
+		<treasure>0</treasure>
+		<entity>player(7)(7)</entity>
+		<cells> 
+			<row>fffffffffffffff</row>
+			<row>ffwwwwwfwwwwwff</row>
+			<row>ffwfffwwwfffwff</row>
+			<row>ffwftfwewftfwff</row>
+			<row>wwwwwdgwlwdgwwwww</row>
+			<row>wfkyfdbfffffdrfkyfw</row>
+			<row>wftfwkbfi(hello)fkrwftfw</row>
+			<row>wwwwwtffftwwwww</row>
+			<row>wftfwkbfffkrwftfw</row>
+			<row>wfffdrfffffdbfffw</row>
+			<row>wwwwwwdywdywwwwww</row>
+			<row>ffffwffwffwffff</row>
+			<row>ffffwftwtfwffff</row>
+			<row>ffffwfkgwkgfwffff</row>
+			<row>ffffwwwwwwwffff</row>
+		</cells>
+	</board>
 </root>

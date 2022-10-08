@@ -48,7 +48,7 @@ public class Parser {
             int time =  parseElement(scan, "time", ()->scan.nextInt());
             Runnable win = parseRunnable(scan, "win", game);
             Runnable lose = parseRunnable(scan, "lose", game);
-            Board board = parseBoard(scan);
+            Board board = parseElement(scan, "board", ()->parseBoard(scan));
             return Level.createLevel(board, game, win, lose, time);
         });
         
@@ -86,31 +86,35 @@ public class Parser {
         List<Entity> constructedEntities = new ArrayList<Entity>();
         List<Key> keys = new ArrayList<Key>();
         int treasureCollected;
+        
+        // set up list to count different kinds of cells as they are constructed
+        treasureCollected = parseElement(scan, "treasure", ()->(scan.nextInt()));
+        info.add(treasureCollected);
+        info.add( 0);
+        info.add(0);
 
         // parse any keys player has in inventory
-        while(scan.hasNext(openTag("key"))){
+        while(scan.hasNext(FileManager.openTag("key"))){
             keys.add(new Key(-1, -1, parseElement(scan, "key", ()->{
                 String colour = parsePattern(scan, colourPattern);
                 return getColour(colour.charAt(0));
             })));
         }
-        
-        // set up array to count different kinds of cells as they are constructed
-        treasureCollected = parseElement(scan, "treasure", ()->(scan.nextInt()));
-        info.add(treasureCollected);
-        info.add(0, 0);
 
         // store entity info in hashmap, to be properly constructed once cells have been parsed
         HashMap<int[], String> entities = new HashMap<int[], String>();
 
-        while(scan.hasNext(openTag("entity"))){
-            parsePattern(scan, openTag("entity"));
-            String type = parsePattern(scan, entityPattern);
-            int[] coords = new int[2];
-            coords[0] = Integer.parseInt(parseDetail(scan, Pattern.compile("[0-9]+")));
-            coords[1] = Integer.parseInt(parseDetail(scan, Pattern.compile("[0-9]+")));
-            entities.put(coords, type); 
-            parsePattern(scan, closeTag("entity"));  
+        while(scan.hasNext(FileManager.openTag("entity"))){
+
+            parseElement(scan, "entity", ()->{
+                String type = parsePattern(scan, entityPattern);
+                int[] coords = new int[2];
+                coords[0] = Integer.parseInt(parseDetail(scan, Pattern.compile("[0-9]+")));
+                coords[1] = Integer.parseInt(parseDetail(scan, Pattern.compile("[0-9]+")));
+                entities.put(coords, type);
+                return null;
+            });
+               
         }
 
         cells = parseElement(scan, "cells", ()->parseCells(scan, info));
@@ -137,7 +141,7 @@ public class Parser {
 
     }
 
-    /** Costructs a 2d Cell array from part of an xml file
+    /** Constructs a 2d Cell array from part of an xml file
      * 
      * @param scan                      scanner for the xml file
      * @param info                      list to keep track of counts of certain types of cells
@@ -155,7 +159,7 @@ public class Parser {
         int ri = 1;
     
         // parse all rows and store in arraylist, throwing error if any are different lengths
-        while(scan.hasNext(openTag("row"))){
+        while(scan.hasNext(FileManager.openTag("row"))){
             final int r = ri;
             row = parseElement(scan, "row", ()->parseRow(scan, r));
             if(row.length != gridWidth){
@@ -186,7 +190,7 @@ public class Parser {
 
         int ci = 0;
         List<Cell> row = new ArrayList<Cell>();
-        while(!scan.hasNext(closeTag("row"))){
+        while(!scan.hasNext(FileManager.closeTag("row"))){
             scan.useDelimiter(cellDelimiter);
             String cell = parsePattern(scan, cellPattern);
             row.add(parseCell(scan, cell, ri, ci));
@@ -232,9 +236,9 @@ public class Parser {
     }
 
     private <T> T parseElement(Scanner scan, String tag, ElementSupplier<T> s) throws FileFormatException{
-        parsePattern(scan, openTag(tag));
+        parsePattern(scan, FileManager.openTag(tag));
         T toReturn = s.get();
-        parsePattern(scan, closeTag(tag));
+        parsePattern(scan, FileManager.closeTag(tag));
         return toReturn;
     }
 
@@ -253,14 +257,9 @@ public class Parser {
         return toReturn;
     }
 
-    private Pattern openTag(String tag){
-        return Pattern.compile(String.format("<%s>", tag));
-    }
+    
 
-    private Pattern closeTag(String tag){
-        return Pattern.compile(String.format("</%s>", tag));
-    }
-
+    // change to bimap in file manager?
     private Colour getColour(char col) throws FileFormatException{
         switch(col){
             case 'r':
