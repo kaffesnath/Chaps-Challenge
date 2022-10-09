@@ -15,6 +15,11 @@ public class Player implements Entity{
 	private Cell previousCell = null;
 	private boolean directionUnlocked = true;
 	
+	/**
+	 * @param y the position of the cell in the y co-ordinate
+	 * @param x the position of the cell in the x co-ordinate
+	 * @param cell the previous cell that the player is starting on
+	 */
 	public Player(int y, int x, Cell cell) {
 		this.x = x;
 		this.y = y;

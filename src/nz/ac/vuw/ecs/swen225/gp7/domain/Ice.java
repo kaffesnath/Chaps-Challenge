@@ -1,10 +1,20 @@
 package nz.ac.vuw.ecs.swen225.gp7.domain;
 
+/**
+ * @author collinnath1
+ *
+ * The ice tile locks the entity in a direction until they leave the ice
+ *
+ */
 public class Ice implements Cell{
 
 	private int x;
 	private int y;
 	
+	/**
+	 * @param y the position of the cell in the y co-ordinate
+	 * @param x the position of the cell in the x co-ordinate
+	 */
 	public Ice(int y, int x) {
 		this.x = x;
 		this.y = y;

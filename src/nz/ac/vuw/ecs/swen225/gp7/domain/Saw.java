@@ -17,6 +17,12 @@ public class Saw implements Entity{
 	private boolean vertical;
 	private boolean toggle = true;
 	
+	/**
+	 * @param y the position of the cell in the y co-ordinate
+	 * @param x the position of the cell in the x co-ordinate
+	 * @param cell the previous cell that the saw starts on
+	 * @param vertical whether the saw is facing vertical or horizontal
+	 */
 	public Saw(int y, int x, Cell cell, boolean vertical) {
 		this.x = x;
 		this.y = y;

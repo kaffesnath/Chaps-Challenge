@@ -5,11 +5,22 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
+/**
+ * @author collinnath1
+ * 
+ * The info tile gives hints to the player
+ *
+ */
 public class InfoField implements Cell{
 	private int x;
 	private int y;
 	private String infoText;
 	
+	/**
+	 * @param y the position of the cell in the y co-ordinate
+	 * @param x the position of the cell in the x co-ordinate
+	 * @param text the text that is given to the user once
+	 */
 	public InfoField(int y, int x, String text) {
 		this.x = x;
 		this.y = y;
@@ -58,6 +69,9 @@ public class InfoField implements Cell{
 		return "InfoField";
 	}
 	
+	/**
+	 * @return the info text on the cell
+	 */
 	public String getInfoText() {
 		return this.infoText;
 	}
