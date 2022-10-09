@@ -2,6 +2,12 @@ package nz.ac.vuw.ecs.swen225.gp7.domain;
 
 import java.util.Optional;
 
+/**
+ * @author collinnath1
+ *
+ *	Door acts like a wall until the player has a correct key
+ *
+ */
 public class Door implements Cell{
 
 	private Colour colour = null;
@@ -64,6 +70,13 @@ public class Door implements Cell{
 	@Override
 	public String getType() {
 		return colour.toString()+"_Door";
+	}
+	
+	/**
+	 * @return The colour neccessary to open this door
+	 */
+	public Colour getColour() {
+		return this.colour;
 	}
 
 }

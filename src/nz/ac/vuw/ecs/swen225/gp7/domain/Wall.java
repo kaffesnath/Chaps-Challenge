@@ -15,6 +15,7 @@ public class Wall implements Cell{
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
 		target.setUnlockDirection(true);
+		target.setDirection(Direction.None);
 		return false;
 	}
 

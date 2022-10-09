@@ -1,5 +1,11 @@
 package nz.ac.vuw.ecs.swen225.gp7.domain;
 
+/**
+ * @author collinnath1
+ *
+ * Teleporter allows entities to move onto another that is set
+ *
+ */
 public class Teleporter implements Cell{
 
 	private int x;
@@ -8,6 +14,12 @@ public class Teleporter implements Cell{
 	private int destinationX;
 	private int destinationY;
 	
+	/**
+	 * @param y - the current position of the teleporter in the y index
+	 * @param x - the current position of the teleporter in the x index
+	 * @param destinationY - the y position that the target will go to when an action happens
+	 * @param destinationX - the x position that the target will go to when an action happens
+	 */
 	public Teleporter(int y, int x, int destinationY, int destinationX) {
 		this.x = x;
 		this.y = y;

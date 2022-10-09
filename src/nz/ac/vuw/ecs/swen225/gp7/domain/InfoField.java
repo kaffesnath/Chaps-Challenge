@@ -28,8 +28,8 @@ public class InfoField implements Cell{
 		//create a new JFrame to display the text
 		JFrame infoFrame = new JFrame();
 		JPanel textField = new JPanel();
-		JLabel text = new JLabel("Hint...");
-		//JLabel text = new JLabel(this.infoText);
+		//JLabel text = new JLabel("Hint...");
+		JLabel text = new JLabel(this.infoText);
 		textField.add(text);
 		infoFrame.add(textField);
 		
@@ -58,5 +58,8 @@ public class InfoField implements Cell{
 		return "InfoField";
 	}
 	
+	public String getInfoText() {
+		return this.infoText;
+	}
 	
 }

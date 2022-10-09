@@ -23,9 +23,17 @@ import nz.ac.vuw.ecs.swen225.gp7.domain.Treasure;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Wall;
 import nz.ac.vuw.ecs.swen225.gp7.domain.InfoField;
 
+/**
+ * @author collinnath1
+ *
+ *	JUnit tests for the domain package
+ *
+ */
 public class DomainTests {
 	
-	//Testing the test
+	/**
+	 * Testing JUnit tests with a mock game
+	 */
 	@Test public void testValid_01() {
 		String expectedOutput = "___#\n"
 							+ " bP \n"
@@ -58,6 +66,9 @@ public class DomainTests {
 		}
 	}
 	
+	/**
+	 * Testing an error when too many players in the board
+	 */
 	@Test public void tooManyPlayer() {
 		try {
 			Cell[][] cells = new Cell[3][4];
@@ -65,9 +76,13 @@ public class DomainTests {
 			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0)), new Player(1,0, new Free(1, 0))), List.of(), 0);
 			fail("test failed because there are too many players");
 		} catch (Exception e) {
-			return;
+			//return;
 		}
 	}
+	
+	/**
+	 * Testing error for when there are no players in the board
+	 */
 	@Test public void noPlayer() {
 		try {
 			Cell[][] cells = new Cell[3][4];
@@ -75,9 +90,13 @@ public class DomainTests {
 			Board board = new Board(0, cells, List.of(), List.of(), 0);
 			fail("test failed because there are no players");
 		} catch (Exception e) {
-			return;
+			//return;
 		}
 	}
+	
+	/**
+	 * Testing action when moving into a wall
+	 */
 	@Test public void playerHitWall() {
 		String expectedOutput = "P#B\n";
 		try {
@@ -93,6 +112,9 @@ public class DomainTests {
 		}
 	}
 	
+	/**
+	 * Testing action when player moves onto null cell
+	 */
 	@Test public void playerMoveNull() {
 		String expectedOutput = "P B\n";
 		try {
@@ -103,9 +125,13 @@ public class DomainTests {
 			board.ping();
 			assertEquals(expectedOutput, board.toString());
 		} catch (Exception e) {
-			return;
+			//return;
 		}
 	}
+	
+	/**
+	 * Testing that the key is used after opening the door
+	 */
 	@Test public void loseKey() {
 		String expectedOutput = "__P\n";
 		try {
@@ -125,6 +151,9 @@ public class DomainTests {
 		}
 	}
 	
+	/**
+	 * Testing that the player can't open the door with the wrong key
+	 */
 	@Test public void noKeyDoor() {
 		String expectedOutput = "PB\n";
 		try {
@@ -139,6 +168,9 @@ public class DomainTests {
 		}
 	}
 	
+	/**
+	 * Testing player can collect the treasure
+	 */
 	@Test public void CollectTreasure() {
 		String expectedOutput = "_P\n";
 		try {
@@ -154,6 +186,9 @@ public class DomainTests {
 		}
 	}
 	
+	/**
+	 * Testing that the treasure becomes a free cell after collection
+	 */
 	@Test public void TreasureToFree() {
 		String expectedOutput = "P_\n";
 		try {
@@ -170,6 +205,9 @@ public class DomainTests {
 		}
 	}
 	
+	/**
+	 * Testing that the player can go through exitlock
+	 */
 	@Test public void canExit() {
 		String expectedOutput = "__P\n";
 		try {
@@ -186,6 +224,9 @@ public class DomainTests {
 		}
 	}
 	
+	/**
+	 * Testing that the player cannot go through the exitlock
+	 */
 	@Test public void cannotExit() {
 		String expectedOutput = "_PLT\n";
 		try {
@@ -202,6 +243,10 @@ public class DomainTests {
 			fail("test failed because player entered exitlock");
 		}
 	}
+	
+	/**
+	 * Testing that the player can exit the level
+	 */
 	@Test public void ExitLevel() {
 		String expectedOutput = "_P\n";
 		try {
@@ -216,6 +261,9 @@ public class DomainTests {
 		}
 	}
 	
+	/**
+	 * Testing that the player will get the info text
+	 */
 	@Test public void InfoField() {
 		String expectedOutput = "_P\n";
 		try {
@@ -231,6 +279,9 @@ public class DomainTests {
 		}
 	}
 	
+	/**
+	 * Testing that the level can move onto the next level
+	 */
 	@Test public void ExitLevel2() {
 		String expectedOutput = "_P\n";
 		try {
@@ -246,6 +297,9 @@ public class DomainTests {
 		}
 	}
 	
+	/**
+	 * Testing that player has locked direction when on ice
+	 */
 	@Test public void cannotMoveIce() {
 		String expectedOutput = "_iiiiP\n"
 				+"    _ \n";
@@ -271,6 +325,9 @@ public class DomainTests {
 		}
 	}
 	
+	/**
+	 * Testing that the user can move after the ice when hitting free cell
+	 */
 	@Test public void canMoveAfterIce() {
 		String expectedOutput = "_iiii_\n"
 				+"     P\n";
@@ -298,6 +355,9 @@ public class DomainTests {
 		}
 	}
 	
+	/**
+	 * Testing that the user can move after the ice when hitting wall cell
+	 */
 	@Test public void canMoveAfterIce2() {
 		String expectedOutput = "_iiii#\n"
 				+"    P \n";
@@ -325,6 +385,9 @@ public class DomainTests {
 		}
 	}
 	
+	/**
+	 * Testing that the saw can move correctly horizontally
+	 */
 	@Test public void sawHorizontal() {
 		String expectedOutput = "_P#\n"
 				+"S_#\n";
@@ -344,6 +407,9 @@ public class DomainTests {
 		}
 	}
 	
+	/**
+	 * Testing that the saw can cause game over when coming into contact with the player
+	 */
 	@Test public void sawGameOver() {
 		String expectedOutput = "_S#\n";
 		try {
@@ -358,6 +424,10 @@ public class DomainTests {
 			fail("test failed because board is not in gameover");
 		}
 	}
+	
+	/**
+	 * Testing that the saw can move vertically correctly
+	 */
 	@Test public void sawVertical() {
 		String expectedOutput = "##\n"
 				+"__\n"
@@ -382,6 +452,9 @@ public class DomainTests {
 		}
 	}
 	
+	/**
+	 * Testing that the saw can cause game over when coming into contact with the player
+	 */
 	@Test public void sawGameOver2() {
 		String expectedOutput = "_S#\n"
 				+"_P#\n";
@@ -400,6 +473,10 @@ public class DomainTests {
 			fail("test failed because board is not in gameover");
 		}
 	}
+	
+	/**
+	 * Testing that the teleporter works correctly
+	 */
 	@Test public void validTeleportation() {
 		String expectedOutput = "_T_\n"
 				+"___\n"
@@ -423,6 +500,9 @@ public class DomainTests {
 		}
 	}
 	
+	/**
+	 * Testing that the teleporter gives error with a bad teleportation
+	 */
 	@Test public void invalidTeleportation() {
 		String expectedOutput = "PT_\n"
 				+"___\n"

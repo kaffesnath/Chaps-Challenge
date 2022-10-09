@@ -85,4 +85,5 @@ public class Player implements Entity{
 	public void setUnlockDirection(boolean locked) {
 		this.directionUnlocked = locked;
 	}
+	
 }
