@@ -28,12 +28,13 @@ import nz.ac.vuw.ecs.swen225.gp7.app.*;
 import nz.ac.vuw.ecs.swen225.gp7.persistency.*;
 
 import java.awt.thread;
+
 public class Record {
 	
 	
 	/**
-	 * Creates a local variable which counts the ammount of pings that happened
-	 * Creates an arraylist which stores a Pair of interger values and moves.
+	 * Creates a local variable which counts the amount of pings that happened
+	 * Creates an arraylist which stores a Pair of integer values and moves.
 	 * This is to keep track of the distance inbetween each move, aswell as the order in which they came in.
 	 */
 	int pings = 0; 
@@ -41,7 +42,7 @@ public class Record {
 	int replaySpeed = 1;
 	String level = "";
 	//int steps = 0;
-	ArrayList<AbstractMap.SimpleEntry<Integer, Integer>> moves = new ArrayList<>();
+	private ArrayList<AbstractMap.SimpleEntry<Integer, Integer>> moves = new ArrayList<>();
 	
 
 	/**
@@ -94,6 +95,7 @@ public class Record {
 		Keys keys = g.getKeys();
 		
 		keys.keyPress(key);
+		// TODO
 		Thread.sleep(0.5*(moves.get(steps).getKey() - moves.get(steps-1).getKey()));
         
         keys.keyRelease(key);
