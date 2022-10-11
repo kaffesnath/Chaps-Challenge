@@ -305,7 +305,9 @@ public class Game extends JFrame{
 		}
 		
 	}
-	
+	/**
+	 * Pause method to pause the game stopping pings
+	 */
 	public void pause() {
 		//TODO: after ping is figured out to temporary stop it
 		System.out.println("called pause");
@@ -313,6 +315,9 @@ public class Game extends JFrame{
 		clock.cancel();
 	}
 	
+	/**
+	 * unpause method to unpause the game restarting pings 
+	 */
 	public void unpause() {
 		//TODO: unpause
 		System.out.println("called unpause");
