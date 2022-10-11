@@ -53,11 +53,14 @@ public class Game extends JFrame{
 	
 	private boolean replay = false;
 	
+<<<<<<< HEAD
 	
 	//clock for the game
 	java.util.Timer clock = new java.util.Timer();
 	int time = 60;
 	
+=======
+>>>>>>> e85b22e (changes to methods to allow for non interaction of player during a replay)
 	//objects to handle keys presses during menu
 	private Keys keys = new Keys();
 	public Keys getKeys() {
@@ -372,6 +375,7 @@ public class Game extends JFrame{
 		Timer timer = new Timer(50,unused->{
 		      assert SwingUtilities.isEventDispatchThread();
 		      if(!paused) {
+<<<<<<< HEAD
 		    	  System.out.println("not paused");
 		    	  level.board().ping();
 		    	  rec.ping(level.board().getPlayer().getDirection().toString());
@@ -379,6 +383,11 @@ public class Game extends JFrame{
 		      else {
 		    	  System.out.println("paused");
 		      }
+=======
+		    	  level.board().ping();
+		    	  rec.ping(level.board().getPlayer().getDirection().toString());
+		      }
+>>>>>>> e85b22e (changes to methods to allow for non interaction of player during a replay)
 		      //System.out.println("X: "+ newL.board().getPlayer().getX() + " Y:" + newL.board().getPlayer().getY());
 		      //System.out.println(newL.board().toString());
 		      v.repaint();
