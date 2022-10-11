@@ -14,7 +14,7 @@ import javax.swing.SwingUtilities;
  *
  */
 
-public class Keys implements KeyListener {
+class Keys implements KeyListener {
   private Map<Integer,Runnable> actionsPressed = new HashMap<>();
   private Map<Integer,Runnable> actionsReleased = new HashMap<>();
   private Map<Integer,Runnable> controlPressed = new HashMap<>();
