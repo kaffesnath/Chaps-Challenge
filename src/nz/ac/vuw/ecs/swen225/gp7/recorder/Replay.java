@@ -15,14 +15,15 @@ import nz.ac.vuw.ecs.swen225.gp7.persistency.*;
 String filepath = "";
 Game game = new Game();
 
+class Replay {
 
-public void replay(String file, Game g) {
-	filpath = file;
-	game = g;
+	public void replay(String file, Game g) {
+		filpath = file;
+		game = g;
 	
-}
+	}
 
-private void replayer() {
+	private void replayer() {
 		//buttons and menu for start screen
 		JPanel replay = new JPanel();
 		var welcome =new JLabel("Replay!");
@@ -87,7 +88,7 @@ private void replayer() {
 	     
 	     stepByStep.addActionListner(e -> rec.StepByStep());
 	     
-	     automatic.addActionListner(e -> rec.Automatic())
+	     automatic.addActionListner(e -> rec.Automatic());
 	     
 	     
 	   //remove jpanels upon finishing with the menu
@@ -107,3 +108,4 @@ private void replayer() {
 	     
 	     
 	}
+}
