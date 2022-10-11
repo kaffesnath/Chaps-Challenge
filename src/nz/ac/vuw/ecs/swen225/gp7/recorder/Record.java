@@ -27,7 +27,7 @@ import org.w3c.dom.Node;
 import nz.ac.vuw.ecs.swen225.gp7.app.*;
 import nz.ac.vuw.ecs.swen225.gp7.persistency.*;
 
-import java.awt.thread;
+import java.awt.*;
 
 public class Record {
 	
@@ -39,8 +39,9 @@ public class Record {
 	 */
 	int pings = 0; 
 	int steps = -1;
-	int replaySpeed = 1;
+	double replaySpeed = 1;
 	String level = "";
+	Game g = new Game();
 	//int steps = 0;
 	private ArrayList<AbstractMap.SimpleEntry<Integer, Integer>> moves = new ArrayList<>();
 	
@@ -94,11 +95,16 @@ public class Record {
 		Integer key = moves.get(steps).getValue();
 		Keys keys = g.getKeys();
 		
-		keys.keyPress(key);
+		keys.keyPressed(key);
 		// TODO
-		Thread.sleep(0.5*(moves.get(steps).getKey() - moves.get(steps-1).getKey()));
+		try {
+			Thread.sleep((long) (0.5*(moves.get(steps).getKey() - moves.get(steps-1).getKey())));
+		} catch (InterruptedException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
         
-        keys.keyRelease(key);
+        keys.keyReleased(key);
 
 	}
 
@@ -107,8 +113,8 @@ public class Record {
 	 * App calls this method with the selected replay speed from the user
 	 */
 	
-	public void setReplaySpeed(int speed) {
-		replaySpeed = speed;
+	public void setReplaySpeed(double d) {
+		replaySpeed = d;
 	}
 	
 	/**
@@ -121,10 +127,20 @@ public class Record {
 		while(steps++ <= moves.size()) {
 			
 			Integer key = moves.get(steps).getValue();
-			keys.keyPress(key);
-			Thread.sleep(((moves.get(steps).getKey() - moves.get(steps-1).getKey())/2) /replaySpeed);
-            keys.keyRelease(key);
-            Thread.sleep(((moves.get(steps).getKey() - moves.get(steps-1).getKey())/2) /replaySpeed);
+			keys.keyPressed(key);
+			try {
+				Thread.sleep((long) (((moves.get(steps).getKey() - moves.get(steps-1).getKey())/2) /replaySpeed));
+			} catch (InterruptedException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+            keys.keyReleased(key);
+            try {
+				Thread.sleep((long) (((moves.get(steps).getKey() - moves.get(steps-1).getKey())/2) /replaySpeed));
+			} catch (InterruptedException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		}
 	}
 	
@@ -148,11 +164,11 @@ public class Record {
 			 *  Runs through the xml file, and adds all the values back to the moves arrayList
 			 */
 			
-			Node levelNode = doc.getElementsByTagName("level");
+			Node levelNode = (Node) doc.getElementsByTagName("level");
 			
 			Element levelElement = (Element) levelNode;
 			
-			level = levelElement.getTagName("level").item(0).getTextContent();
+			level = levelElement.getElementsByTagName("level").item(0).getTextContent();
 			
 			for(int i = 0; i<pings; i++) {
 				Node moveNode = moveList.item(i);
@@ -201,7 +217,7 @@ public class Record {
 			/**
 			 *	Ensures that a move has been registered if it is going to be saved. This will save space, as we can work out based off the ping number how long to wait
 			 */
-			if(!pair.getValue() == 0){
+			if(!(pair.getValue() == 0)){
 
 				Element pairElement = doc.createElement("pair");
 				Element timeElement = doc.createElement("time");
