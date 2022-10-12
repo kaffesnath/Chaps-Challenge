@@ -158,7 +158,7 @@ public class Parser {
         List<Cell[]> cells = new ArrayList<Cell[]>();
 
         // get first row, and length which all other rows should match
-        Cell[] row = parseElement(scan, "row", ()->parseRow(scan, 0));        
+        Cell[] row = parseElement(scan, "row", ()->parseRow(scan, info, 0));        
         int gridWidth = row.length;
         cells.add(row);
         int ri = 1;
@@ -166,7 +166,7 @@ public class Parser {
         // parse all rows and store in arraylist, throwing error if any are different lengths
         while(scan.hasNext(FileManager.openTag("row"))){
             final int r = ri;
-            row = parseElement(scan, "row", ()->parseRow(scan, r));
+            row = parseElement(scan, "row", ()->parseRow(scan,info,  r));
             if(row.length != gridWidth){
                 throw new FileFormatException("inconsistent row lengths");
             }
@@ -191,14 +191,14 @@ public class Parser {
      * @return
      * @throws FileFormatException
      */
-    private Cell[] parseRow(Scanner scan, int ri) throws FileFormatException{
+    private Cell[] parseRow(Scanner scan, List<Integer> info, int ri) throws FileFormatException{
 
         int ci = 0;
         List<Cell> row = new ArrayList<Cell>();
         while(!scan.hasNext(FileManager.closeTag("row"))){
             scan.useDelimiter(cellDelimiter);
             String cell = parsePattern(scan, cellPattern);
-            row.add(parseCell(scan, cell, ri, ci));
+            row.add(parseCell(scan, info, cell, ri, ci));
             ci++;
             scan.useDelimiter(generalDelimiter);
         }
@@ -212,7 +212,7 @@ public class Parser {
         return cellArray;
     }
     
-    private Cell parseCell(Scanner scan, String cell, int ri, int ci) throws FileFormatException{
+    private Cell parseCell(Scanner scan, List<Integer> info, String cell, int ri, int ci) throws FileFormatException{
 
         char flag = cell.charAt(0);
 
@@ -221,6 +221,7 @@ public class Parser {
         } else if(flag == 'w'){
             return new Wall(ri, ci);
         } else if(flag == 't'){
+            info.set(0, info.get(0) + 1);
             return new Treasure(ri, ci);
         } else if(flag == 'e'){
             return new Exit(ri, ci);
