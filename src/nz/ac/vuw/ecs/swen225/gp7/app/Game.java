@@ -59,6 +59,11 @@ public class Game extends JFrame{
 	int time = 60;
 	
 
+	private Level currentLevel;
+	public Level getLevel() {
+		return currentLevel;
+	}
+	
 	//objects to handle keys presses during menu
 	private Keys keys = new Keys();
 	public Keys getKeys() {
@@ -177,7 +182,7 @@ public class Game extends JFrame{
 			System.out.println(fileR);
 			String str = fileR.getPath();
 			try {
-				rec.RecordToXML(str);
+				rec.recordToXml(str);
 			} catch (ParserConfigurationException | TransformerException e) {
 				System.out.println("saving recorder fail");
 			}
@@ -260,7 +265,7 @@ public class Game extends JFrame{
         String pathway = startPath + "\\src\\levels\\" + level;
         System.out.println("load level: " + level +" here");
         rec.setLevel(level);
-        setLevel(pathway);
+        setLevel(pathway); 
 	} 
 	
 	
@@ -287,9 +292,9 @@ public class Game extends JFrame{
 		 *
 		*/
 		try {
-			Level currentL = FileManager.loadLevel(levelPath, this);
+			currentLevel = FileManager.loadLevel(levelPath, this);
 			System.out.println("tried");
-			playLevel(currentL);
+			playLevel(currentLevel);
 		} catch (Throwable e) {
 			System.out.println("exception:" + e.toString());
 			// TODO Auto-generated catch block
@@ -341,6 +346,44 @@ public class Game extends JFrame{
 		Viewport v = new Viewport(level.board());
 		gameScreen.add(v);
 		
+		JToolBar tool = new JToolBar();
+		JButton menu = new JButton("Menu");
+		JButton level1 = new JButton("Level 1");
+		JButton level2 = new JButton("Level 2");
+		JButton save = new JButton("Save");
+		JButton load = new JButton("Load");
+		JButton quit = new JButton("Quit");
+		
+		tool.add(menu);
+		tool.add(level1);
+		tool.add(level2);
+		tool.add(save);
+		tool.add(load);
+		tool.add(quit);
+		
+		menu.addActionListener(e -> {
+			endLevel.run();
+			menu();
+			});
+		level1.addActionListener(e -> {
+			endLevel.run(); 
+			loadGame(LEVEL1);
+		});
+		level2.addActionListener(e -> {
+			endLevel.run(); 
+			loadGame(LEVEL2);
+		});
+		save.addActionListener(e -> saveGame());
+		load.addActionListener(e -> {
+			endLevel.run();
+			setLevel(selectFile());
+			});
+		quit.addActionListener(e -> closeGame());
+		
+		tool.setFloatable(false);
+		tool.setFocusable(false);
+		//gameScreen.add(tool, BorderLayout.NORTH);
+		
 		//add the key listener for controls
 		if(!replay) {
 			gameScreen.addKeyListener(level.controller());
@@ -366,12 +409,14 @@ public class Game extends JFrame{
 		rec.reset();
 		
 		startTime();
+		//keys.keyPressed(KeyEvent.VK_W);
 		Timer timer = new Timer(50,unused->{
 		      assert SwingUtilities.isEventDispatchThread();
 		      if(!paused) {
 		    	  System.out.println("not paused");
 		    	  level.board().ping();
 		    	  rec.ping(level.board().getPlayer().getDirection().toString());
+		    	  //level.controller().keyPressed(87);
 		      }
 		      else {
 		    	  System.out.println("paused");
