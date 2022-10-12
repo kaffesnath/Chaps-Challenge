@@ -32,9 +32,8 @@ public class Level{
 	public static Level createLevel(Board board, Game game, Runnable complete, Runnable lost, int time) {
 		//add variables aside from cells like what to do on level complete and level lost
 		//set time to passed time
-		
-		//board.setLost(lost);
-	    //board.setTime(time);
+		board.setNextLevel(lost);
+		board.setGameOver(lost);
 		return new Level(board, new GameController(game, board.getPlayer()), complete, lost, time);
 	}
 	

@@ -139,7 +139,7 @@ public class Game extends JFrame{
 	    quit.addActionListener(e -> closeGame());
 	     
 	    load.addActionListener(e -> {
-	    	loadGame(selectFile());
+	    	setLevel(selectFile());
 	    });
 	     
 	    watch.addActionListener(e->loadReplay());
@@ -161,6 +161,7 @@ public class Game extends JFrame{
 	public void saveGame() {
 		//TODO: tell domain to give game to persistency and to make new file
 		System.out.println("save game here");
+		saveReplay(rec);
 		closeGame();
 	}
 	
@@ -193,7 +194,7 @@ public class Game extends JFrame{
 			break;
 		case KeyEvent.VK_S: saveGame();
 			break;
-		case KeyEvent.VK_R: loadGame(selectFile());
+		case KeyEvent.VK_R: setLevel(selectFile());
 			break;
 		case KeyEvent.VK_1: loadGame(LEVEL1);
 			break;
@@ -213,7 +214,9 @@ public class Game extends JFrame{
 		replay = true;
 		//String path = selectFile();
 		Replay rep = new Replay();
-		rep.replay(selectFile(), this);
+		String check = selectFile();
+		System.out.println(check);
+		rep.replay(check, this);
 			//rec.resume(pathway);
 			//rec.loadReplay(pathway, this);
 		//dummyStart();
@@ -232,8 +235,10 @@ public class Game extends JFrame{
 		if (fileChooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
 			File chosen = fileChooser.getSelectedFile();
 			String pathway = chosen.getName();
+			String fullpath = chosen.getAbsolutePath();
 			System.out.println(pathway);
-			return pathway;
+			System.out.println(fullpath);
+			return fullpath;
 			//loadGame(pathway);
 			//rec.resume(pathway);
 			//rec.loadReplay(pathway, this);
@@ -246,40 +251,17 @@ public class Game extends JFrame{
 
 	/**
 	 * helper method to find filename to send to setLevel
+	 * on a preset level
 	 */
-	/*
-	public void loadGame() {
-		//file explorer
-	    //pass path to setLevel
-		JFileChooser fileChooser = new JFileChooser();
-		fileChooser.setAcceptAllFileFilterUsed(false);
-        FileNameExtensionFilter filter = new FileNameExtensionFilter("only xml files", "xml");
-        fileChooser.addChoosableFileFilter(filter);
-        String startPath = System.getProperty("user.dir");
-        startPath = startPath + "//src//levels";
-        File pwd = new File(startPath);
-		fileChooser.setCurrentDirectory(pwd);
-		
-		if (fileChooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
-			File chosen = fileChooser.getSelectedFile();
-			chosen.getName();
-			String pathway = chosen.getPath();
-			System.out.println(pathway);
-			setLevel(pathway);
-		}
-	}
-	*/
-	
 	public void loadGame(String level) {
 		//file explorer
 	    //pass path to setLevel
         String startPath = System.getProperty("user.dir");
         String pathway = startPath + "\\src\\levels\\" + level;
         System.out.println("load level: " + level +" here");
+        rec.setLevel(level);
         setLevel(pathway);
 	} 
-
-	
 	
 	
 	/**
