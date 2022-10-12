@@ -1,10 +1,20 @@
 package nz.ac.vuw.ecs.swen225.gp7.domain;
 
+/**
+ * @author collinnath1
+ * 
+ * The exitlock only opens when the player has collected all the treasure in the level
+ *
+ */
 public class ExitLock implements Cell{
 
 	private int x;
 	private int y;
 	
+	/**
+	 * @param y the position of the cell in the y co-ordinate
+	 * @param x the position of the cell in the x co-ordinate
+	 */
 	public ExitLock(int y, int x) {
 		this.x = x;
 		this.y = y;

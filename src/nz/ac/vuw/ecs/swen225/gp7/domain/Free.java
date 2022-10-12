@@ -1,9 +1,19 @@
 package nz.ac.vuw.ecs.swen225.gp7.domain;
 
+/**
+ * @author collinnath1
+ * 	
+ * The free cell that the player can freely move onto
+ *
+ */
 public class Free implements Cell{
 	private int x;
 	private int y;
 	
+	/**
+	 * @param y - the y position of this cell
+	 * @param x - the x position of this cell
+	 */
 	public Free(int y, int x) {
 		this.x = x;
 		this.y = y;
@@ -12,7 +22,6 @@ public class Free implements Cell{
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
 		target.setUnlockDirection(true);
-		board.resetInfo();
 		return true;
 	}
 

@@ -2,6 +2,12 @@ package nz.ac.vuw.ecs.swen225.gp7.domain;
 
 import java.util.Optional;
 
+/**
+ * @author collinnath1
+ *
+ *	Door acts like a wall until the player has a correct key
+ *
+ */
 public class Door implements Cell{
 
 	private Colour colour = null;
@@ -29,9 +35,8 @@ public class Door implements Cell{
 		Optional<Key> key = board.getKeys().stream().filter(k -> k.getColour().equals(colour)).findFirst();
 		//remove the key from the list
 		board.getKeys().removeIf(x->x.equals(key.get()));
-		
 		//Post condition check
-		assert(!board.getKeys().stream().anyMatch(x->x.equals(key.get())));	
+		assert(!board.getKeys().stream().anyMatch(x->x==key.get()));
 		//check if there is a key and the target is the player
 		return key.isPresent() && target instanceof Player;
 	}
@@ -64,6 +69,13 @@ public class Door implements Cell{
 	@Override
 	public String getType() {
 		return colour.toString()+"_Door";
+	}
+	
+	/**
+	 * @return The colour neccessary to open this door
+	 */
+	public Colour getColour() {
+		return this.colour;
 	}
 
 }

@@ -29,6 +29,7 @@ import nz.ac.vuw.ecs.swen225.gp7.app.*;
 import nz.ac.vuw.ecs.swen225.gp7.persistency.*;
 
 import java.awt.*;
+import java.awt.event.KeyEvent;
 
 public class Record {
 	
@@ -53,7 +54,20 @@ public class Record {
 	 * Because we know the number of seconds in a game, so it will on
 	 */
 	
-	public void ping(Integer move) {
+	public void ping(String stringMove) {
+		int move = 0;
+		switch(stringMove) {
+			case "Up": move = KeyEvent.VK_W;
+		}
+		switch(stringMove) {
+		case "Left": move = KeyEvent.VK_A;
+		}
+		switch(stringMove) {
+		case "Right": move = KeyEvent.VK_S;
+		}
+		switch(stringMove) {
+		case "Down": move = KeyEvent.VK_D;
+		}
 		AbstractMap.SimpleEntry<Integer,Integer> pair = new AbstractMap.SimpleEntry<Integer, Integer>(pings++,move);
 		moves.add(pair);
 	}
