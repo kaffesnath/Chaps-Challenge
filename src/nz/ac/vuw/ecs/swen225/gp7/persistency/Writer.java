@@ -86,9 +86,9 @@ public class Writer {
             } else if(c instanceof Key){
                 toWrite += "k" + getColour(((Key)c).getColour());
             } else if(c instanceof Door){
-                toWrite += "d"; // + getColour(((Door)c).getColour());
+                toWrite += "d" + getColour(((Door)c).getColour());
             } else if (c instanceof InfoField){
-                toWrite += "i(" /* + ((InfoField)c).getText(); */ + ")";
+                toWrite += "i(" + ((InfoField)c).getInfoText() + ")";
             } else{
                 throw new FileWritingException("unknown cell type");
             }
