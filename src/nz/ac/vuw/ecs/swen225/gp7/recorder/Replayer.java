@@ -20,16 +20,7 @@ public class Replayer {
 		
 	}
 	
-	
-	
-	public void startGame(Game g) {
-		this.game = g;
-		game.loadGame("level_1.xml");
-		
-		
-	}
-	
-	
+
 	/**
 	 * Allows the user to run the game step by step.
 	 * Every time the user hits the button, app calls the step by step method which will run the next value in the list
