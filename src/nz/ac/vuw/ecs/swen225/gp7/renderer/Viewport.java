@@ -70,7 +70,7 @@ public class Viewport extends JPanel{
 	}
 	
 	public void draw(Cell c, BufferedImage img, Graphics g, int x, int y) {
-		g.drawImage(img, x * tileSize, y * tileSize, null);
+		g.drawImage(img, x * tileSize, y * tileSize, tileSize, tileSize, null);
 	}
 	
 	public Cell[][] drawView(Cell[][] cells){
@@ -103,14 +103,5 @@ public class Viewport extends JPanel{
 		HashMap<String, Runnable> sounds = new HashMap<String, Runnable>();
 		Stream.of(Sounds.values()).forEach(x->sounds.put(x.name(), ()->x.playSound()));
 		board.setSounds(sounds);
-		
 	}
-	
-	/**public static void main(String[] args) {
-		JFrame j = new JFrame();
-		Viewport p = new Viewport(null);
-		j.getContentPane().add(p);
-		j.setSize(new Dimension(500, 500));
-		j.setVisible(true);
-	}*/
 }
