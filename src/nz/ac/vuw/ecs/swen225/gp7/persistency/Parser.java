@@ -33,7 +33,7 @@ public class Parser {
     static Pattern closeParen = Pattern.compile("\\)");
     static Pattern actionPattern = Pattern.compile("menu|level");
     static Pattern entityPattern = Pattern.compile("player|saw[vh]");
-    static String cellRegex = "i|k[rgby]|d[rgby]|f|w|t|e|l";
+    static String cellRegex = "i|k[rgby]|d[rgby]|f|w|t|e|l|c|p";
     static Pattern cellPattern = Pattern.compile(cellRegex);
     static Pattern cellDelimiter = Pattern.compile("(?<=" + cellRegex + ")|(?=" + cellRegex + ")");
     static Pattern colourPattern = Pattern.compile("[rgby]");
@@ -238,6 +238,7 @@ public class Parser {
         } else if(flag == 'c'){
             return new Ice(ri, ci);
         } else if(flag == 'p'){
+            scan.useDelimiter(generalDelimiter);
             int x = Integer.parseInt(parseDetail(scan, Pattern.compile("[0-9]+")));
             int y = Integer.parseInt(parseDetail(scan, Pattern.compile("[0-9]+")));
             return new Teleporter(ri, ci, y, x);
