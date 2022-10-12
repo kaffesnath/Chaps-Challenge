@@ -20,7 +20,6 @@ public class Board {
 	private Cell[][] cells;
 	private Runnable doGameOver;
 	private Runnable doNextLevel;
-	public String activeSign = null;
 
 	private int totalTreasure;
 	//number of treasure collected
@@ -28,6 +27,7 @@ public class Board {
 	
 	private Optional<Entity> player = null;
 	
+
 	/**
 	 * 
 	 * Constructor for the board object, sets all the cells.
@@ -35,11 +35,15 @@ public class Board {
 	 * @param totalTreasure - the number of treasure on the board
 	 * @param board - the array of cells to act as the board
 	 * @param entities - a list of entities on the board
+	 * @param keysCollected - the number of keys already collected on this board
+	 * @param treasureCollected - the number of treasure already
 	 */
 	public Board(int totalTreasure, Cell[][] board, List<Entity> entities, List<Key> keysCollected, int treasureCollected){
 		cells = board;
 		this.entities = entities;
 		this.totalTreasure = totalTreasure;
+		this.keys.addAll(keysCollected);
+		this.treasureChest = treasureCollected;
 
 		//Checking For Invalid Player
 		player = entities.stream().filter(s-> s instanceof Player)
@@ -49,6 +53,7 @@ public class Board {
 		cells[getPlayer().getY()][getPlayer().getX()] = player.get();
 		
 		//Post condition check to make sure that the total Treasure on board matches
+		
 		assert totalTreasure - treasureCollected == countTreasure();
 	}
 
@@ -88,6 +93,9 @@ public class Board {
 		cells[cell.getY()][cell.getX()] = new Free(cell.getY(), cell.getX());
 	}
 	
+	/**
+	 * Method to run a gameover action
+	 */
 	public void doGameOver() {
 		if(doGameOver!=null)doGameOver.run();
 	}
@@ -105,6 +113,9 @@ public class Board {
 
 	
 	
+	/**
+	 * Method to run the nextlevel action
+	 */
 	public void doNextLevel() {
 		if(doNextLevel!=null)doNextLevel.run();
 	}
@@ -139,6 +150,7 @@ public class Board {
 			catch(Exception e) {
 				nextPosition = cells[x.getY()][x.getX()];
 			}
+			
 			//perform action of the next cell
 			nextPosition = nextPosition.act(this);
 			//move cells on the board
@@ -146,6 +158,7 @@ public class Board {
 			x.setPreviousCell(cells[nextPosition.getY()][nextPosition.getX()]); //set the previous cell to what is at the nextPosition
 			x.setPosition(nextPosition.getY(), nextPosition.getX());
 			cells[nextPosition.getY()][nextPosition.getX()] = x;
+			
 		});	
 	}
 	
@@ -205,7 +218,7 @@ public class Board {
 	 * 
 	 * Get the total treasure collected in the game
 	 * 
-	 * @return
+	 * @return int the number of treasure
 	 */
 	public int getTreasureChest() {
 		return this.treasureChest;
@@ -224,25 +237,10 @@ public class Board {
 	 * 
 	 * get the total treasure of the game
 	 * 
-	 * @return
+	 * @return int the total amount of treasure available in this level
 	 */
 	public int getTotalTreasure() {
 		return this.totalTreasure;
 	}
-	
-	/**
-	 * Method to give the text of the info to the renderer
-	 * @param text
-	 */
-	public void setInfo(String text) {
-		this.activeSign = text;
-	}
-	
-	/**
-	 * Resets the info text after a movement
-	 */
-	public void resetInfo() {this.activeSign = null;}
-	
-	public String getInfo() {return this.activeSign;}
 	
 }

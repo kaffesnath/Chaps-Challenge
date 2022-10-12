@@ -8,9 +8,21 @@ package nz.ac.vuw.ecs.swen225.gp7.domain;
  *
  */
 public enum Colour {
+	/**
+	 * Red Colour for key and doors
+	 */
 	Red("R"),
+	/**
+	 * Green Colour for key and doors
+	 */
 	Green("G"),
+	/**
+	 * Yellow Colour for key and doors
+	 */
 	Yellow("Y"),
+	/**
+	 * Blue Colour for key and doors
+	 */
 	Blue("B");
 
 	private final String text;
