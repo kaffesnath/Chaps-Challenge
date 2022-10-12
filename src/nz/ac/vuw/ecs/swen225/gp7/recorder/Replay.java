@@ -73,8 +73,11 @@ public class Replay extends JFrame{
 	    Record rec = new Record();
 	     
 		 Replayer rep = new Replayer(rec.LoadFromXML(filepath));
-	     
-		 rep.startGame(game);
+		 game.loadGame(rec.getLevel());
+				
+				
+			
+			
 	     
 	     quit.addActionListener(e -> closePhase());
 	     

@@ -87,6 +87,10 @@ public class Record {
 		
 	}
 	
+	public String getLevel() {
+		return level;
+	}
+	
 	
 	
 	/**
