@@ -14,13 +14,65 @@ import nz.ac.vuw.ecs.swen225.gp7.domain.Entity;
  * @author leona
  *
  */
-public record Level(Board board, GameController controller) {
+public class Level{
+	Board board;
+	GameController controller;
+	Runnable complete;
+	Runnable lost;
+	int time;
+	
+	Level(Board board, GameController controller, Runnable complete, Runnable lost, int time){
+		this.board = board;
+		this.controller = controller;
+		this.complete = complete;
+		this.lost = lost;
+		this.time = time;
+	}
+	
 	public static Level createLevel(Board board, Game game, Runnable complete, Runnable lost, int time) {
 		//add variables aside from cells like what to do on level complete and level lost
 		//set time to passed time
-		//board.setNext(complete);
+		
 		//board.setLost(lost);
 	    //board.setTime(time);
-		return new Level(board, new GameController(game, board.getPlayer()));
+		return new Level(board, new GameController(game, board.getPlayer()), complete, lost, time);
 	}
+	
+	//getters
+	
+	/**
+	 * getter for board
+	 */
+	public Board board() {
+		return board;
+	}
+	
+	/**
+	 * getter for controller
+	 */
+	public GameController controller() {
+		return controller;
+	}
+	
+	/**
+	 * getter for complete level runnable
+	 */
+	public Runnable complete() {
+		return complete;
+	}
+	
+	/**
+	 * getter for lost level runnable
+	 */
+	public Runnable lost() {
+		return lost;
+	}
+	
+	/**
+	 * getter for complete level runnable
+	 */
+	public int time() {
+		return time;
+	}
+	
 }
