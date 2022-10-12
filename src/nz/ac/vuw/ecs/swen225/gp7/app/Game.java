@@ -385,9 +385,9 @@ public class Game extends JFrame{
 		      else {
 		    	  System.out.println("paused");
 		      }
-		    	  level.board().ping();
-		    	  rec.ping(level.board().getPlayer().getDirection().toString());
-		      }
+		    	  //level.board().ping();
+		    	  //rec.ping(level.board().getPlayer().getDirection().toString());
+		      //}
 		      //System.out.println("X: "+ newL.board().getPlayer().getX() + " Y:" + newL.board().getPlayer().getY());
 		      //System.out.println(newL.board().toString());
 		      v.repaint();
