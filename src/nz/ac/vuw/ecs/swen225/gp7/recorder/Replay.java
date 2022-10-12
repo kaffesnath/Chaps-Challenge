@@ -15,7 +15,7 @@ import java.awt.BorderLayout;
 
 
 
-class Replay extends JFrame{
+public class Replay extends JFrame{
 	/**
 	 * 
 	 */
