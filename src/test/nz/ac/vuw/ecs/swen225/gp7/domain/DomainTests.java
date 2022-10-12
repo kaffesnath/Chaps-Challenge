@@ -273,7 +273,6 @@ public class DomainTests {
 			board.getPlayer().setDirection(Direction.Right);
 			board.ping();
 			assertEquals(expectedOutput, board.toString());
-			assertEquals(board.getInfo(), "HINT");
 		} catch (Exception e) {
 			fail("test failed because player isn't in exit state");
 		}
@@ -301,7 +300,7 @@ public class DomainTests {
 	 * Testing that player has locked direction when on ice
 	 */
 	@Test public void cannotMoveIce() {
-		String expectedOutput = "_iiiiP\n"
+		String expectedOutput = "_iiiP_\n"
 				+"    _ \n";
 		try {
 			Cell[][] cells = new Cell[2][6];
@@ -316,8 +315,8 @@ public class DomainTests {
 			board.ping();
 			board.ping();
 			board.ping();
-			board.ping();
 			board.getPlayer().setDirection(Direction.Down);
+			board.ping();
 			board.ping();
 			assertEquals(expectedOutput, board.toString());
 		} catch (Exception e) {
@@ -330,7 +329,7 @@ public class DomainTests {
 	 */
 	@Test public void canMoveAfterIce() {
 		String expectedOutput = "_iiii_\n"
-				+"     P\n";
+				+"    P \n";
 		try {
 			Cell[][] cells = new Cell[2][6];
 			cells[0][1] = new Ice(0, 1);
@@ -338,14 +337,12 @@ public class DomainTests {
 			cells[0][3] = new Ice(0, 3);
 			cells[0][4] = new Ice(0, 4);
 			cells[0][5] = new Free(0, 5);
-			cells[1][5] = new Free(1, 5);
+			cells[1][4] = new Free(1, 4);
 			Board board = new Board(0, cells, List.of(new Player(0,0, new Free(0, 0))), List.of(), 0);
 			board.getPlayer().setDirection(Direction.Right);
 			board.ping();
 			board.ping();
 			board.ping();
-			board.ping();
-			board.getPlayer().setDirection(Direction.Down);
 			board.ping();
 			board.getPlayer().setDirection(Direction.Down);
 			board.ping();
@@ -374,8 +371,6 @@ public class DomainTests {
 			board.ping();
 			board.ping();
 			board.ping();
-			board.ping();
-			board.getPlayer().setDirection(Direction.Down);
 			board.ping();
 			board.getPlayer().setDirection(Direction.Down);
 			board.ping();

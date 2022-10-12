@@ -22,8 +22,6 @@ public class Free implements Cell{
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
 		target.setUnlockDirection(true);
-		target.setDirection(Direction.None);
-		board.resetInfo();
 		return true;
 	}
 

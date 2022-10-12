@@ -20,7 +20,6 @@ public class Board {
 	private Cell[][] cells;
 	private Runnable doGameOver;
 	private Runnable doNextLevel;
-	private String activeSign = null;
 
 	private int totalTreasure;
 	//number of treasure collected
@@ -54,6 +53,7 @@ public class Board {
 		cells[getPlayer().getY()][getPlayer().getX()] = player.get();
 		
 		//Post condition check to make sure that the total Treasure on board matches
+		
 		assert totalTreasure - treasureCollected == countTreasure();
 	}
 
@@ -138,7 +138,6 @@ public class Board {
 	 */
 	public void ping() {
 		entities.forEach(x->{
-			
 			//entity performs an action
 			x.act(this);
 			//get the next cell that the player is going to move onto
@@ -151,6 +150,7 @@ public class Board {
 			catch(Exception e) {
 				nextPosition = cells[x.getY()][x.getX()];
 			}
+			
 			//perform action of the next cell
 			nextPosition = nextPosition.act(this);
 			//move cells on the board
@@ -242,23 +242,5 @@ public class Board {
 	public int getTotalTreasure() {
 		return this.totalTreasure;
 	}
-	
-	/**
-	 * Method to give the text of the info to the renderer
-	 * @param text
-	 */
-	public void setInfo(String text) {
-		this.activeSign = text;
-	}
-	
-	/**
-	 * Resets the info text after a movement
-	 */
-	public void resetInfo() {this.activeSign = null;}
-	
-	/**
-	 * @return the current text in the info cell
-	 */
-	public String getInfo() {return this.activeSign;}
 	
 }

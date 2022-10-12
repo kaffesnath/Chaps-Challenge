@@ -23,6 +23,13 @@ public class Ice implements Cell{
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
 		target.setUnlockDirection(false);
+		//Check if the next cell is not an ice tile and stop the player from moving
+		Cell nextPosition = board.getCells()[y+target.getDirection().getY()][x+target.getDirection().getX()];
+		if(nextPosition instanceof Ice == false) {
+			target.setUnlockDirection(true);
+			target.setDirection(Direction.None);
+		}
+		
 		return true;
 	}
 

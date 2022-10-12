@@ -46,7 +46,6 @@ public class InfoField implements Cell{
 		
 		infoFrame.setSize(new Dimension(300, 300));
 		infoFrame.setVisible(true);
-		board.setInfo(this.infoText);
 		return this;
 	}
 
