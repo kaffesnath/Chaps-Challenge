@@ -239,8 +239,7 @@ public class Parser {
         } else if(flag == 'p'){
             int x = Integer.parseInt(parseDetail(scan, Pattern.compile("[0-9]+")));
             int y = Integer.parseInt(parseDetail(scan, Pattern.compile("[0-9]+")));
-            return new Teleporter(ri, ci, y, x)
-        }
+            return new Teleporter(ri, ci, y, x);
         } else{
             throw new FileFormatException("expected cell");
         }
