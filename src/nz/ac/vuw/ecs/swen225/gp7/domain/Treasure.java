@@ -31,7 +31,7 @@ public class Treasure implements Cell{
 		board.addTreasure();
 		board.setFreeCell(this);
 		
-		board.playSound("pickup");
+		board.playSound("PickUp");
 		
 		
 		//Post condition check
