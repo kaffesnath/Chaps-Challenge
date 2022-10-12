@@ -1,4 +1,3 @@
-
 package nz.ac.vuw.ecs.swen225.gp7.recorder;
 import java.io.FileWriter;
 
@@ -6,8 +5,10 @@ import java.io.File;
 import java.io.IOException;
 import java.util.AbstractMap;
 import java.util.ArrayList;
+import java.util.List;
 
 import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Transformer;
@@ -23,6 +24,10 @@ import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 import org.w3c.dom.Node;
 
+import nz.ac.vuw.ecs.swen225.gp7.app.*;
+import nz.ac.vuw.ecs.swen225.gp7.persistency.*;
+
+import java.awt.*;
 import java.awt.event.KeyEvent;
 
 public class Record {
@@ -34,35 +39,13 @@ public class Record {
 	 * This is to keep track of the distance inbetween each move, aswell as the order in which they came in.
 	 */
 	int pings = 0; 
+	int steps = 0;
+	double replaySpeed = 1;
 	String level = "";
+
 	private ArrayList<AbstractMap.SimpleEntry<Integer, Integer>> moves = new ArrayList<>();
 	
 
-	/**
-	 * Ping is going to be called by app in every ping of app. 
-	 * This means for every time the app updates, a value will be added to move with it's corrosponding ping number.
-	 * Because we know the number of seconds in a game, so it will on
-	 */
-	
-	public void ping(String stringMove) {
-		System.out.println(stringMove);
-		int move = 0;
-		switch(stringMove) {
-			case "Up": move = KeyEvent.VK_W;
-		}
-		switch(stringMove) {
-		case "Left": move = KeyEvent.VK_A;
-		}
-		switch(stringMove) {
-		case "Right": move = KeyEvent.VK_S;
-		}
-		switch(stringMove) {
-		case "Down": move = KeyEvent.VK_D;
-		}
-		AbstractMap.SimpleEntry<Integer,Integer> pair = new AbstractMap.SimpleEntry<Integer, Integer>(pings++,move);
-		moves.add(pair);
-	}
-	
 	/**
 	 * Provides an option for app to use to create a record instance and reset recorder when a game starts.
 	 */
@@ -72,8 +55,41 @@ public class Record {
 		
 	}
 	
+	/**
+	 * Ping is going to be called by app in every ping of app. 
+	 * This means for every time the app updates, a value will be added to move with it's corrosponding ping number.
+	 * Because we know the number of seconds in a game, so it will on
+	 */
+	
+	public void ping(String stringMove) {
+		int move = 0;
+		switch(stringMove) {
+			case "Up":
+				move = KeyEvent.VK_W;
+				break;
+			case "Left":
+				move = KeyEvent.VK_A;
+				break;
+			case "Right": 
+				move = KeyEvent.VK_S;
+				break;
+			case "Down": 
+				move = KeyEvent.VK_D;
+				break;
+			case "None": 
+				move = 0;
+				break;
+			}
+		AbstractMap.SimpleEntry<Integer,Integer> pair = new AbstractMap.SimpleEntry<Integer, Integer>(pings++,move);
+		moves.add(pair);
+	}
+	
+	
+	
 	public void reset() {
 		pings = 0;
+		steps = 0;
+		replaySpeed = 1;
 		moves.clear();
 	}
 	
@@ -86,18 +102,17 @@ public class Record {
 		this.level = level;
 		
 	}
-	
 	public String getLevel() {
 		return level;
 	}
 	
-	
+
 	
 	/**
 	 *  This method is for resuming a save file and continue recording when a saved file of an unfinished game beigins being run again
 	 */
 	
-	public ArrayList<AbstractMap.SimpleEntry<Integer, Integer>> LoadFromXML(String file) {
+	public ArrayList<AbstractMap.SimpleEntry<Integer,Integer>> LoadFromXML(String file) {
 		
 		//moves
 		try {
@@ -112,21 +127,21 @@ public class Record {
 			 *  Runs through the xml file, and adds all the values back to the moves arrayList
 			 */
 			
-			Node levelNode = (Node) doc.getElementsByTagName("level");
+
 			
-			Element levelElement = (Element) levelNode;
-			
-			level = levelElement.getElementsByTagName("level").item(0).getTextContent();
-			
+			level = doc.getElementsByTagName("level").item(0).getTextContent();
+			System.out.println(level + "Hello");
 			for(int i = 0; i<pings; i++) {
+
 				Node moveNode = moveList.item(i);
-				
+
 				if (moveNode.getNodeType() == Node.ELEMENT_NODE){
-					
+
 					Element moveElement = (Element) moveNode;
-	
+
 					try{
-						int ping = Integer.parseInt(moveElement.getElementsByTagName("text").item(0).getTextContent());
+
+						int ping = Integer.parseInt(moveElement.getElementsByTagName("time").item(0).getTextContent());
 						int moveInt = Integer.parseInt(moveElement.getElementsByTagName("move").item(0).getTextContent());
 						
 						AbstractMap.SimpleEntry<Integer,Integer> pair = new AbstractMap.SimpleEntry<Integer, Integer>(ping,moveInt);
@@ -145,8 +160,6 @@ public class Record {
         }
 		return moves;
 		
-		//pings = value;
-		
 	}
 	
 	/**
@@ -160,6 +173,7 @@ public class Record {
 		
 		Element levelElement = doc.createElement("level");
 		levelElement.appendChild(doc.createTextNode(String.valueOf(level)));
+		rootElement.appendChild(levelElement);
 		
 		for(AbstractMap.SimpleEntry<Integer, Integer> pair : moves) {
 			
@@ -171,6 +185,7 @@ public class Record {
 				Element pairElement = doc.createElement("pair");
 				Element timeElement = doc.createElement("time");
 				Element moveElement = doc.createElement("move");
+	
 				timeElement.appendChild(doc.createTextNode(String.valueOf(pair.getKey())));
 				moveElement.appendChild(doc.createTextNode(String.valueOf(pair.getValue())));
 				
@@ -204,4 +219,3 @@ public class Record {
 	}
 	
 }
-

@@ -12,10 +12,11 @@ public class Replayer {
 	int steps;
 	double replaySpeed;
 	
-	public Replayer(ArrayList<AbstractMap.SimpleEntry<Integer, Integer>> moves) {
+	public Replayer(ArrayList<AbstractMap.SimpleEntry<Integer, Integer>> moves, Game game) {
 		this.moves = moves;
-		steps = -1;
+		steps = 0;
 		replaySpeed = 1;
+		this.game = game;
 		
 		
 	}
@@ -27,18 +28,21 @@ public class Replayer {
 	 */
 	
 	public void StepByStep() {
+		if(steps==moves.size()-1) return;
 		steps++;
+		System.out.println(moves.get(steps).getValue());
+		
 		Integer key = moves.get(steps).getValue();
 		Keys keys = game.getKeys();
-		
+
 		keys.keyPressed(key);
-		// TODO
+		
 		try {
-			Thread.sleep((long) (0.5*(moves.get(steps).getKey() - moves.get(steps-1).getKey())));
+			Thread.sleep(50);
 		} catch (InterruptedException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
+
         
         keys.keyReleased(key);
 
@@ -60,12 +64,12 @@ public class Replayer {
 	
 	public void Automatic() {
 		Keys keys = game.getKeys();
-		while(steps++ <= moves.size()) {
+		while(++steps < moves.size()) {
 			
 			Integer key = moves.get(steps).getValue();
 			keys.keyPressed(key);
 			try {
-				Thread.sleep((long) (((moves.get(steps).getKey() - moves.get(steps-1).getKey())/2) /replaySpeed));
+				Thread.sleep(Math.round((((moves.get(steps).getKey() - moves.get(steps-1).getKey())/2) /replaySpeed)));
 			} catch (InterruptedException e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
