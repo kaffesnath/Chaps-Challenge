@@ -63,11 +63,15 @@ public class Record {
 	 */
 	
 	public Record(){
+		reset();
+		
+	}
+	
+	public void reset() {
 		pings = 0;
 		steps = -1;
 		replaySpeed = 1;
 		moves.clear();
-		
 	}
 	
 	/**
