@@ -18,7 +18,5 @@ class MenuController extends Keys{
       setControl(KeyEvent.VK_R,() -> game.handleControlKey(KeyEvent.VK_R),() -> {});
       setControl(KeyEvent.VK_1,() -> game.handleControlKey(KeyEvent.VK_1),() -> {});
       setControl(KeyEvent.VK_2,() -> game.handleControlKey(KeyEvent.VK_2),() -> {});
-      setControl(KeyEvent.VK_SPACE,() -> game.pause(),() -> {});
-      setControl(KeyEvent.VK_ESCAPE,() -> game.unpause(),() -> {});
   }
 }
