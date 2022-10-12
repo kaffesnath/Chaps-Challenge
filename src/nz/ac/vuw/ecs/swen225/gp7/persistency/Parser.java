@@ -10,9 +10,12 @@ import nz.ac.vuw.ecs.swen225.gp7.domain.Entity;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Exit;
 import nz.ac.vuw.ecs.swen225.gp7.domain.ExitLock;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Free;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Ice;
 import nz.ac.vuw.ecs.swen225.gp7.domain.InfoField;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Key;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Player;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Saw;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Teleporter;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Treasure;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Wall;
 
@@ -29,8 +32,8 @@ public class Parser {
     static Pattern openParen = Pattern.compile("\\(");
     static Pattern closeParen = Pattern.compile("\\)");
     static Pattern actionPattern = Pattern.compile("menu|level");
-    static Pattern entityPattern = Pattern.compile("player|actor");
-    static String cellRegex = "i|k[rgby]|d[rgby]|f|w|t|e|l";
+    static Pattern entityPattern = Pattern.compile("player|saw[vh]");
+    static String cellRegex = "i|k[rgby]|d[rgby]|f|w|t|e|l|c|p";
     static Pattern cellPattern = Pattern.compile(cellRegex);
     static Pattern cellDelimiter = Pattern.compile("(?<=" + cellRegex + ")|(?=" + cellRegex + ")");
     static Pattern colourPattern = Pattern.compile("[rgby]");
@@ -130,8 +133,10 @@ public class Parser {
             
             if(type.equals("player")){
                 entity = new Player(x, y, cells[y][x]);
-            } else { // will change with new actor
-                entity = new Player(x, y, cells[y][x]);
+            } else {
+                char direction = type.charAt(type.length() - 1);
+                boolean d = direction == 'v';
+                entity = new Saw(x, y, cells[y][x], d);
             }
 
             constructedEntities.add(entity);
@@ -153,7 +158,7 @@ public class Parser {
         List<Cell[]> cells = new ArrayList<Cell[]>();
 
         // get first row, and length which all other rows should match
-        Cell[] row = parseElement(scan, "row", ()->parseRow(scan, 0));        
+        Cell[] row = parseElement(scan, "row", ()->parseRow(scan, info, 0));        
         int gridWidth = row.length;
         cells.add(row);
         int ri = 1;
@@ -161,7 +166,7 @@ public class Parser {
         // parse all rows and store in arraylist, throwing error if any are different lengths
         while(scan.hasNext(FileManager.openTag("row"))){
             final int r = ri;
-            row = parseElement(scan, "row", ()->parseRow(scan, r));
+            row = parseElement(scan, "row", ()->parseRow(scan,info,  r));
             if(row.length != gridWidth){
                 throw new FileFormatException("inconsistent row lengths");
             }
@@ -186,14 +191,14 @@ public class Parser {
      * @return
      * @throws FileFormatException
      */
-    private Cell[] parseRow(Scanner scan, int ri) throws FileFormatException{
+    private Cell[] parseRow(Scanner scan, List<Integer> info, int ri) throws FileFormatException{
 
         int ci = 0;
         List<Cell> row = new ArrayList<Cell>();
         while(!scan.hasNext(FileManager.closeTag("row"))){
             scan.useDelimiter(cellDelimiter);
             String cell = parsePattern(scan, cellPattern);
-            row.add(parseCell(scan, cell, ri, ci));
+            row.add(parseCell(scan, info, cell, ri, ci));
             ci++;
             scan.useDelimiter(generalDelimiter);
         }
@@ -207,7 +212,7 @@ public class Parser {
         return cellArray;
     }
     
-    private Cell parseCell(Scanner scan, String cell, int ri, int ci) throws FileFormatException{
+    private Cell parseCell(Scanner scan, List<Integer> info, String cell, int ri, int ci) throws FileFormatException{
 
         char flag = cell.charAt(0);
 
@@ -216,6 +221,7 @@ public class Parser {
         } else if(flag == 'w'){
             return new Wall(ri, ci);
         } else if(flag == 't'){
+            info.set(0, info.get(0) + 1);
             return new Treasure(ri, ci);
         } else if(flag == 'e'){
             return new Exit(ri, ci);
@@ -229,6 +235,13 @@ public class Parser {
             scan.useDelimiter(generalDelimiter);
             String text = parseDetail(scan, Pattern.compile(".*"));
             return new InfoField(ri, ci, text);
+        } else if(flag == 'c'){
+            return new Ice(ri, ci);
+        } else if(flag == 'p'){
+            scan.useDelimiter(generalDelimiter);
+            int x = Integer.parseInt(parseDetail(scan, Pattern.compile("[0-9]+")));
+            int y = Integer.parseInt(parseDetail(scan, Pattern.compile("[0-9]+")));
+            return new Teleporter(ri, ci, y, x);
         } else{
             throw new FileFormatException("expected cell");
         }

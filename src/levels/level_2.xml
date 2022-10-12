@@ -1,0 +1,27 @@
+<root>
+	<time>60</time>
+	<win>level(filepath)</win>
+	<lose>menu</lose>
+	<board>
+		<treasure>0</treasure>
+		<entity>player(2)(8)</entity>
+		<entity>sawv(2)(12)</entity>
+		<cells> 
+			<row>wwwwwwwwwwwwwwwwwwww</row>
+			<row>wtftfffccwwwcccccccw</row>
+			<row>wwwwwwwccwwccfwwccww</row>
+			<row>wffffwkycfwwcccwccdgp(1)(3)w</row>
+			<row>wwwwfwwccwwcccwccwww</row>
+			<row>wefwfffccwwfcccfcccw</row>
+			<row>wwlwwffffwwwccwwwwww</row>
+			<row>wfffwwdywwwwwwdbwwfffw</row>
+			<row>wfffwffftwwtffi(ice!)wftfw</row>
+			<row>wfffwffffwwffffwfkgfw</row>
+			<row>wfffffcffwwffcfdrfffw</row>
+			<row>wwwwwwcwwwwwwcwwwwww</row>
+			<row>wtffffcffffffcfffftw</row>
+			<row>wwkrfffffwwwwfffffkbww</row>
+			<row>wwwwwwwwwwwwwwwwwwww</row>
+		</cells>
+	</board>
+</root>
