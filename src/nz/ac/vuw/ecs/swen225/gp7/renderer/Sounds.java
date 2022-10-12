@@ -2,7 +2,7 @@ package nz.ac.vuw.ecs.swen225.gp7.renderer;
 import javax.sound.sampled.*;
 
 public enum Sounds {
-	KeyGet, LockOpen, Walk, CoinGet, ExitOpen, Win, Lose;
+	PickUp, Open, Win, Lose;
 	
 	public AudioInputStream sound;
 	

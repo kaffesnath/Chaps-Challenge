@@ -1,10 +1,11 @@
 package nz.ac.vuw.ecs.swen225.gp7.renderer;
 
-import java.awt.Graphics2D;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.stream.Stream;
 import java.awt.image.BufferedImage;
 
 import javax.swing.JPanel;
@@ -24,6 +25,7 @@ public class Viewport extends JPanel{
 	
 	public Viewport(Board b) {
 		this.board = b;
+		makeSounds();
 	}
 		
 	@Override
@@ -95,6 +97,13 @@ public class Viewport extends JPanel{
 			inputX = ((p.getX() - 4) * -1) < 0 ? 0 : ((p.getX() - 4) * -1);
 		}
 		return newCells;
+	}
+	
+	public void makeSounds() {
+		HashMap<String, Runnable> sounds = new HashMap<String, Runnable>();
+		Stream.of(Sounds.values()).forEach(x->sounds.put(x.name(), ()->x.playSound()));
+		board.setSounds(sounds);
+		
 	}
 	
 	/**public static void main(String[] args) {
