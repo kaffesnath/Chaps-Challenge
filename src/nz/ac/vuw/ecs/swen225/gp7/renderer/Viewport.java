@@ -1,12 +1,9 @@
 package nz.ac.vuw.ecs.swen225.gp7.renderer;
 
-import java.awt.Dimension;
 import java.awt.Graphics;
 import java.util.Arrays;
-import java.util.stream.Stream;
 import java.awt.image.BufferedImage;
 
-import javax.swing.JFrame;
 import javax.swing.JPanel;
 import nz.ac.vuw.ecs.swen225.gp7.domain.*;
 
@@ -16,8 +13,10 @@ public class Viewport extends JPanel{
 	public static final int tileSize = 32;
 	public static final int viewSize = 9;
 	
-	static int x = 0;
-	static int y = 0;
+	int animationTimer = 0;
+	
+	int x = 0;
+	int y = 0;
 	private Board board;
 	
 	public Viewport(Board b) {
