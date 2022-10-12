@@ -20,18 +20,18 @@ public class Replay extends JFrame{
 	 * 
 	 */
 	private static final long serialVersionUID = 1L;
-	String filepath = "";
-	Game game = new Game();
-	public void replay(String file, Game g) {
-		filepath = file;
-		game = g;
+
+	public void replay(String filepath, Game game) {
+
 		
 		assert SwingUtilities.isEventDispatchThread();
 	    setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 	    
 	    Runnable closePhase = ()->{};
 		//buttons and menu for start screen
+	    JFrame screen = new JFrame();
 		JPanel replay = new JPanel();
+		
 		var welcome =new JLabel("Replay!");
 		replay.setLayout(new BoxLayout(replay, BoxLayout.Y_AXIS));
 		var load = new JButton("Load Level");
@@ -63,38 +63,38 @@ public class Replay extends JFrame{
 	    box.add(replay);
 	    box.add(Box.createHorizontalGlue());
 	    //title at the top plus menu in center
-	    box.add(BorderLayout.CENTER,box);
-	    box.add(BorderLayout.NORTH,welcome);
+	    add(BorderLayout.CENTER,box);
+	    add(BorderLayout.NORTH,welcome);
 	    
 	    
 	     
 	     //start always starts level 1, later might be from last load?
 	     //quit always exits the program
+	    Record rec = new Record();
 	     
-		 Record rec = new Record();
+		 Replayer rep = new Replayer(rec.LoadFromXML(filepath));
 	     
-	     
+		 rep.startGame(game);
 	     
 	     quit.addActionListener(e -> closePhase());
 	     
-	     load.addActionListener(e -> rec.LoadFromXML(filepath));
-	     load.addActionListener(e -> rec.startGame(game));
+	     
 	     //Need to create an initatial gamestate an run methods
 	     box.setPreferredSize(new Dimension(500,500));
-	     pack();
 	     
 	     
 	     
-	     replaySpeedQuater.addActionListener(e -> rec.setReplaySpeed(0.25));
-	     replaySpeedHalf.addActionListener(e -> rec.setReplaySpeed(0.5));
-		 replaySpeedX1.addActionListener(e -> rec.setReplaySpeed(1));
-		 replaySpeedOnePointFive.addActionListener(e -> rec.setReplaySpeed(1.5));
-		 replaySpeedTwoPointFive.addActionListener(e -> rec.setReplaySpeed(2.5));
+	     
+	     replaySpeedQuater.addActionListener(e -> rep.setReplaySpeed(0.25));
+	     replaySpeedHalf.addActionListener(e -> rep.setReplaySpeed(0.5));
+		 replaySpeedX1.addActionListener(e -> rep.setReplaySpeed(1));
+		 replaySpeedOnePointFive.addActionListener(e -> rep.setReplaySpeed(1.5));
+		 replaySpeedTwoPointFive.addActionListener(e -> rep.setReplaySpeed(2.5));
 	     
 	     
-	     stepByStep.addActionListener(e -> rec.StepByStep());
+	     stepByStep.addActionListener(e -> rep.StepByStep());
 	     
-	     automatic.addActionListener(e -> rec.Automatic());
+	     automatic.addActionListener(e -> rep.Automatic());
 	     
 	     
 	   //remove jpanels upon finishing with the menu
@@ -111,9 +111,13 @@ public class Replay extends JFrame{
 			    remove(replaySpeedTwoPointFive);
 		     
 		     };
-	     
+		     screen.add(replay);
+		 	screen.setVisible(true);
+		 	screen.setSize(500, 500);
+		 pack();
 	     
 	}
+	
 
 	public void closePhase() {
 		System.exit(0);
