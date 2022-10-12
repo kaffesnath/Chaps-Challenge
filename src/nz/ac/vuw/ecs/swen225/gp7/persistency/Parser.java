@@ -132,11 +132,11 @@ public class Parser {
             String type = entities.get(coords);
             
             if(type.equals("player")){
-                entity = new Player(x, y, cells[y][x]);
+                entity = new Player(y, x, cells[y][x]);
             } else {
                 char direction = type.charAt(type.length() - 1);
                 boolean d = direction == 'v';
-                entity = new Saw(x, y, cells[y][x], d);
+                entity = new Saw(y, x, cells[y][x], d);
             }
 
             constructedEntities.add(entity);

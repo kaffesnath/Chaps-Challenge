@@ -1,11 +1,11 @@
 <root>
-	<time>60</time>
+	<time>100000</time>
 	<win>level(filepath)</win>
 	<lose>menu</lose>
 	<board>
 		<treasure>0</treasure>
 		<entity>player(2)(8)</entity>
-		<entity>sawv(2)(12)</entity>
+		<entity>sawh(2)(12)</entity>
 		<cells> 
 			<row>wwwwwwwwwwwwwwwwwwww</row>
 			<row>wtftfffccwwwcccccccw</row>
