@@ -1,5 +1,8 @@
 package nz.ac.vuw.ecs.swen225.gp7.renderer;
 
+import java.awt.Graphics2D;
+import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.util.Arrays;
 import java.awt.image.BufferedImage;
@@ -33,12 +36,29 @@ public class Viewport extends JPanel{
 		Arrays.stream(cells).flatMap(x->Arrays.stream(x)).forEach(c->drawItems(c, g));
 	}
 	public void drawItems(Cell c, Graphics g) {
-		//if the tile is a wall, draw a wall, else draw a free tile.
-		Boolean b = c.getType().equals("Wall") ? true : false;
-		draw(c, b ? new Images(c.getType()).img : new Images("Free").img, g, y, x);
-		b = c.getType().equals("Wall") || c.getType().equals("Free") ? false : true;
+		Boolean entity = c instanceof Entity;
+		Boolean drawInfo = false;
+		if(entity) {
+			Entity en = (Entity) c;
+			if(en.getPreviousCell().getType().equals("InfoField") && en.getType().equals("Player")) {
+				drawInfo = true;
+				draw(c, new Images("Free").img, g, y, x);
+			}
+			draw(c, new Images(((Entity) c).getPreviousCell().getType()).img, g, y, x);
+			draw(c, new Images(c.getType()).img, g, y, x);
+		} else {
+			Boolean wall = c.getType().equals("Wall");
+			draw(c, wall ? new Images("Wall").img : new Images("Free").img, g, y, x);
+		}
+		Boolean b = c.getType().equals("Wall") || c.getType().equals("Free") ? false : true;
 		if(b) {
 			draw(c, new Images(c.getType()).img, g, y, x);
+		}
+		if(drawInfo) {
+			InfoField f = (InfoField) ((Entity)c).getPreviousCell();
+			g.setColor(Color.WHITE);
+			g.setFont(new Font("Serif", Font.PLAIN, 25));
+			g.drawString(f.getInfoText(), 125, 125);
 		}
 		y++;
 		if(y == viewSize) {
