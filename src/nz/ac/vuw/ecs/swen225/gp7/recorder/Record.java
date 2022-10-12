@@ -43,7 +43,7 @@ public class Record {
 	int steps = -1;
 	double replaySpeed = 1;
 	String level = "";
-	Game g = new Game();
+	Game g = null;
 	//int steps = 0;
 	private ArrayList<AbstractMap.SimpleEntry<Integer, Integer>> moves = new ArrayList<>();
 	
