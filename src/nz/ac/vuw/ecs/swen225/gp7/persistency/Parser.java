@@ -29,6 +29,7 @@ import java.util.regex.Pattern;
 public class Parser {
 
     static Pattern generalDelimiter = Pattern.compile("\\s+|(?<=[\\>\\(\\)])|(?=[\\<\\(\\)])");
+    static Pattern parenDelimiter = Pattern.compile("(?<=[\\(\\)])|(?=[\\(\\)])");
     static Pattern openParen = Pattern.compile("\\(");
     static Pattern closeParen = Pattern.compile("\\)");
     static Pattern actionPattern = Pattern.compile("menu|level");
@@ -232,13 +233,11 @@ public class Parser {
         } else if(flag == 'd'){
             return new Door(ri, ci, getColour(cell.charAt(1)));
         } else if(flag == 'i'){
-            scan.useDelimiter(generalDelimiter);
             String text = parseDetail(scan, Pattern.compile(".*"));
             return new InfoField(ri, ci, text);
         } else if(flag == 'c'){
             return new Ice(ri, ci);
         } else if(flag == 'p'){
-            scan.useDelimiter(generalDelimiter);
             int x = Integer.parseInt(parseDetail(scan, Pattern.compile("[0-9]+")));
             int y = Integer.parseInt(parseDetail(scan, Pattern.compile("[0-9]+")));
             return new Teleporter(ri, ci, y, x);
@@ -264,9 +263,14 @@ public class Parser {
     }
 
     private String parseDetail(Scanner scan, Pattern pattern) throws FileFormatException{
+        scan.useDelimiter(parenDelimiter);
         parsePattern(scan, openParen);
         String toReturn = parsePattern(scan, pattern);
+        scan.useDelimiter(generalDelimiter);
         parsePattern(scan, closeParen);
+
+        System.out.println(toReturn);
+        
         return toReturn;
     }
 
