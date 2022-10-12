@@ -34,6 +34,11 @@ public class Keys implements KeyListener {
     	controlPressed.getOrDefault(e.getKeyCode(),()->{}).run();
     }
     else {
+    	System.out.println("keycode:" + e.getKeyCode() + "VK:" + KeyEvent.VK_W);
+    	if(e.getKeyCode() == KeyEvent.VK_W) {
+    		System.out.println("Keyset: " + actionsPressed.keySet());
+    		//System.exit(0);
+    	}
     	actionsPressed.getOrDefault(e.getKeyCode(),()->{}).run();
     }
   }
@@ -51,12 +56,14 @@ public class Keys implements KeyListener {
    * Handle key presses as integers used for replay and testing
    * @param e the integer value of that key
    */
-  public void keyPressed(Integer e){
+  public void keyPressed(int e){
 	    assert SwingUtilities.isEventDispatchThread();
-	    actionsPressed.getOrDefault(e,()->{}).run();
+	    System.out.println("Keyset: " + actionsPressed.keySet());
+	    actionsPressed.getOrDefault(e,()->{System.out.println("yo");}).run();
+	    //actionsPressed.getOrDefault(87,()->{System.out.println("boyo");}).run();
 	  }
   
-  public void keyReleased(Integer e){
+  public void keyReleased(int e){
 	    assert SwingUtilities.isEventDispatchThread();
 	    actionsReleased.getOrDefault(e,()->{}).run();
 	  }
