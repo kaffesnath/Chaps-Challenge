@@ -6,10 +6,8 @@ import java.io.File;
 import java.io.IOException;
 import java.util.AbstractMap;
 import java.util.ArrayList;
-import java.util.List;
 
 import javax.xml.parsers.ParserConfigurationException;
-import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Transformer;
@@ -25,10 +23,6 @@ import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 import org.w3c.dom.Node;
 
-import nz.ac.vuw.ecs.swen225.gp7.app.*;
-import nz.ac.vuw.ecs.swen225.gp7.persistency.*;
-
-import java.awt.*;
 import java.awt.event.KeyEvent;
 
 public class Record {
@@ -40,11 +34,7 @@ public class Record {
 	 * This is to keep track of the distance inbetween each move, aswell as the order in which they came in.
 	 */
 	int pings = 0; 
-	int steps = -1;
-	double replaySpeed = 1;
 	String level = "";
-	Game g = null;
-	//int steps = 0;
 	private ArrayList<AbstractMap.SimpleEntry<Integer, Integer>> moves = new ArrayList<>();
 	
 
@@ -55,6 +45,7 @@ public class Record {
 	 */
 	
 	public void ping(String stringMove) {
+		System.out.println(stringMove);
 		int move = 0;
 		switch(stringMove) {
 			case "Up": move = KeyEvent.VK_W;
@@ -83,8 +74,6 @@ public class Record {
 	
 	public void reset() {
 		pings = 0;
-		steps = -1;
-		replaySpeed = 1;
 		moves.clear();
 	}
 	
@@ -98,77 +87,13 @@ public class Record {
 		
 	}
 	
-	public void startGame(Game g) {
-		g.loadGame(level);
-		
-	}
-	
-	
-	/**
-	 * Allows the user to run the game step by step.
-	 * Every time the user hits the button, app calls the step by step method which will run the next value in the list
-	 */
-	
-	public void StepByStep() {
-		steps++;
-		Integer key = moves.get(steps).getValue();
-		Keys keys = g.getKeys();
-		
-		keys.keyPressed(key);
-		// TODO
-		try {
-			Thread.sleep((long) (0.5*(moves.get(steps).getKey() - moves.get(steps-1).getKey())));
-		} catch (InterruptedException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-        
-        keys.keyReleased(key);
-
-	}
-
-	
-	/**
-	 * App calls this method with the selected replay speed from the user
-	 */
-	
-	public void setReplaySpeed(double d) {
-		replaySpeed = d;
-	}
-	
-	/**
-	 * Allows the user to run the game back automatically
-	 * App calls this method once, and if they adjust the replay speed using setReplaySpeed, it will be altered accordingly.
-	 */
-	
-	public void Automatic() {
-		Keys keys = g.getKeys();
-		while(steps++ <= moves.size()) {
-			
-			Integer key = moves.get(steps).getValue();
-			keys.keyPressed(key);
-			try {
-				Thread.sleep((long) (((moves.get(steps).getKey() - moves.get(steps-1).getKey())/2) /replaySpeed));
-			} catch (InterruptedException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
-            keys.keyReleased(key);
-            try {
-				Thread.sleep((long) (((moves.get(steps).getKey() - moves.get(steps-1).getKey())/2) /replaySpeed));
-			} catch (InterruptedException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
-		}
-	}
 	
 	
 	/**
 	 *  This method is for resuming a save file and continue recording when a saved file of an unfinished game beigins being run again
 	 */
 	
-	public void LoadFromXML(String file) {
+	public ArrayList<AbstractMap.SimpleEntry<Integer, Integer>> LoadFromXML(String file) {
 		
 		//moves
 		try {
@@ -214,6 +139,7 @@ public class Record {
 
             e.printStackTrace();
         }
+		return moves;
 		
 		//pings = value;
 		
@@ -241,7 +167,6 @@ public class Record {
 				Element pairElement = doc.createElement("pair");
 				Element timeElement = doc.createElement("time");
 				Element moveElement = doc.createElement("move");
-	
 				timeElement.appendChild(doc.createTextNode(String.valueOf(pair.getKey())));
 				moveElement.appendChild(doc.createTextNode(String.valueOf(pair.getValue())));
 				
