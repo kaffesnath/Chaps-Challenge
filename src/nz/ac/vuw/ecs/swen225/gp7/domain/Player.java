@@ -13,7 +13,13 @@ public class Player implements Entity{
 	private int x;
 	private int y;
 	private Cell previousCell = null;
+	private boolean directionUnlocked = true;
 	
+	/**
+	 * @param y the position of the cell in the y co-ordinate
+	 * @param x the position of the cell in the x co-ordinate
+	 * @param cell the previous cell that the player is starting on
+	 */
 	public Player(int y, int x, Cell cell) {
 		this.x = x;
 		this.y = y;
@@ -22,16 +28,19 @@ public class Player implements Entity{
 	
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
+		//if the saw moves onto the player it causes game over
+		if(target instanceof Saw)board.doGameOver();
 		return true;
 	
 }
 	@Override
 	public void setDirection(Direction direction) {
-		this.direction = direction;
+		if(directionUnlocked)this.direction = direction;
 	}
 	
 	@Override
-	public void act(Board board) {
+	public Cell act(Board board) {
+		return this;
 	}
 
 	
@@ -76,4 +85,10 @@ public class Player implements Entity{
 	public String getType() {
 		return "Player";
 	}
+
+	@Override
+	public void setUnlockDirection(boolean locked) {
+		this.directionUnlocked = locked;
+	}
+	
 }

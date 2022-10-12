@@ -10,9 +10,12 @@ import nz.ac.vuw.ecs.swen225.gp7.domain.Entity;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Exit;
 import nz.ac.vuw.ecs.swen225.gp7.domain.ExitLock;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Free;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Ice;
 import nz.ac.vuw.ecs.swen225.gp7.domain.InfoField;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Key;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Player;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Saw;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Teleporter;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Treasure;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Wall;
 
@@ -21,83 +24,51 @@ import java.util.HashMap;
 import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
-import java.util.function.Supplier;
 import java.util.regex.Pattern;
-
 
 public class Parser {
 
-
-    static Pattern openParen = Pattern.compile("(");
-    static Pattern closeParen = Pattern.compile(")");
+    static Pattern generalDelimiter = Pattern.compile("\\s+|(?<=[\\>\\(\\)])|(?=[\\<\\(\\)])");
+    static Pattern openParen = Pattern.compile("\\(");
+    static Pattern closeParen = Pattern.compile("\\)");
     static Pattern actionPattern = Pattern.compile("menu|level");
-    static Pattern entityPattern = Pattern.compile("player|actor");
-    static Pattern cellPattern = Pattern.compile("[1-9]*(k[rgby]|d[rgby]|f|w|t|i\\([A-Za-z \\.]*\\)|l|e)");
+    static Pattern entityPattern = Pattern.compile("player|saw[vh]");
+    static String cellRegex = "i|k[rgby]|d[rgby]|f|w|t|e|l|c|p";
+    static Pattern cellPattern = Pattern.compile(cellRegex);
+    static Pattern cellDelimiter = Pattern.compile("(?<=" + cellRegex + ")|(?=" + cellRegex + ")");
     static Pattern colourPattern = Pattern.compile("[rgby]");
-    
-    private Pattern openTag(String tag){
-        return Pattern.compile(String.format("<%s>", tag));
+
+    /**
+     * Creates a Level object from an xml file
+     * @param scan      the scanner for the xml file
+     * @param game      the Game object for the level to be loaded into
+     */
+    public Level parseFile(Scanner scan, Game game) throws FileFormatException{
+
+        scan.useDelimiter(generalDelimiter);
+
+        return parseElement(scan, "root", ()->{
+            int time =  parseElement(scan, "time", ()->scan.nextInt());
+            Runnable win = parseRunnable(scan, "win", game);
+            Runnable lose = parseRunnable(scan, "lose", game);
+            Board board = parseElement(scan, "board", ()->parseBoard(scan));
+            return Level.createLevel(board, game, win, lose, time);
+        });
+        
     }
 
-    private Pattern closeTag(String tag){
-        return Pattern.compile(String.format("<\\%s>", tag));
-    }
-
-    private Colour getColour(String col){
-        switch(col){
-            case "r":
-                return Colour.Red;
-            case "g":
-                return Colour.Green;
-            case "b":
-                return Colour.Blue;
-            case "y":
-                return Colour.Yellow;
-        }
-    }
-
-    private String parsePattern(Scanner scan, Pattern pattern){
-        try{
-            return scan.next(pattern);
-        } catch(InputMismatchException e){
-            throw new FileFormatException("expected '" + pattern + "'");
-        }
-    }
-
-    private <T> T parseElement(Scanner scan, String tag, Supplier<T> s){
-        parsePattern(scan, openTag(tag));
-        T toReturn = s.get();
-        parsePattern(scan, closeTag(tag));
-        return toReturn;
-    }
-
-    private Runnable parseRunnable(Scanner scan, String tag, Game game){
-        parseElement(scan, tag, ()->{
+    private Runnable parseRunnable(Scanner scan, String tag, Game game) throws FileFormatException{
+        return parseElement(scan, tag, ()->{
             Runnable toReturn;
-            String action = scan.next(actionPattern);
+            String action = parsePattern(scan, actionPattern);
             if(action.equals("level")){
-                parsePattern(scan, openParen);
-                String filepath = scan.next(Pattern.compile(".*\\)"));
-                filepath = filepath.substring(0, filepath.length() - 1);
+                String filepath = parseDetail(scan, Pattern.compile(".*"));
                 toReturn = ()->game.setLevel(filepath);
             } else {
                 toReturn = ()->game.menu();
             }
             return toReturn;
         });        
-    }
-
-    /*
-     * Creates a Level object from an xml file
-     * @param scan      the scanner for the xml file
-     * @param game      the Game object for the level to be loaded into
-     */
-    public Level parseFile(Scanner scan, Game game){
-        int time =  parseElement(scan, "time", ()->scan.nextInt());
-        Runnable win = parseRunnable(scan, "win", game);
-        Runnable lose = parseRunnable(scan, "lose", game);
-        Board board = parseBoard(scan);
-        return Level.createLevel(board, game, win, lose, time);
     }
 
     /**
@@ -111,146 +82,215 @@ public class Parser {
      * @param scan      scanner for xml file being read
      * @return  board   a board object constructed from information from an xml file
      */
-    private Board parseBoard(Scanner scan){
+    private Board parseBoard(Scanner scan) throws FileFormatException{
 
+        List<Integer> info = new ArrayList<Integer>(); // total treasure, doors, keys
+        Cell[][] cells;
+        List<Entity> constructedEntities = new ArrayList<Entity>();
         List<Key> keys = new ArrayList<Key>();
-        while(scan.hasNext(openTag("key"))){
+        int treasureCollected;
+        
+        // set up list to count different kinds of cells as they are constructed
+        treasureCollected = parseElement(scan, "treasure", ()->(scan.nextInt()));
+        info.add(treasureCollected);
+        info.add( 0);
+        info.add(0);
+
+        // parse any keys player has in inventory
+        while(scan.hasNext(FileManager.openTag("key"))){
             keys.add(new Key(-1, -1, parseElement(scan, "key", ()->{
                 String colour = parsePattern(scan, colourPattern);
-                return getColour(colour);
+                return getColour(colour.charAt(0));
             })));
         }
 
-        int treasureCollected = scan.nextInt();
-        Integer totalTreasure = treasureCollected;
-
+        // store entity info in hashmap, to be properly constructed once cells have been parsed
         HashMap<int[], String> entities = new HashMap<int[], String>();
 
-        while(scan.hasNext(openTag("entity"))){
-            scan.next(openTag("entity"));
-            String type = scan.next(entityPattern);
-            parsePattern(scan, openParen);
-            int x = scan.nextInt();
-            parsePattern(scan, Pattern.compile(","));
-            int y = scan.nextInt();
-            parsePattern(scan, closeParen);
-            int[] coords = {x, y};
-            entities.put(coords, type);   
+        while(scan.hasNext(FileManager.openTag("entity"))){
+
+            parseElement(scan, "entity", ()->{
+                String type = parsePattern(scan, entityPattern);
+                int[] coords = new int[2];
+                coords[0] = Integer.parseInt(parseDetail(scan, Pattern.compile("[0-9]+")));
+                coords[1] = Integer.parseInt(parseDetail(scan, Pattern.compile("[0-9]+")));
+                entities.put(coords, type);
+                return null;
+            });
+               
         }
 
-        Integer keyCount = 0;
-        Integer doorCount = 0;
-        Cell[][] cells = parseCells(scan, totalTreasure, keyCount, doorCount);
+        cells = parseElement(scan, "cells", ()->parseCells(scan, info));
 
-        List<Entity> constructedEntities = new ArrayList<Entity>();
+        // once cells have been parsed, can actually create entity objects containing references to cells
+        
         for(int[] coords : entities.keySet()){
+
             int x = coords[0];
             int y = coords[1];
-
             Entity entity;
             String type = entities.get(coords);
             
             if(type.equals("player")){
-                entity = new Player(x, y, cells[x][y]);
+                entity = new Player(y, x, cells[y][x]);
             } else {
-                entity = new Player(x, y, cells[x][y]);
+                char direction = type.charAt(type.length() - 1);
+                boolean d = direction == 'v';
+                entity = new Saw(y, x, cells[y][x], d);
             }
 
-            cells[coords[0]][coords[1]] = entity;
             constructedEntities.add(entity);
         }
 
-        return new Board(keys, treasureCollected, totalTreasure, cells, entities);
+        return new Board(info.get(0), cells, constructedEntities, keys, treasureCollected );
 
     }
 
-    private Cell[][] parseCells(Scanner scan, Integer t, Integer k, Integer d){
-
-        //checks
-            // count treasure left, add to collected to get total
-            // check remaining doors & keys are the same
+    /** Constructs a 2d Cell array from part of an xml file
+     * 
+     * @param scan                      scanner for the xml file
+     * @param info                      list to keep track of counts of certain types of cells
+     * @return cells                    the 2d array of Cells
+     * @throws FileFormatException
+     */
+    private Cell[][] parseCells(Scanner scan, List<Integer> info) throws FileFormatException{
         
-        int y = 0;
-        Cell[] row = parseRow(scan, y);        
-        int gridWidth = row.length;
         List<Cell[]> cells = new ArrayList<Cell[]>();
+
+        // get first row, and length which all other rows should match
+        Cell[] row = parseElement(scan, "row", ()->parseRow(scan, info, 0));        
+        int gridWidth = row.length;
         cells.add(row);
-        y++;
+        int ri = 1;
     
-        while(scan.hasNext(openTag("row"))){
-            row = parseRow(scan, y);
+        // parse all rows and store in arraylist, throwing error if any are different lengths
+        while(scan.hasNext(FileManager.openTag("row"))){
+            final int r = ri;
+            row = parseElement(scan, "row", ()->parseRow(scan,info,  r));
             if(row.length != gridWidth){
                 throw new FileFormatException("inconsistent row lengths");
             }
             cells.add(row);
-            y++;
+            ri++;
         }
 
-        return (Cell[][]) cells.toArray();
+        // transform arraylist into 2d array
+        Cell[][] cellMatrix = new Cell[cells.size()][gridWidth];
+         for(int i = 0; i < cells.size(); i++){
+            cellMatrix[i] = cells.get(i);
+        }
+
+        return cellMatrix;
 
     }
 
-    private Cell[] parseRow(Scanner scan, int y){
-        
+    /**
+     * Parse a row of cells from an xml file
+     * @param scan
+     * @param ri
+     * @return
+     * @throws FileFormatException
+     */
+    private Cell[] parseRow(Scanner scan, List<Integer> info, int ri) throws FileFormatException{
 
-        parseElement(scan, "row", ()->{
-            int x = 0;
-            List<Cell> row = new ArrayList<Cell>();
-            while(scan.hasNext(cellPattern)){
-                int repeat = 1;
-                if(scan.hasNextInt()){
-                    repeat = scan.nextInt();
-                }
-                String flag = parsePattern(scan, cellPattern);
-                for(int i = 0; i < repeat; i++){
-                    row.add(constructCell(scan, flag, x, y));
-                }
-                x++;
-            }
-            return (Cell[]) row.toArray();
-        });        
+        int ci = 0;
+        List<Cell> row = new ArrayList<Cell>();
+        while(!scan.hasNext(FileManager.closeTag("row"))){
+            scan.useDelimiter(cellDelimiter);
+            String cell = parsePattern(scan, cellPattern);
+            row.add(parseCell(scan, info, cell, ri, ci));
+            ci++;
+            scan.useDelimiter(generalDelimiter);
+        }
+
+        // transform arraylist into array
+        Cell[] cellArray = new Cell[row.size()];
+        for(int i = 0; i < row.size(); i++){
+            cellArray[i] = row.get(i);
+        }
+
+        return cellArray;
     }
     
-    private Cell constructCell(Scanner scan, String flag, int x, int y){
-        switch(flag){
-            case "f":
-                return new Free(x, y);
-            case "w":
-                return new Wall(x, y);
-            case "t":
-                return new Treasure(x, y);
-            case "e":
-                return new Exit(x, y);
-            case "l":
-                return new ExitLock(x, y);
-            case "i":
-                parsePattern(scan, openParen);
-                String text = parsePattern(scan, Pattern.compile(".*\\)"));
-                text = text.substring(0, text.length() - 1);
-                return new InfoField(x, y, text);
-            case "k":
-                return new Key(x, y, parseColour(scan));
-            case "d":
-                return new Door(x, y, parseColour(scan));
-        }     
+    private Cell parseCell(Scanner scan, List<Integer> info, String cell, int ri, int ci) throws FileFormatException{
+
+        char flag = cell.charAt(0);
+
+        if(flag == 'f'){
+            return new Free(ri, ci);
+        } else if(flag == 'w'){
+            return new Wall(ri, ci);
+        } else if(flag == 't'){
+            info.set(0, info.get(0) + 1);
+            return new Treasure(ri, ci);
+        } else if(flag == 'e'){
+            return new Exit(ri, ci);
+        } else if(flag == 'l'){
+            return new ExitLock(ri, ci);
+        } else if(flag == 'k'){
+            return new Key(ri, ci, getColour(cell.charAt(1)));
+        } else if(flag == 'd'){
+            return new Door(ri, ci, getColour(cell.charAt(1)));
+        } else if(flag == 'i'){
+            scan.useDelimiter(generalDelimiter);
+            String text = parseDetail(scan, Pattern.compile(".*"));
+            return new InfoField(ri, ci, text);
+        } else if(flag == 'c'){
+            return new Ice(ri, ci);
+        } else if(flag == 'p'){
+            scan.useDelimiter(generalDelimiter);
+            int x = Integer.parseInt(parseDetail(scan, Pattern.compile("[0-9]+")));
+            int y = Integer.parseInt(parseDetail(scan, Pattern.compile("[0-9]+")));
+            return new Teleporter(ri, ci, y, x);
+        } else{
+            throw new FileFormatException("expected cell");
+        }
+
     }
 
-    private Colour parseColour(Scanner scan){
-        String flag = parsePattern(scan, Pattern.compile("[rgby]"));
-        switch(flag){
-            case "r":
+    private <T> T parseElement(Scanner scan, String tag, ElementSupplier<T> s) throws FileFormatException{
+        parsePattern(scan, FileManager.openTag(tag));
+        T toReturn = s.get();
+        parsePattern(scan, FileManager.closeTag(tag));
+        return toReturn;
+    }
+
+    private String parsePattern(Scanner scan, Pattern pattern) throws FileFormatException{
+        try{
+            return scan.next(pattern);
+        } catch(InputMismatchException e){
+            throw new FileFormatException("expected '" + pattern + "'");
+        }
+    }
+
+    private String parseDetail(Scanner scan, Pattern pattern) throws FileFormatException{
+        parsePattern(scan, openParen);
+        String toReturn = parsePattern(scan, pattern);
+        parsePattern(scan, closeParen);
+        return toReturn;
+    }
+
+    
+
+    // change to bimap in file manager?
+    private Colour getColour(char col) throws FileFormatException{
+        switch(col){
+            case 'r':
                 return Colour.Red;
-            case "g":
+            case 'g':
                 return Colour.Green;
-            case "b":
+            case 'b':
                 return Colour.Blue;
-            case "y":
+            case 'y':
                 return Colour.Yellow;
+            default:
+                throw new FileFormatException("expected colour");
         }
     }
 
 }
 
-class FileFormatException extends Exception{
-    public FileFormatException(String msg){ super(msg); }
+interface ElementSupplier<T>{
+    public T get() throws FileFormatException;
 }
+

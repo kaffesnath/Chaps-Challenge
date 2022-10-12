@@ -1,10 +1,20 @@
 package nz.ac.vuw.ecs.swen225.gp7.domain;
 
+/**
+ * @author collinnath1
+ * 
+ * when the player reaches the exit cell it goes to the next level
+ *
+ */
 public class Exit implements Cell{
 
 	private int x;
 	private int y;
 	
+	/**
+	 * @param y the position of the cell in the y co-ordinate
+	 * @param x the position of the cell in the x co-ordinate
+	 */
 	public Exit(int y, int x) {
 		this.x = x;
 		this.y = y;
@@ -13,14 +23,13 @@ public class Exit implements Cell{
 
 	@Override
 	public Boolean canMoveOn(Board board, Entity target) {
-		// TODO Auto-generated method stub
-		return null;
+		return target instanceof Player;
 	}
 
 	@Override
-	public void act(Board board) {
-		// TODO Auto-generated method stub
-		
+	public Cell act(Board board) {
+		board.doNextLevel();
+		return this;
 	}
 
 	@Override
@@ -35,8 +44,11 @@ public class Exit implements Cell{
 
 	@Override
 	public String getType() {
-		// TODO Auto-generated method stub
 		return "Exit";
 	}
 
+	public String toString() {
+		return "E";
+	}
+	
 }
