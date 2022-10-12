@@ -2,7 +2,9 @@ package nz.ac.vuw.ecs.swen225.gp7.domain;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -20,6 +22,7 @@ public class Board {
 	private Cell[][] cells;
 	private Runnable doGameOver;
 	private Runnable doNextLevel;
+	private Map<String, Runnable> sounds;
 
 	private int totalTreasure;
 	//number of treasure collected
@@ -241,6 +244,22 @@ public class Board {
 	 */
 	public int getTotalTreasure() {
 		return this.totalTreasure;
+	}
+	
+	/**
+	 * @param sounds - A map of sounds used in the game
+	 */
+	public void setSounds(HashMap<String, Runnable> sounds) {
+		this.sounds = sounds;
+	}
+	
+	/**
+	 * @param sound the name of the sound to be played
+	 */
+	public void playSound(String sound) {
+		if(sounds != null && sounds.containsKey(sound)) {
+			sounds.get(sound).run();
+		}
 	}
 	
 }

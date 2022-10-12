@@ -30,6 +30,10 @@ public class Treasure implements Cell{
 		int uncollectedTreasure = board.countTreasure();
 		board.addTreasure();
 		board.setFreeCell(this);
+		
+		board.playSound("pickup");
+		
+		
 		//Post condition check
 		assert board.getTotalTreasure()-board.getTreasureChest() == board.countTreasure();
 		assert uncollectedTreasure-1 == board.countTreasure();

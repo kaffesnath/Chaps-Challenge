@@ -34,6 +34,8 @@ public class Key implements Cell {
 	public Cell act(Board board) {
 		board.addKey(this);
 		board.setFreeCell(this);
+		board.playSound("pickup");
+		
 		//Post condition Check
 		assert(board.getKeys().contains(this));
 		return this;
