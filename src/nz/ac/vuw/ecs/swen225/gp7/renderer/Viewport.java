@@ -11,10 +11,12 @@ import java.util.stream.Stream;
 import javax.swing.JPanel;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Board;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Cell;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Direction;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Entity;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Free;
 import nz.ac.vuw.ecs.swen225.gp7.domain.InfoField;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Player;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Saw;
 
 
 
@@ -32,12 +34,14 @@ public class Viewport extends JPanel {
   //Constant for tileSize, change to affect game size
   public static final int tileSize = 32;
   public static final int viewSize = 9;
-
-  int animationTimer = 0;
   //x and y positions to draw 9x9 grid
   int xpos = 0;
   int ypos = 0;
-  //board state passed through when viewport is created, is a reference
+  
+  private Direction playerDirection = Direction.Down;
+  private Direction sawDirection = Direction.Left;
+  
+  //board state passed through when viewport is created, is a reference 
   private Board board;
 
   public Viewport(Board b) {
@@ -81,14 +85,29 @@ public class Viewport extends JPanel {
       }
       //if not on infofield, draw cell entity is standing on and then the entity
       draw(c, getImage(((Entity) c).getPreviousCell().getType()), g, ypos, xpos);
-      draw(c, getImage(c.getType()), g, ypos, xpos);
+      if (en instanceof Player) {
+        //Draw player based on direction of movement, if none, draw based on previous movement
+        Player p = (Player) en;
+        if (!p.getDirection().equals(Direction.None)) {
+          playerDirection = p.getDirection();
+        }
+        draw(p, getImage(p.getType() + playerDirection.name()), g, ypos, xpos);
+      } else if (en instanceof Saw) {
+        Saw s = (Saw) en;
+        //draw saw enemy based on movement, if none, draw based on previous movement
+        if (!s.getDirection().equals(Direction.None)) {
+          sawDirection = s.getDirection();
+        }
+        draw(s, getImage(s.getType() + sawDirection.name()), g, ypos, xpos);
+      }
     } else {
-      //if cell is not entity, either draw wall or free tile underneath the entity
+      //if cell is not entity, either draw wall or free tile underneath the item
       Boolean wall = c.getType().equals("Wall");
       draw(c, wall ? getImage("Wall") : getImage("Free"), g, ypos, xpos);
     }
     //if the tile is not wall or free, now draw the tile
-    Boolean b = c.getType().equals("Wall") || c.getType().equals("Free") ? false : true;
+    Boolean b = c.getType().equals("Wall") 
+        || c.getType().equals("Free") || c instanceof Entity ? false : true;
     if (b) {
       draw(c, getImage(c.getType()), g, ypos, xpos);
     }
@@ -104,15 +123,25 @@ public class Viewport extends JPanel {
       g.drawString(f.getInfoText(), 10, 110);
     }
     //iterate x and y positions for next tile
+    iterate();
+  }
+
+  public void draw(Cell c, BufferedImage img, Graphics g, int x, int y) {
+    g.drawImage(img, x * tileSize, y * tileSize, tileSize, tileSize, null);
+  }
+  
+  /**
+   * Iterate increments the x and y positions to be used in drawing.
+
+   *     Iterate uses the viewSize, eg. 9, to ensure that everything in the 9x9
+   *     grid is drawn correctly.
+   */
+  public void iterate() {
     ypos++;
     if (ypos == viewSize) {
       ypos = 0;
       xpos++;
     }
-  }
-
-  public void draw(Cell c, BufferedImage img, Graphics g, int x, int y) {
-    g.drawImage(img, x * tileSize, y * tileSize, tileSize, tileSize, null);
   }
 
   /**
@@ -189,4 +218,5 @@ public class Viewport extends JPanel {
         x -> x.name().equals(name)).collect(Collectors.toList()).get(0).img;
 
   }
+  
 }

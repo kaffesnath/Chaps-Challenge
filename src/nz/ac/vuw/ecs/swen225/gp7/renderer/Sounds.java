@@ -20,7 +20,7 @@ public enum Sounds {
   public AudioInputStream sound;
   private Clip clip = null;
   
-  Sounds(){
+  Sounds() {
     loadSound(this.name());
   }
 

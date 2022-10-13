@@ -14,8 +14,9 @@ import javax.imageio.ImageIO;
  *     the correct file during loading.
  */
 public enum Images {
-  Free, Wall, InfoField, Ice, Teleporter, Player, 
-  Saw, Treasure, R_Key, B_Key, G_Key, Y_Key,
+  Free, Wall, InfoField, Ice, Teleporter, 
+  PlayerLeft, PlayerRight, PlayerDown, PlayerUp,
+  SawLeft, SawRight, Treasure, R_Key, B_Key, G_Key, Y_Key,
   ExitLock, G_Door, B_Door, R_Door, Y_Door, Exit;
 
   public final BufferedImage img;
