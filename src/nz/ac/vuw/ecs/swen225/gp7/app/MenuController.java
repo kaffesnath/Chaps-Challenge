@@ -5,10 +5,10 @@ import java.util.HashMap;
 
 /**
  * Controller class that handles the control of only the menu buttons that
- * control the saving/loading etc of the menu taken and modified from Compact
- * 
+ * control the saving/loading etc of the menu taken and modified from Compact.
+ *
  * @param game object
- * @author leona
+ * @author leonard
  *
  */
 public class MenuController extends Keys {
