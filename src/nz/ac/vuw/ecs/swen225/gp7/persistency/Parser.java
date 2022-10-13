@@ -65,7 +65,7 @@ public class Parser {
             if(action.equals("level")){
                 String filepath = parseDetail(scan, Pattern.compile(".*"));
                 toReturn = new GameRunnable(){
-                    public void run(){ game.setLevel(filepath); }
+                    public void run(){ game.loadGame(filepath); }
                     public String type(){ return "level"; }
                     public String path(){ return filepath; }
                 };
