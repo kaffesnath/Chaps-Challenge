@@ -38,7 +38,7 @@ public enum Sounds {
     try {
       //set sound to AudioInputStream attached to wav file with name passed through
       sound = AudioSystem
-          .getAudioInputStream(this.getClass().getResource("sounds\\" + name + ".wav"));
+          .getAudioInputStream(this.getClass().getResource("sounds/" + name + ".wav"));
     } catch (Exception e) {
       throw new Error(e);
     }
