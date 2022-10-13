@@ -1,6 +1,5 @@
 package nz.ac.vuw.ecs.swen225.gp7.recorder;
 
-import java.awt.event.KeyEvent;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -33,11 +32,9 @@ public class Record {
    * which they came in.
    */
   int pings = 0;
-  int steps = 0;
-  double replaySpeed = 1;
   String level = "";
 
-  private ArrayList<AbstractMap.SimpleEntry<Integer, Integer>> moves = new ArrayList<>();
+  private ArrayList<AbstractMap.SimpleEntry<Integer, String>> moves = new ArrayList<>();
 
   /**
    * Provides an option for app to use to create a record instance and reset
@@ -54,27 +51,11 @@ public class Record {
    * ping number Because we know the number of seconds in a game, so it will on.
    */
 
-  public void ping(String stringMove) {
-    int move = 0;
-    switch (stringMove) {
-      case "Up":
-        move = KeyEvent.VK_W;
-        break;
-      case "Left":
-        move = KeyEvent.VK_A;
-        break;
-      case "Right":
-        move = KeyEvent.VK_S;
-        break;
-      case "Down":
-        move = KeyEvent.VK_D;
-        break;
-      case "None":
-        move = 0;
-        break;
-    }
-    AbstractMap.SimpleEntry<Integer, Integer> pair = 
-        new AbstractMap.SimpleEntry<Integer, Integer>(pings++, move);
+  public void ping(String move) {
+    System.out.println(move);
+    
+    AbstractMap.SimpleEntry<Integer, String> pair = 
+        new AbstractMap.SimpleEntry<Integer, String>(pings++, move);
     moves.add(pair);
   }
 
@@ -106,7 +87,7 @@ public class Record {
    * file of an unfinished game beigins being run again.
    */
 
-  public ArrayList<AbstractMap.SimpleEntry<Integer, Integer>> loadFromXml(String file) {
+  public ArrayList<AbstractMap.SimpleEntry<Integer, String>> loadFromXml(String file) {
 
     // moves
     try {
@@ -137,12 +118,12 @@ public class Record {
 
             int ping = Integer.parseInt(moveElement.getElementsByTagName("time")
                 .item(0).getTextContent());
-            int moveInt = Integer.parseInt(moveElement.getElementsByTagName("move")
-                .item(0).getTextContent());
+            String thisMove = moveElement.getElementsByTagName("move")
+                .item(0).getTextContent();
 
-            AbstractMap.SimpleEntry<Integer, Integer> pair = 
-                new AbstractMap.SimpleEntry<Integer, Integer>(ping,
-                moveInt);
+            AbstractMap.SimpleEntry<Integer, String> pair = 
+                new AbstractMap.SimpleEntry<Integer, String>(ping,
+                    thisMove);
             moves.add(pair);
           } catch (NumberFormatException e) {
             e.printStackTrace();
@@ -172,14 +153,14 @@ public class Record {
     levelElement.appendChild(doc.createTextNode(String.valueOf(level)));
     rootElement.appendChild(levelElement);
 
-    for (AbstractMap.SimpleEntry<Integer, Integer> pair : moves) {
+    for (AbstractMap.SimpleEntry<Integer, String> pair : moves) {
 
       /**
        * Ensures that a move has been registered if it is going to be saved. This will
        * save space, as we can work out based off the ping number how long to wait.
        */
       
-      if (!(pair.getValue() == 0)) {
+      if (!(pair.getValue().equals("None"))) {
 
         Element pairElement = doc.createElement("pair");
         Element timeElement = doc.createElement("time");
