@@ -28,9 +28,9 @@ public class Writer {
 
             writeElement(writer, "root", level, (l)->{
 
-                // writeElement(writer, level, "time", (l)->{writer.write(level.time());});
-                // writeRunnable(writer, level, "win", level.getWin());
-                // writeRunnable(writer, level, "lose", level.getLose());
+                writeElement(writer, "time", level.time(), (t)->{writer.write(t);});
+                writeRunnable(writer, "win", level.complete());
+                writeRunnable(writer, "lose", level.lost());
                 
                 writeElement(writer, "board", l.board(), (b)->writeBoard(writer, b));
 
@@ -40,6 +40,15 @@ public class Writer {
         } catch(IOException | FileWritingException e){
             throw new FileWritingException(e.toString());
         }
+    }
+
+    private void writeRunnable(FileWriter writer, String tag, GameRunnable run) throws FileWritingException{
+        writeElement(writer, tag, run, (r)->{
+            writer.write(r.type());
+            if(r.type().equals("level")){
+                writer.write("(" + r.path() + ")");
+            }
+        });
     }
 
     private void writeBoard(FileWriter writer, Board board) throws FileWritingException{

@@ -58,15 +58,23 @@ public class Parser {
         
     }
 
-    private Runnable parseRunnable(Scanner scan, String tag, Game game) throws FileFormatException{
+    private GameRunnable parseRunnable(Scanner scan, String tag, Game game) throws FileFormatException{
         return parseElement(scan, tag, ()->{
-            Runnable toReturn;
+            GameRunnable toReturn;
             String action = parsePattern(scan, actionPattern);
             if(action.equals("level")){
                 String filepath = parseDetail(scan, Pattern.compile(".*"));
-                toReturn = ()->game.setLevel(filepath);
+                toReturn = new GameRunnable(){
+                    public void run(){ game.setLevel(filepath); }
+                    public String type(){ return "level"; }
+                    public String path(){ return filepath; }
+                };
             } else {
-                toReturn = ()->game.menu();
+                toReturn = new GameRunnable(){
+                    public void run(){ game.menu(); }
+                    public String type(){ return "menu"; }
+                    public String path(){ return ""; }
+                };
             }
             return toReturn;
         });        
