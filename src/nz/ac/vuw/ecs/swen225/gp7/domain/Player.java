@@ -31,7 +31,7 @@ public class Player implements Entity {
   @Override
   public Boolean canMoveOn(Board board, Entity target) {
     // if the saw moves onto the player it causes game over
-    if (target instanceof Saw) {
+    if (target instanceof Player == false) {
       board.playSound("Lose");
       board.doGameOver();
     }

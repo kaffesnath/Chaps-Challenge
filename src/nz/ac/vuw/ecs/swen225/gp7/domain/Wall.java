@@ -25,6 +25,12 @@ public class Wall implements Cell {
   @Override
   public Boolean canMoveOn(Board board, Entity target) {
     target.setUnlockDirection(true);
+    Cell previousPosition = board.getCells()[ypos 
+                                             + (target.getDirection().getY() * -1)][xpos 
+                                             + (target.getDirection().getX() * -1)];
+    if (previousPosition instanceof Ice) {
+      target.setDirection(Direction.None);
+    }
     return false;
   }
 
