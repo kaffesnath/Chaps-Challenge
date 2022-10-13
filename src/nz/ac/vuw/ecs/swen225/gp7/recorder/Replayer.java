@@ -1,8 +1,11 @@
 package nz.ac.vuw.ecs.swen225.gp7.recorder;
 
+import java.awt.Dimension;
 import java.util.AbstractMap;
 import java.util.ArrayList;
+import java.util.List;
 
+import javax.swing.JButton;
 
 import nz.ac.vuw.ecs.swen225.gp7.app.*;
 /**
@@ -40,16 +43,30 @@ public class Replayer {
       return;
     }
     steps++;    
-    game.pause();
+    //game.pause();
     String dir = moves.get(steps-1).getValue();
     
     game.replayStep(dir);
     game.getLevel().board().ping();
     game.replayStep("None");
+    
   }
       
 
-
+  public void automatic(List<JButton> buttonList) {
+  for(int i = 0; i <moves.size()-1; i ++) {
+        
+        
+        buttonList.get(1).doClick();
+        try {
+          Thread.sleep(50) ;
+          //Math.round((((moves.get(steps).getKey() - moves.get(steps-1).getKey()) * 
+              //* replaySpeed)));
+        } catch (InterruptedException e1) {
+          e1.printStackTrace();
+        }
+      }
+  }
 
 
   /**
@@ -66,29 +83,32 @@ public class Replayer {
    * altered accordingly.
    */
 
-  public void automatic() {
-    stop = false;
-    while (++steps < moves.size() && !stop) {
-
-      String dir = moves.get(steps-1).getValue();
+ // public void automatic() {
+    
+  //  stop = false;
+    //game.pause();
+    
       
-      game.replayStep(dir);
-      game.getLevel().board().ping();
-      game.replayStep("None");
-      game.pause();
+  //  }
+    //hile (
+    //steps <= moves.size()-1) {
+      //game.unpause();
+     // String dir = moves.get(steps-1).getValue();
+      
+      //game.replayStep(dir);
+      //game.getLevel().board().ping();
+      
+      //
       
       //game.unpause();
      
-        try {
-          Thread.sleep((int) Math.round((((moves.get(steps).getKey() - moves.get(steps-1).getKey()) * 500) 
-              / replaySpeed)));
-        } catch (InterruptedException e) {
-          // TODO Auto-generated catch block
-          e.printStackTrace();
-        }
       
+      
+        
+        //game.replayStep("None");
+  //  System.out.println("badbitch");
+  //  return;
+  //    
+  //  }
     
-      
-    }
-  }
 }
