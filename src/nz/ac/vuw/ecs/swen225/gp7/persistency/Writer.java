@@ -71,7 +71,7 @@ public class Writer {
                 } else {
                 	writer.write("saw");
                 	Saw s = (Saw)e;
-                	if(e.getVertical()) {
+                	if(s.getVertical()) {
                 		writer.write("v");
                 	} else {
                 		writer.write("h");
