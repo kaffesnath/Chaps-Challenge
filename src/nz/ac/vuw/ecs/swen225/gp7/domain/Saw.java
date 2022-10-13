@@ -112,7 +112,7 @@ public class Saw implements Entity {
   }
   
   /**
-   * Get the orientation of the saw
+   * Get the orientation of the saw.
    *
    * @return boolean of orientation of this saw
    */
