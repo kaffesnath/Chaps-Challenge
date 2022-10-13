@@ -24,10 +24,6 @@ public class Free implements Cell {
   public Boolean canMoveOn(Board board, Entity target) {
     target.setUnlockDirection(true);
     Cell previousPosition = target.getPreviousCell();
-    System.out.println("current y: " +this.ypos);
-    System.out.println("prev y: " + (ypos + (target.getDirection().getY() * -1)));
-    System.out.println("Previous Tile: "+ previousPosition.getType());
-    System.out.println("Previous player Tile: "+ target.getPreviousCell().getType());
     if (previousPosition instanceof Ice) {
       target.setDirection(Direction.None);
     }

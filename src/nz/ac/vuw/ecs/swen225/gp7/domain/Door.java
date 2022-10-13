@@ -28,6 +28,12 @@ public class Door implements Cell {
 
   @Override
   public Boolean canMoveOn(Board board, Entity target) {
+    target.setUnlockDirection(true);
+    Cell previousPosition = target.getPreviousCell();
+    if (previousPosition instanceof Ice) {
+      target.setDirection(Direction.None);
+    }
+    
     // find a key in the list with the same colour
     Optional<Key> key = board.getKeys().stream()
         .filter(k -> k.getColour().equals(colour)).findFirst();
