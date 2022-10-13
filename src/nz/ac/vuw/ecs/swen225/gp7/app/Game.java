@@ -167,6 +167,7 @@ public class Game extends JFrame{
 		//TODO: tell domain to give game to persistency and to make new file
 		System.out.println("save game here");
 		saveReplay(rec);
+		
 		closeGame();
 	}
 	
@@ -343,8 +344,7 @@ public class Game extends JFrame{
 		JFrame gameScreen = new JFrame();
 		
 		//add the viewport
-		Viewport v = new Viewport(level.board());
-		gameScreen.add(v);
+		
 		
 		JToolBar tool = new JToolBar();
 		JButton menu = new JButton("Menu");
@@ -366,40 +366,49 @@ public class Game extends JFrame{
 			menu();
 			});
 		level1.addActionListener(e -> {
-			endLevel.run(); 
+			//endLevel.run(); 
 			loadGame(LEVEL1);
 		});
 		level2.addActionListener(e -> {
-			endLevel.run(); 
+			//endLevel.run(); 
+			//gameScreen.dispose();
 			loadGame(LEVEL2);
 		});
 		save.addActionListener(e -> saveGame());
 		load.addActionListener(e -> {
-			endLevel.run();
+			//endLevel.run();
 			setLevel(selectFile());
 			});
 		quit.addActionListener(e -> closeGame());
 		
 		tool.setFloatable(false);
-		tool.setFocusable(false);
-		//gameScreen.add(tool, BorderLayout.NORTH);
+		
+		menu.setFocusable(false);
+		level1.setFocusable(false);
+		level2.setFocusable(false);
+		save.setFocusable(false);
+		load.setFocusable(false);
+		quit.setFocusable(false);
+
+		gameScreen.add(tool, BorderLayout.NORTH);
+		Viewport v = new Viewport(level.board());
+		gameScreen.add(v, BorderLayout.CENTER);
 		
 		//add the key listener for controls
 		if(!replay) {
-			gameScreen.addKeyListener(level.controller());
+			gameScreen.addKeyListener(level.controller);
+			v.addKeyListener(level.controller());
+			tool.addKeyListener(level.controller());
 		}
+		
+		//Viewport v = new Viewport(level.board());
+		
 		//set size and make it visible
 		gameScreen.setSize(new Dimension(500, 500));
 		gameScreen.setVisible(true);
 		
 		//what to do when screen closes
 		gameScreen.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-		gameScreen.addWindowListener(new WindowAdapter(){
-		      public void windowClosed(WindowEvent e){
-		    	  endLevel.run();
-		    	  System.out.println("gamescreen close");
-		    	  }
-		    });
 		
 		//hide menu
 		this.setVisible(false);
@@ -407,6 +416,8 @@ public class Game extends JFrame{
 		
 		//restart recorder
 		rec.reset();
+		
+		this.time = level.time();
 		
 		startTime();
 		//keys.keyPressed(KeyEvent.VK_W);
@@ -433,12 +444,21 @@ public class Game extends JFrame{
 		//stop timer 
 		endLevel=()->{ 
 			timer.stop(); 
-			remove(v); 
 			System.out.println("end run");
-			menu();
+			gameScreen.dispose();
 			clock.cancel();
-			time = 60;
 			};
+		
+			
+		gameScreen.addWindowListener(new WindowAdapter(){
+			    public void windowClosed(WindowEvent e){
+					  timer.stop();  
+					  System.out.println("end run");
+					  clock.cancel();
+			    	  System.out.println("gamescreen close");
+			    	  }
+			    });
+		
 		//endLevel.run();
 		pack();
 		timer.start();

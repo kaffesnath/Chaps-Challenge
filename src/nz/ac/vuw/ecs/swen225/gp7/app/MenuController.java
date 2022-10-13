@@ -10,7 +10,7 @@ import java.util.HashMap;
  * @author leona
  *
  */
-class MenuController extends Keys{
+public class MenuController extends Keys{
   MenuController(Game game){
 	  //in menu only control keys are needed and no player object exists yet
       setControl(KeyEvent.VK_X,() -> game.handleControlKey(KeyEvent.VK_X),() -> {});
