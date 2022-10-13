@@ -31,6 +31,7 @@ public class Viewport extends JPanel{
 	@Override
 	public void paintComponent(Graphics g) {
 		super.paintComponent(g);
+		
 		Cell[][] cells = drawView(board.getCells());
 		x = 0;
 		y = 0;
@@ -58,9 +59,11 @@ public class Viewport extends JPanel{
 		}
 		if(drawInfo) {
 			InfoField f = (InfoField) ((Entity)c).getPreviousCell();
+			g.setColor(Color.BLACK);
+			g.fillRect(0, 90, 370, 30);
 			g.setColor(Color.WHITE);
 			g.setFont(new Font("Serif", Font.PLAIN, 25));
-			g.drawString(f.getInfoText(), 125, 125);
+			g.drawString(f.getInfoText(), 10, 110);
 		}
 		y++;
 		if(y == viewSize) {

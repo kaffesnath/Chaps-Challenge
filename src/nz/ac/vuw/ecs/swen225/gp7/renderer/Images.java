@@ -1,7 +1,6 @@
 package nz.ac.vuw.ecs.swen225.gp7.renderer;
 
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
 import javax.imageio.ImageIO;
 

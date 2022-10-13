@@ -5,22 +5,27 @@ public enum Sounds {
 	PickUp, Open, Win, Lose;
 	
 	public AudioInputStream sound;
+	private static Clip clip = null;
 	
 	Sounds(){
-		loadSound(this.name());
 	}
 	
 	public void loadSound(String name) {
 		try {
 			sound = AudioSystem.getAudioInputStream(this.getClass().getResource("sounds\\" + name + ".wav"));
-		} catch(Exception e) {e.printStackTrace();}
+		} catch(Exception e) {throw new Error(e);}
 	}
 	
 	public void playSound() {
 		try {
-			Clip clip = AudioSystem.getClip();
+			if(clip == null) {clip = AudioSystem.getClip();}
+			else {
+				clip.close();}
+			loadSound(this.name());
 			clip.open(sound);
+			clip.setFramePosition(0);
 			clip.start();
-		} catch (Exception e) {e.printStackTrace();}
+			
+		} catch (Exception e) {throw new Error(e);}
 	}
 }
