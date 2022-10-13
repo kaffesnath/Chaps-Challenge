@@ -106,7 +106,7 @@ public class Fuzz {
    * @return int representing key to input on next move
    */
   private int getMove(int[] moveChances, int[] keys, ArrayDeque<Integer> prevMoves) {
-    if (prevMoves.size() == 55) {
+    if (prevMoves.size() == 30) {
       int distX = 0;
       int distY = 0;
       int len = prevMoves.size();
@@ -122,10 +122,10 @@ public class Fuzz {
           distX++;
         }
       }
-      moveChances[0] -= distY * 2;
-      moveChances[1] += distX * 2;
-      moveChances[2] += distY * 2;
-      moveChances[3] -= distX * 2;
+      moveChances[0] -= ((int)distY * 1.5);
+      moveChances[1] += ((int)distX * 1.5);
+      moveChances[2] += ((int)distY * 1.5);
+      moveChances[3] -= ((int)distX * 1.5);
     }
 
     int rand = ThreadLocalRandom.current().nextInt(0, 100);
