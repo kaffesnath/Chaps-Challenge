@@ -3,79 +3,79 @@ package nz.ac.vuw.ecs.swen225.gp7.domain;
 import java.util.Optional;
 
 /**
+ * Door acts like a wall until the player has a correct key.
+ *
  * @author collinnath1
- *
- *	Door acts like a wall until the player has a correct key
- *
  */
-public class Door implements Cell{
+public class Door implements Cell {
 
-	private Colour colour = null;
-	private int x;
-	private int y;
-	
-	/**
-	 * 
-	 * Constructor for Door
-	 * 
-	 * @param x - the x co-ord of the cell
-	 * @param y - the y co-ord of the cell
-	 * @param colour - Colour for this door
-	 */
-	public Door(int y, int x, Colour colour) {
-		this.x = x;
-		this.y = y;
-		this.colour = colour;
-	}
-	
+  private Colour colour = null;
+  private int xpos;
+  private int ypos;
 
-	@Override
-	public Boolean canMoveOn(Board board, Entity target) {
-		//find a key in the list with the same colour
-		Optional<Key> key = board.getKeys().stream().filter(k -> k.getColour().equals(colour)).findFirst();
-		//remove the key from the list
-		board.getKeys().removeIf(x->x.equals(key.get()));
-		//Post condition check
-		assert(!board.getKeys().stream().anyMatch(x->x==key.get()));
-		//check if there is a key and the target is the player
-		return key.isPresent() && target instanceof Player;
-	}
+  /**
+   * Constructor for Door.
+   *
+   * @param x      - the x co-ord of the cell
+   * @param y      - the y co-ord of the cell
+   * @param colour - Colour for this door
+   */
+  public Door(int y, int x, Colour colour) {
+    this.xpos = x;
+    this.ypos = y;
+    this.colour = colour;
+  }
 
-	@Override
-	public Cell act(Board board) {
-		board.setFreeCell(this);
-		return this;
-	}
+  @Override
+  public Boolean canMoveOn(Board board, Entity target) {
+    // find a key in the list with the same colour
+    Optional<Key> key = board.getKeys().stream()
+        .filter(k -> k.getColour().equals(colour)).findFirst();
+    // remove the key from the list
+    board.getKeys().removeIf(x -> x.equals(key.get()));
+    // Post condition check
+    assert (!board.getKeys().stream().anyMatch(x -> x == key.get()));
+    // check if there is a key and the target is the player
+    return key.isPresent() && target instanceof Player;
+  }
 
-	@Override
-	public int getX() {
-		return x;
-	}
+  @Override
+  public Cell act(Board board) {
+    board.setFreeCell(this);
+    board.playSound("Open");
+    return this;
+  }
 
-	@Override
-	public int getY() {
-		return y;
-	}
-	
-	/**
-	 * 
-	 * String representation of the Door
-	 * 
-	 */
-	public String toString() {
-		return colour.toString();
-	}
+  @Override
+  public int getX() {
+    return xpos;
+  }
 
-	@Override
-	public String getType() {
-		return colour.toString()+"_Door";
-	}
-	
-	/**
-	 * @return The colour neccessary to open this door
-	 */
-	public Colour getColour() {
-		return this.colour;
-	}
+  @Override
+  public int getY() {
+    return ypos;
+  }
+
+  /**
+   * String representation of the Door.
+   * 
+   */
+  public String toString() {
+    return colour.toString();
+  }
+
+  @Override
+  public String getType() {
+    return colour.toString() + "_Door";
+  }
+
+  /**
+   * Get the colour of this door.
+   *
+   * @return The colour neccessary to open this door
+   */
+  public Colour getColour() {
+    return this.colour;
+  }
 
 }

@@ -1,62 +1,63 @@
 package nz.ac.vuw.ecs.swen225.gp7.domain;
 
 /**
+ * the treasure are able to be picked up, chap will need all the
+ * treasure to pass the level.
+ *
  * @author collinnath1
- *
- *	the treasure are able to be picked up, chap will need all the treasure to pass the level
- *
  */
-public class Treasure implements Cell{
+public class Treasure implements Cell {
 
-	private int x;
-	private int y;
-	
-	/**
-	 * @param y the position of the cell in the y co-ordinate
-	 * @param x the position of the cell in the x co-ordinate
-	 */
-	public Treasure(int y, int x) {
-		this.x = x;
-		this.y = y;
-	}
+  private int xpos;
+  private int ypos;
 
-	@Override
-	public Boolean canMoveOn(Board board, Entity target) {
-		return target instanceof Player;
-	}
+  /**
+   * Constructor for the Treasure.
+   *
+   * @param y the position of the cell in the y co-ordinate
+   * @param x the position of the cell in the x co-ordinate
+   */
+  public Treasure(int y, int x) {
+    this.xpos = x;
+    this.ypos = y;
+  }
 
-	@Override
-	public Cell act(Board board) {
-		int uncollectedTreasure = board.countTreasure();
-		board.addTreasure();
-		board.setFreeCell(this);
-		
-		board.playSound("PickUp");
-		
-		
-		//Post condition check
-		assert board.getTotalTreasure()-board.getTreasureChest() == board.countTreasure();
-		assert uncollectedTreasure-1 == board.countTreasure();
-		return this;
-	}
+  @Override
+  public Boolean canMoveOn(Board board, Entity target) {
+    return target instanceof Player;
+  }
 
-	@Override
-	public int getX() {
-		return x;
-	}
+  @Override
+  public Cell act(Board board) {
+    int uncollectedTreasure = board.countTreasure();
+    board.addTreasure();
+    board.setFreeCell(this);
+    
+    // Post condition check
+    assert uncollectedTreasure - 1 == board.countTreasure();
+    assert board.getTotalTreasure() - board.getTreasureChest() == board.countTreasure();
 
-	@Override
-	public int getY() {
-		return y;
-	}
+    board.playSound("PickUp");
+    return this;
+  }
 
-	@Override
-	public String getType() {
-		return "Treasure";
-	}
+  @Override
+  public int getX() {
+    return xpos;
+  }
 
-	public String toString() {
-		return "T";
-	}
-	
+  @Override
+  public int getY() {
+    return ypos;
+  }
+
+  @Override
+  public String getType() {
+    return "Treasure";
+  }
+
+  public String toString() {
+    return "T";
+  }
+
 }

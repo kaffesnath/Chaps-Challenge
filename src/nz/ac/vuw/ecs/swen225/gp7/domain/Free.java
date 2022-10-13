@@ -1,51 +1,52 @@
 package nz.ac.vuw.ecs.swen225.gp7.domain;
 
 /**
- * @author collinnath1
- * 	
- * The free cell that the player can freely move onto
+ * The free cell that the player can freely move onto.
  *
+ * @author collinnath1
  */
-public class Free implements Cell{
-	private int x;
-	private int y;
-	
-	/**
-	 * @param y - the y position of this cell
-	 * @param x - the x position of this cell
-	 */
-	public Free(int y, int x) {
-		this.x = x;
-		this.y = y;
-	}
+public class Free implements Cell {
+  private int xpos;
+  private int ypos;
 
-	@Override
-	public Boolean canMoveOn(Board board, Entity target) {
-		target.setUnlockDirection(true);
-		return true;
-	}
+  /**
+   * Constructor for Free Cell.
+   *
+   * @param y - the y position of this cell
+   * @param x - the x position of this cell
+   */
+  public Free(int y, int x) {
+    this.xpos = x;
+    this.ypos = y;
+  }
 
-	@Override
-	public Cell act(Board board) {
-		return this;
-	}
+  @Override
+  public Boolean canMoveOn(Board board, Entity target) {
+    target.setUnlockDirection(true);
+    return true;
+  }
 
-	@Override
-	public int getX() {
-		return x;
-	}
+  @Override
+  public Cell act(Board board) {
+    return this;
+  }
 
-	@Override
-	public int getY() {
-		return y;
-	}
+  @Override
+  public int getX() {
+    return xpos;
+  }
 
-	public String toString() {
-		return "_";
-	}
+  @Override
+  public int getY() {
+    return ypos;
+  }
 
-	@Override
-	public String getType() {
-		return "Free";
-	}
+  public String toString() {
+    return "_";
+  }
+
+  @Override
+  public String getType() {
+    return "Free";
+  }
 }
