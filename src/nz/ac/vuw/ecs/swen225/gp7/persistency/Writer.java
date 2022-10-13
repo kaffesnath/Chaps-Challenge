@@ -13,22 +13,25 @@ import nz.ac.vuw.ecs.swen225.gp7.domain.Entity;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Exit;
 import nz.ac.vuw.ecs.swen225.gp7.domain.ExitLock;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Free;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Ice;
 import nz.ac.vuw.ecs.swen225.gp7.domain.InfoField;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Key;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Player;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Saw;
+import nz.ac.vuw.ecs.swen225.gp7.domain.Teleporter;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Treasure;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Wall;
 
 public class Writer {
 
-    private String indentation = "";
-    
-    public void writeFile(FileWriter writer, Level level) throws FileWritingException{
+	private String indentation = "";
+ 
+	public void writeFile(FileWriter writer, Level level) throws FileWritingException{
         try{
 
             writeElement(writer, "root", level, (l)->{
 
-                writeElement(writer, "time", level.time(), (t)->{writer.write(t);});
+                writeElement(writer, "time", level.time() + "", (t)->{writer.write(t);});
                 writeRunnable(writer, "win", level.complete());
                 writeRunnable(writer, "lose", level.lost());
                 
@@ -65,6 +68,14 @@ public class Writer {
             writeElement(writer, "entity", entity, (e)->{
                 if(e instanceof Player){
                     writer.write("player");
+                } else {
+                	writer.write("saw");
+                	Saw s = (Saw)e;
+                	if(e.getVertial()) {
+                		writer.write("v");
+                	} else {
+                		writer.write("h");
+                	}
                 }
                 writer.write("(" + entity.getX() + ")(" + entity.getY() + ")");
             });
@@ -83,21 +94,26 @@ public class Writer {
 
         for(Cell c : row){
             if(c instanceof Free || c instanceof Entity){
-                toWrite += "f";
+            	toWrite += "f";
             } else if(c instanceof Wall){
-                toWrite += "w";
+            	toWrite += "w";
             } else if(c instanceof Treasure){
-                toWrite += "t";
+            	toWrite += "t";
             } else if(c instanceof ExitLock){
-                toWrite += "l";
+            	toWrite += "l";
             } else if(c instanceof Exit){
-                toWrite += "e";
+            	toWrite += "e";
             } else if(c instanceof Key){
-                toWrite += "k" + getColour(((Key)c).getColour());
+            	toWrite += "k" + getColour(((Key)c).getColour());
             } else if(c instanceof Door){
-                toWrite += "d" + getColour(((Door)c).getColour());
+            	toWrite += "d" + getColour(((Door)c).getColour());
             } else if (c instanceof InfoField){
-                toWrite += "i(" + ((InfoField)c).getInfoText() + ")";
+            	toWrite += "i(" + ((InfoField)c).getInfoText() + ")";
+            } else if(c instanceof Ice) {
+            	toWrite += "c";
+            } else if(c instanceof Teleporter) {
+            	Teleporter t = (Teleporter)c;
+            	toWrite += "p" + "(" + t.getDestinationX() + ")" + "(" + t.getDestinationY() + ")";
             } else{
                 throw new FileWritingException("unknown cell type");
             }

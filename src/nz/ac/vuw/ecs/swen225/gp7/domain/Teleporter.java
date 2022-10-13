@@ -64,4 +64,23 @@ public class Teleporter implements Cell {
   public String toString() {
     return "T";
   }
+  
+  /**
+   * Get the Destination co-ordinate of the teleporter in the x.
+   *
+   * @return int - the destination x
+   */
+  public int getDestinationX() {
+    return this.destinationX;
+  }
+  
+  /**
+   * Get the Destination co-ordinate of the teleporter in the y.
+   *
+   * @return int - the destination y
+   */
+  public int getDestinationY() {
+    return this.destinationY;
+  }
+  
 }
