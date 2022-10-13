@@ -50,8 +50,8 @@ public class Parser {
 
         return parseElement(scan, "root", ()->{
             int time =  parseElement(scan, "time", ()->scan.nextInt());
-            Runnable win = parseRunnable(scan, "win", game);
-            Runnable lose = parseRunnable(scan, "lose", game);
+            GameRunnable win = parseRunnable(scan, "win", game);
+            GameRunnable lose = parseRunnable(scan, "lose", game);
             Board board = parseElement(scan, "board", ()->parseBoard(scan));
             return Level.createLevel(board, game, win, lose, time);
         });
