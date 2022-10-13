@@ -2,8 +2,6 @@ package nz.ac.vuw.ecs.swen225.gp7.recorder;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.util.AbstractMap;
-import java.util.ArrayList;
 import java.util.List;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -14,7 +12,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import nz.ac.vuw.ecs.swen225.gp7.app.*;
-
 
 
 /**
@@ -45,7 +42,8 @@ public class Replay extends JFrame {
     // buttons and menu for start screen
     JFrame screen = new JFrame();
     JPanel replay = new JPanel();
-
+    
+    //Creates all of the buttons.
     var welcome = new JLabel("Replay!");
     replay.setLayout(new BoxLayout(replay, BoxLayout.Y_AXIS));
     List<JButton> buttonList = List.of(new JButton("Start replay"), new JButton("Step By Step"),
@@ -53,6 +51,8 @@ public class Replay extends JFrame {
         new JButton("1.5X"), new JButton("2X"), new JButton("Quit replay"));
     buttonList.forEach(e -> replay.add(e));
     
+    
+    //Centers all the buttons
     // trying to center the buttons into the middle
     JComponent box = Box.createHorizontalBox();
     box.add(Box.createHorizontalGlue());
@@ -62,22 +62,24 @@ public class Replay extends JFrame {
     add(BorderLayout.CENTER, box);
     add(BorderLayout.NORTH, welcome);
 
-    Record rec = new Record();
-    ArrayList<AbstractMap.SimpleEntry<Integer, String>> moves = rec.loadFromXml(filepath);
     
-    Replayer rep = new Replayer(moves, g);
+    Record rec = new Record();
+    
+    Replayer rep = new Replayer(rec.loadFromXml(filepath), g);
 
     box.setPreferredSize(new Dimension(500, 500));
 
+    //Adds action listner to all buttons
+    
     buttonList.get(0).addActionListener(e -> game.loadGame(rec.getLevel()));
-    buttonList.get(0).addActionListener(e->game.pause());
+    buttonList.get(0).addActionListener(e -> game.pause());
     buttonList.get(1).addActionListener(e -> rep.stepByStep());
-    buttonList.get(2).addActionListener(e -> rep.automatic(buttonList));
+    buttonList.get(2).addActionListener(e -> rep.automatic());
     buttonList.get(3).addActionListener(e -> rep.setReplaySpeed(0.25));
     buttonList.get(4).addActionListener(e -> rep.setReplaySpeed(0.5));
     buttonList.get(5).addActionListener(e -> rep.setReplaySpeed(1));
     buttonList.get(6).addActionListener(e -> rep.setReplaySpeed(1.5));
-    buttonList.get(7).addActionListener(e -> rep.setReplaySpeed(2.5));
+    buttonList.get(7).addActionListener(e -> rep.setReplaySpeed(2));
     buttonList.get(8).addActionListener(e -> closePhase());
     
     

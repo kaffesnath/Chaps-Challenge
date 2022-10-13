@@ -28,7 +28,7 @@ public enum Images {
   private static BufferedImage load(String name) {
     try {
       //load image using name from imgs directory
-      return ImageIO.read(Images.class.getResource("imgs\\" + name + "Tile.png"));
+      return ImageIO.read(Images.class.getResource("imgs/" + name + "Tile.png"));
     } catch (IOException e) {
       throw new Error(e);
     }

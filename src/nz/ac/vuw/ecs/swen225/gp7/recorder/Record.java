@@ -89,21 +89,20 @@ public class Record {
 
   public ArrayList<AbstractMap.SimpleEntry<Integer, String>> loadFromXml(String file) {
 
-    // moves
     try {
-      /**
-       * Grab the file for the unfinished game from recorded files.
-       */
+      //Grab the file for the unfinished game from recorded files.
+
       File unfinishedReplay = new File(file);
       Document doc = DocumentBuilderFactory.newInstance()
           .newDocumentBuilder().parse(unfinishedReplay);
+      
       NodeList moveList = doc.getElementsByTagName("pair");
       pings = moveList.getLength();
       
-      /**
-       * Runs through the xml file, and adds all the values back to the moves
-       * arrayList.
-       */
+
+      //Runs through the xml file, and adds all the values back to the moves
+      //arrayList.
+
 
       level = doc.getElementsByTagName("level").item(0).getTextContent();
       for (int i = 0; i < pings; i++) {
@@ -126,14 +125,12 @@ public class Record {
                     thisMove);
             moves.add(pair);
           } catch (NumberFormatException e) {
-            e.printStackTrace();
           }
         }
       }
 
     } catch (IOException | SAXException | ParserConfigurationException e) {
 
-      e.printStackTrace();
     }
     return moves;
 
@@ -155,10 +152,10 @@ public class Record {
 
     for (AbstractMap.SimpleEntry<Integer, String> pair : moves) {
 
-      /**
-       * Ensures that a move has been registered if it is going to be saved. This will
-       * save space, as we can work out based off the ping number how long to wait.
-       */
+
+      //Ensures that a move has been registered if it is going to be saved. This will
+      //save space, as we can work out based off the ping number how long to wait.
+
       
       if (!(pair.getValue().equals("None"))) {
 
@@ -176,27 +173,21 @@ public class Record {
 
     }
     doc.appendChild(rootElement);
-
-    /**
-     * Formats the xml so that it is nice to read.
-     */
+    //Formats the xml so that it is nice to read.
     
     Transformer transfromer = TransformerFactory.newInstance().newTransformer();
     transfromer.setOutputProperty(OutputKeys.INDENT, "yes");
 
     DOMSource source = new DOMSource(doc);
     try {
-      /**
-       * Sets the location and name of the xml file.
-       */
       
+      //Sets the location and name of the xml file.
       FileWriter fos = new FileWriter(file + ".xml");
       StreamResult result = new StreamResult(fos);
       transfromer.transform(source, result);
 
     } catch (IOException | TransformerException e) {
-
-      e.printStackTrace();
+      return;
     }
   }
 
