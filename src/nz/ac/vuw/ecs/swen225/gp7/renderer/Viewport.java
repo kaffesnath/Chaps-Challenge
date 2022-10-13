@@ -6,6 +6,7 @@ import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.swing.JPanel;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Board;
@@ -171,8 +172,21 @@ public class Viewport extends JPanel {
     board.setSounds(sounds);
   }
 
+  /**
+   * getImage returns an image based on the name of it.
+
+   * @param name   String name  name defines the name of the image requested.
+   * @return BufferedImage  The image object containing the png for the image.
+
+   *     getImage creates a list of all the values in images that match the name
+   *     passed through into the method, considering there is one name and there are
+   *     no duplicates, the list will be one item long, to find the correct image
+   *     a filter is done and the first value is grabbed along with its image stored
+   *     inside. This gets the correct image object for each name.
+   */
   public BufferedImage getImage(String name) {
-    return Stream.of(Images.values()).filter(x -> x.name().equals(name)).toList().get(0).img;
+    return Stream.of(Images.values()).filter(
+        x -> x.name().equals(name)).collect(Collectors.toList()).get(0).img;
 
   }
 }
