@@ -64,7 +64,7 @@ public class Game extends JFrame {
   
 
   // clock for the game
-  private java.util.Timer clock;
+  private java.util.Timer clock = new java.util.Timer();
   
   private TimerTask task;
   
@@ -218,6 +218,9 @@ public class Game extends JFrame {
     // call method to save replay
     JFileChooser fileChooser = new JFileChooser();
     File pwd = new File("user.dir");
+    fileChooser.setAcceptAllFileFilterUsed(false);
+    FileNameExtensionFilter filter = new FileNameExtensionFilter("save game xml files", "xml");
+    fileChooser.addChoosableFileFilter(filter);
     fileChooser.setCurrentDirectory(pwd);
     int response = fileChooser.showSaveDialog(null);
     if (response == JFileChooser.APPROVE_OPTION) {
@@ -238,16 +241,16 @@ public class Game extends JFrame {
     // call method to save replay
     JFileChooser fileChooser = new JFileChooser();
     File pwd = new File("user.dir");
+    fileChooser.setAcceptAllFileFilterUsed(false);
+    FileNameExtensionFilter filter = new FileNameExtensionFilter("recording xml files", "xml");
+    fileChooser.addChoosableFileFilter(filter);
     fileChooser.setCurrentDirectory(pwd);
     int response = fileChooser.showSaveDialog(null);
     if (response == JFileChooser.APPROVE_OPTION) {
       File fileR = fileChooser.getSelectedFile();
       String str = fileR.getPath();
-      try {
-        rec.recordToXml(str);
-      } catch (ParserConfigurationException | TransformerException e) {
-        System.out.println("saving recorder fail");
-      }
+      return str;
+      
     }
     return null;
   }
