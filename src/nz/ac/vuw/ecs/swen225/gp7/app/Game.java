@@ -356,12 +356,14 @@ public class Game extends JFrame{
 		
 		timeLabel = new JLabel("Time Left: " + this.time);
 		JLabel chipsCollected = new JLabel("Chips Collected: "+ level.board().getTreasureChest());
-		JLabel keysCollected = new JLabel("Keys Collected");
+		
+		JLabel keysCollected = new JLabel("Keys Collected: ");
 		
 		text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
 		
 		text.add(timeLabel);
 		text.add(chipsCollected);
+		text.add(keysCollected);
 		
 		gameScreen.add(text, BorderLayout.EAST);
 		
@@ -449,13 +451,20 @@ public class Game extends JFrame{
 		
 		startTime();
 		//keys.keyPressed(KeyEvent.VK_W);
-		Timer timer = new Timer(50,unused->{
+		Timer timer = new Timer(100,unused->{
 		      assert SwingUtilities.isEventDispatchThread();
 		      if(!paused) {
 		    	  System.out.println("not paused");
 		    	  level.board().ping();
 		    	  rec.ping(level.board().getPlayer().getDirection().toString());
-		    	  chipsCollected.setText("Chips Collected: " + level.board().getTreasureChest() + "/" + level.board().getTotalTreasure());
+		    	  chipsCollected.setText("Coins Collected: " + level.board().getTreasureChest() + "/" + level.board().getTotalTreasure());
+		    	  List<Key> playerKeys = level.board().getKeys();
+		  		  String keyString = "";
+		  		  for(Key k : playerKeys) {
+		  			  keyString += k.getColour() + ",";
+		  		  }
+		  		
+		    	  keysCollected.setText("Keys Collected: " + keyString);
 		    	  //level.controller().keyPressed(87);
 		      }
 		      else {
