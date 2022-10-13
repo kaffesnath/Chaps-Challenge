@@ -12,6 +12,12 @@ import nz.ac.vuw.ecs.swen225.gp7.persistency.GameNotSavedException;
 
 import org.junit.Test;
 
+/**
+ * Unit testing for persistency module.
+ *
+ * @author brian
+ *
+ */
 public class PersistencyTests {
 
   @Test public void loadTest1() {
@@ -19,7 +25,9 @@ public class PersistencyTests {
       FileManager.loadLevel("src\\levels\\level1.xml", new Game());
     } catch (GameNotLoadedException | FileFormatException e) {
       fail("couldn't load level 1");
-    } catch (Exception e) { } // exception with how game is constructed which doesn't affect file loading
+    } catch (Exception e) {
+      // exception with how game is constructed which doesn't affect file loading
+    } 
   }
   
   @Test public void loadTest2() {
@@ -27,12 +35,15 @@ public class PersistencyTests {
       FileManager.loadLevel("src\\levels\\level2.xml", new Game());
     } catch (GameNotLoadedException | FileFormatException e) {
       fail("couldn't load level 2");
-    } catch (Exception e) { } // exception with how game is constructed which doesn't affect file loading
+    } catch (Exception e) {
+      // exception with how game is constructed which doesn't affect file loading
+    } 
   }
   
   @Test public void loadTest3() {
     try {
-      FileManager.loadLevel("src\\test\\nz\\ac\\vuw\\ecs\\swen225\\gp7\\persistency\\badFile1.xml", new Game());
+      FileManager.loadLevel(
+          "src\\test\\nz\\ac\\vuw\\ecs\\swen225\\gp7\\persistency\\badFile1.xml", new Game());
       fail("didn't catch missing close tag");
     } catch (FileFormatException e) { // should get this
     } catch (GameNotLoadedException e) {
@@ -42,7 +53,8 @@ public class PersistencyTests {
 
   @Test public void loadTest4() {
     try {
-      FileManager.loadLevel("src\\test\\nz\\ac\\vuw\\ecs\\swen225\\gp7\\persistency\\badFile2.xml", new Game());
+      FileManager.loadLevel(
+          "src\\test\\nz\\ac\\vuw\\ecs\\swen225\\gp7\\persistency\\badFile2.xml", new Game());
       fail("didn't catch missing close tag");
     } catch (FileFormatException e) { // should get this
     } catch (GameNotLoadedException e) {
