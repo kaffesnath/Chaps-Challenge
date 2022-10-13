@@ -85,15 +85,19 @@ public class Viewport extends JPanel {
       }
       //if not on infofield, draw cell entity is standing on and then the entity
       draw(c, getImage(((Entity) c).getPreviousCell().getType()), g, ypos, xpos);
-      if(en instanceof Player) {
+      if (en instanceof Player) {
         //Draw player based on direction of movement, if none, draw based on previous movement
         Player p = (Player) en;
-        if(!p.getDirection().equals(Direction.None)) {playerDirection = p.getDirection();}
+        if (!p.getDirection().equals(Direction.None)) {
+          playerDirection = p.getDirection();
+        }
         draw(p, getImage(p.getType() + playerDirection.name()), g, ypos, xpos);
-      } else if(en instanceof Saw){
+      } else if (en instanceof Saw) {
         Saw s = (Saw) en;
         //draw saw enemy based on movement, if none, draw based on previous movement
-        if(!s.getDirection().equals(Direction.None)) {sawDirection = s.getDirection();}
+        if (!s.getDirection().equals(Direction.None)) {
+          sawDirection = s.getDirection();
+        }
         draw(s, getImage(s.getType() + sawDirection.name()), g, ypos, xpos);
       }
     } else {
@@ -102,7 +106,8 @@ public class Viewport extends JPanel {
       draw(c, wall ? getImage("Wall") : getImage("Free"), g, ypos, xpos);
     }
     //if the tile is not wall or free, now draw the tile
-    Boolean b = c.getType().equals("Wall") || c.getType().equals("Free") || c instanceof Entity ? false : true;
+    Boolean b = c.getType().equals("Wall") 
+        || c.getType().equals("Free") || c instanceof Entity ? false : true;
     if (b) {
       draw(c, getImage(c.getType()), g, ypos, xpos);
     }
@@ -125,6 +130,12 @@ public class Viewport extends JPanel {
     g.drawImage(img, x * tileSize, y * tileSize, tileSize, tileSize, null);
   }
   
+  /**
+   * Iterate increments the x and y positions to be used in drawing.
+
+   *     Iterate uses the viewSize, eg. 9, to ensure that everything in the 9x9
+   *     grid is drawn correctly.
+   */
   public void iterate() {
     ypos++;
     if (ypos == viewSize) {
