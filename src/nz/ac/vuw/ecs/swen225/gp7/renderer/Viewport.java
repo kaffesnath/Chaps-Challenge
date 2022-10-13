@@ -31,6 +31,7 @@ public class Viewport extends JPanel{
 	@Override
 	public void paintComponent(Graphics g) {
 		super.paintComponent(g);
+		
 		Cell[][] cells = drawView(board.getCells());
 		x = 0;
 		y = 0;
@@ -44,23 +45,25 @@ public class Viewport extends JPanel{
 			Entity en = (Entity) c;
 			if(en.getPreviousCell().getType().equals("InfoField") && en.getType().equals("Player")) {
 				drawInfo = true;
-				draw(c, new Images("Free").img, g, y, x);
+				draw(c, getImage("Free"), g, y, x);
 			}
-			draw(c, new Images(((Entity) c).getPreviousCell().getType()).img, g, y, x);
-			draw(c, new Images(c.getType()).img, g, y, x);
+			draw(c, getImage(((Entity) c).getPreviousCell().getType()), g, y, x);
+			draw(c, getImage(c.getType()), g, y, x);
 		} else {
 			Boolean wall = c.getType().equals("Wall");
-			draw(c, wall ? new Images("Wall").img : new Images("Free").img, g, y, x);
+			draw(c, wall ? getImage("Wall") : getImage("Free"), g, y, x);
 		}
 		Boolean b = c.getType().equals("Wall") || c.getType().equals("Free") ? false : true;
 		if(b) {
-			draw(c, new Images(c.getType()).img, g, y, x);
+			draw(c, getImage(c.getType()), g, y, x);
 		}
 		if(drawInfo) {
 			InfoField f = (InfoField) ((Entity)c).getPreviousCell();
+			g.setColor(Color.BLACK);
+			g.fillRect(0, 90, 370, 30);
 			g.setColor(Color.WHITE);
 			g.setFont(new Font("Serif", Font.PLAIN, 25));
-			g.drawString(f.getInfoText(), 125, 125);
+			g.drawString(f.getInfoText(), 10, 110);
 		}
 		y++;
 		if(y == viewSize) {
@@ -103,5 +106,10 @@ public class Viewport extends JPanel{
 		HashMap<String, Runnable> sounds = new HashMap<String, Runnable>();
 		Stream.of(Sounds.values()).forEach(x->sounds.put(x.name(), ()->x.playSound()));
 		board.setSounds(sounds);
+	}
+	
+	public BufferedImage getImage(String name) {
+		return Stream.of(Images.values()).filter(x->x.name().equals(name)).toList().get(0).img;
+		
 	}
 }

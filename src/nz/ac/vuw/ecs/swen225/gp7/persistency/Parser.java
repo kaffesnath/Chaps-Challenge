@@ -58,15 +58,23 @@ public class Parser {
         
     }
 
-    private Runnable parseRunnable(Scanner scan, String tag, Game game) throws FileFormatException{
+    private GameRunnable parseRunnable(Scanner scan, String tag, Game game) throws FileFormatException{
         return parseElement(scan, tag, ()->{
-            Runnable toReturn;
+            GameRunnable toReturn;
             String action = parsePattern(scan, actionPattern);
             if(action.equals("level")){
                 String filepath = parseDetail(scan, Pattern.compile(".*"));
-                toReturn = ()->game.setLevel(filepath);
+                toReturn = new GameRunnable(){
+                    public void run(){ game.setLevel(filepath); }
+                    public String type(){ return "level"; }
+                    public String path(){ return filepath; }
+                };
             } else {
-                toReturn = ()->game.menu();
+                toReturn = new GameRunnable(){
+                    public void run(){ game.menu(); }
+                    public String type(){ return "menu"; }
+                    public String path(){ return ""; }
+                };
             }
             return toReturn;
         });        
@@ -175,6 +183,10 @@ public class Parser {
             ri++;
         }
 
+        if(info.get(1) != info.get(2)){
+            throw new FileFormatException("different number of doors and keys");
+        }
+
         // transform arraylist into 2d array
         Cell[][] cellMatrix = new Cell[cells.size()][gridWidth];
          for(int i = 0; i < cells.size(); i++){
@@ -229,8 +241,10 @@ public class Parser {
         } else if(flag == 'l'){
             return new ExitLock(ri, ci);
         } else if(flag == 'k'){
+            info.set(2, info.get(2) + 1);
             return new Key(ri, ci, getColour(cell.charAt(1)));
         } else if(flag == 'd'){
+            info.set(1, info.get(1) + 1);
             return new Door(ri, ci, getColour(cell.charAt(1)));
         } else if(flag == 'i'){
             String text = parseDetail(scan, Pattern.compile(".*"));
