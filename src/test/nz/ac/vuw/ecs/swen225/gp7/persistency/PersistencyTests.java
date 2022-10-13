@@ -1,4 +1,4 @@
-package tests.ac.nz.vuw.ecs.swen225.gp7.persistency;
+package test.nz.ac.vuw.ecs.swen225.gp7.persistency;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -13,13 +13,10 @@ import nz.ac.vuw.ecs.swen225.gp7.persistency.GameNotSavedException;
 import org.junit.Test;
 
 public class PersistencyTests {
-  
-  //loading
-  
-  
+
   @Test public void loadTest1() {
     try {
-      Level level = FileManager.loadLevel("src\\levels\\level1.xml", new Game());
+      FileManager.loadLevel("src\\levels\\level1.xml", new Game());
     } catch (GameNotLoadedException | FileFormatException e) {
       fail("couldn't load level 1");
     } catch (Exception e) { } // exception with how game is constructed which doesn't affect file loading
@@ -27,35 +24,44 @@ public class PersistencyTests {
   
   @Test public void loadTest2() {
     try {
-      Level level = FileManager.loadLevel("src\\levels\\level2.xml", new Game());
+      FileManager.loadLevel("src\\levels\\level2.xml", new Game());
     } catch (GameNotLoadedException | FileFormatException e) {
       fail("couldn't load level 2");
     } catch (Exception e) { } // exception with how game is constructed which doesn't affect file loading
   }
   
-  // smaller test levels
-    // missing closing tag
-    // different row lengths
-    // unexpected cell type
-    // 
+  @Test public void loadTest3() {
+    try {
+      FileManager.loadLevel("src\\test\\nz\\ac\\vuw\\ecs\\swen225\\gp7\\persistency\\badFile1.xml", new Game());
+      fail("didn't catch missing close tag");
+    } catch (FileFormatException e) { // should get this
+    } catch (GameNotLoadedException e) {
+      fail("couldn't find file");
+    }
+  }
+
+  @Test public void loadTest4() {
+    try {
+      FileManager.loadLevel("src\\test\\nz\\ac\\vuw\\ecs\\swen225\\gp7\\persistency\\badFile2.xml", new Game());
+      fail("didn't catch missing close tag");
+    } catch (FileFormatException e) { // should get this
+    } catch (GameNotLoadedException e) {
+      fail("couldn't find file");
+    }
+  }
   
-  // writing
-  
-    // level 1
   
   @Test public void writeTest1() {
     
     try {
-      Level level = FileManager.loadLevel("src\\levels\\level2.xml", new Game());
+      Level level = FileManager.loadLevel("src\\levels\\level1.xml", new Game());
       FileManager.saveGame("testsave", level);
-      System.out.println("saved");
     } catch (GameNotLoadedException | FileFormatException e) {
-      System.out.println("error reading");
+      fail("error reading");
     } catch (GameNotSavedException | FileWritingException e) {
-      System.out.print(e);
+      fail("error writing");
     }
   }
   
-    // level 2
 
 }

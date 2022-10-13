@@ -1,0 +1,13 @@
+<root>
+<time>0</time>
+<win>menu</win>
+<lose>menu</lose>
+<board>
+	<treasure>0</treasure>
+	<entity>player(0)(0)</entity>
+<cells>
+<row>fwwfc</row>
+<row>ttfw</row>
+</cells>
+</board>
+</root>
