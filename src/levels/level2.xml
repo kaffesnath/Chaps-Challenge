@@ -1,7 +1,7 @@
 <root>
 	<time>120</time>
 	<win>menu</win>
-	<lose>level(src\\saves\\level2.xml)</lose>
+	<lose>level(level2.xml)</lose>
 	<board>
 		<treasure>0</treasure>
 		<entity>player(2)(8)</entity>
