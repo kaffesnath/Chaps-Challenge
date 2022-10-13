@@ -27,6 +27,7 @@ public class FileManager {
    */
   public static Level loadLevel(String filepath, Game game)
       throws GameNotLoadedException, FileFormatException {
+        
     // locate file, give sufficient errors if failure
     File file = new File(filepath);
     Parser parser = new Parser();
@@ -34,6 +35,7 @@ public class FileManager {
       Scanner scan = new Scanner(file);
       Level toReturn = parser.parseFile(scan, game);
       scan.close();
+            
       return toReturn;
     } catch (FileNotFoundException e) {
       throw new GameNotLoadedException("Couldn't find file");
@@ -52,6 +54,7 @@ public class FileManager {
    */
   public static String saveGame(String saveName, Level level)
       throws GameNotSavedException, FileWritingException {
+    
     if (saveName == null || level == null) {
       throw new GameNotSavedException("must provide non-empty name and level");
     }

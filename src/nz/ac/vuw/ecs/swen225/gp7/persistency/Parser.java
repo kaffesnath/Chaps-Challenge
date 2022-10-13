@@ -1,30 +1,14 @@
 package nz.ac.vuw.ecs.swen225.gp7.persistency;
 
-import nz.ac.vuw.ecs.swen225.gp7.app.Game;
-import nz.ac.vuw.ecs.swen225.gp7.app.Level;
-import nz.ac.vuw.ecs.swen225.gp7.domain.Board;
-import nz.ac.vuw.ecs.swen225.gp7.domain.Cell;
-import nz.ac.vuw.ecs.swen225.gp7.domain.Colour;
-import nz.ac.vuw.ecs.swen225.gp7.domain.Door;
-import nz.ac.vuw.ecs.swen225.gp7.domain.Entity;
-import nz.ac.vuw.ecs.swen225.gp7.domain.Exit;
-import nz.ac.vuw.ecs.swen225.gp7.domain.ExitLock;
-import nz.ac.vuw.ecs.swen225.gp7.domain.Free;
-import nz.ac.vuw.ecs.swen225.gp7.domain.Ice;
-import nz.ac.vuw.ecs.swen225.gp7.domain.InfoField;
-import nz.ac.vuw.ecs.swen225.gp7.domain.Key;
-import nz.ac.vuw.ecs.swen225.gp7.domain.Player;
-import nz.ac.vuw.ecs.swen225.gp7.domain.Saw;
-import nz.ac.vuw.ecs.swen225.gp7.domain.Teleporter;
-import nz.ac.vuw.ecs.swen225.gp7.domain.Treasure;
-import nz.ac.vuw.ecs.swen225.gp7.domain.Wall;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
 import java.util.regex.Pattern;
+import nz.ac.vuw.ecs.swen225.gp7.app.Game;
+import nz.ac.vuw.ecs.swen225.gp7.app.Level;
+import nz.ac.vuw.ecs.swen225.gp7.domain.*;
 
 /**
  * Contains methods to transform an xml file into a Level object.
@@ -317,8 +301,6 @@ public class Parser {
     String toReturn = parsePattern(scan, pattern);
     scan.useDelimiter(generalDelimiter);
     parsePattern(scan, closeParen);
-
-    System.out.println(toReturn);
 
     return toReturn;
   }
