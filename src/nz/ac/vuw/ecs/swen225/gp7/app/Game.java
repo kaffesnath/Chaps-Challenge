@@ -189,7 +189,6 @@ public class Game extends JFrame {
    */
   public void saveGame(Level lev) {
     //try saving a recording
-    System.out.println("save game here");
     try {
       rec.recordToXml(saveReplay());
     } catch (ParserConfigurationException | TransformerException e) {
@@ -223,7 +222,6 @@ public class Game extends JFrame {
     int response = fileChooser.showSaveDialog(null);
     if (response == JFileChooser.APPROVE_OPTION) {
       File fileR = fileChooser.getSelectedFile();
-      System.out.println(fileR);
       String str = fileR.getName();
       return str;
     }
@@ -244,7 +242,6 @@ public class Game extends JFrame {
     int response = fileChooser.showSaveDialog(null);
     if (response == JFileChooser.APPROVE_OPTION) {
       File fileR = fileChooser.getSelectedFile();
-      System.out.println(fileR);
       String str = fileR.getPath();
       try {
         rec.recordToXml(str);
@@ -314,14 +311,9 @@ public class Game extends JFrame {
 
     if (fileChooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
       File chosen = fileChooser.getSelectedFile();
-      String pathway = chosen.getName();
+      //String pathway = chosen.getName();
       String fullpath = chosen.getAbsolutePath();
-      System.out.println(pathway);
-      System.out.println(fullpath);
       return fullpath;
-      // loadGame(pathway);
-      // rec.resume(pathway);
-      // rec.loadReplay(pathway, this);
     } else {
       return "file not selected";
 
@@ -335,8 +327,8 @@ public class Game extends JFrame {
     // file explorer
     // pass path to setLevel
     String startPath = System.getProperty("user.dir");
-    String pathway = startPath + "\\src\\levels\\" + level;
-    System.out.println("load level: " + level + " here");
+    // "\\src\\levels\\ for windows, /src/levels/ for linux
+    String pathway = startPath + "/src/levels/" + level;
     rec.setLevel(level);
     setLevel(pathway);
   }
@@ -347,27 +339,12 @@ public class Game extends JFrame {
    * @param levelPath the level to setup for given as pathway
    */
   public void setLevel(String levelPath) {
-    System.out.println("setLevel called: " + levelPath);
-    // dummyStart();
-    /*
-     * persistency domain maybe render ? persistency.getLevel(levelPath) which
-     * passes the info of the game to domain/me? should have
-     * Cell[][],list<entities>, next level if any i.e if level 1 then level 2 would
-     * be next. level 2 no next level so home screen. make level in persistency
-     * return here or return all those separately?
-     * 
-     * TODO: call load file persistency persisitency creates a level object using
-     * info taken from save persisitency passes level to App App then can start
-     * playing that level using recorder .start(levelPath) playLevel(Level level)
-     *
-     */
+    //try getting the level out of filemanager
     try {
       currentLevel = FileManager.loadLevel(levelPath, this);
-      //System.out.println("tried");
       playLevel(currentLevel);
     } catch (Throwable e) {
       System.out.println("exception:" + e.toString());
-      // TODO Auto-generated catch block
 
     }
 
@@ -377,7 +354,6 @@ public class Game extends JFrame {
    * Pause method to pause the game stopping pings.
    */
   public void pause() {
-    System.out.println("called pause");
     paused = true;
     clock.cancel();
   }
@@ -386,7 +362,6 @@ public class Game extends JFrame {
    * unpause method to unpause the game restarting pings.
    */
   public void unpause() {
-    System.out.println("called unpause");
     paused = false;
     startTime();
   }
@@ -403,12 +378,9 @@ public class Game extends JFrame {
           this.cancel();
         }
         task = this;
-        System.out.println("this: " + this + "||   Task: " + task);
         time--;
         timeLabel.setText("Time: " + time);
-        System.out.println("Time: " + time);
         if (time <= 0) {
-          System.out.println("Game over");
           currentLevel.board().doGameOver();
         }
       }
@@ -425,8 +397,7 @@ public class Game extends JFrame {
    * @param level the level object that is created in setlevel
    */
   public void playLevel(Level level) {
-    //endLevel.run();
-    System.out.println("playLevel start");
+
     inGame = true;
     // labels panel
     JPanel text = new JPanel();
@@ -552,7 +523,6 @@ public class Game extends JFrame {
 
     // stop current gameScreen
     endLevel = () -> {
-      System.out.println("endLevel is called");
       gameScreen.dispose();
     };
 
@@ -565,7 +535,6 @@ public class Game extends JFrame {
       public void windowClosed(WindowEvent e) {
         timer.stop();
         task.cancel();
-        System.out.println("gamescreen close");
         //if opening a new game from the game this close screen happens after that new 
         //screen is up thus, this makes menu visible when it shouldn't
         g.setVisible(true);

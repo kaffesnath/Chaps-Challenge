@@ -57,7 +57,6 @@ public class Keys implements KeyListener {
    */
   public void keyPressed(int e) {
     assert SwingUtilities.isEventDispatchThread();
-    System.out.println("Keyset: " + actionsPressed.keySet());
     actionsPressed.getOrDefault(e, () -> {}).run();
   }
 
