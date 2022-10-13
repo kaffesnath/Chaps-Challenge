@@ -70,7 +70,7 @@ public class Teleporter implements Cell {
    *
    * @return int - the destination x
    */
-  public int getDesitinationX() {
+  public int getDestinationX() {
     return this.destinationX;
   }
   
