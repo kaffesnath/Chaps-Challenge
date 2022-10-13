@@ -520,7 +520,8 @@ public class Game extends JFrame {
       
       v.repaint();
     });
-
+    
+    endLevel.run();
     // stop current gameScreen
     endLevel = () -> {
       gameScreen.dispose();
