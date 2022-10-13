@@ -28,15 +28,20 @@ import javax.xml.transform.TransformerException;
 
 import nz.ac.vuw.ecs.swen225.gp7.domain.*;
 import nz.ac.vuw.ecs.swen225.gp7.persistency.FileManager;
+import nz.ac.vuw.ecs.swen225.gp7.persistency.FileWritingException;
+import nz.ac.vuw.ecs.swen225.gp7.persistency.GameNotSavedException;
 //import nz.ac.vuw.ecs.swen225.gp7.persistency.GameNotLoadedException;
 import nz.ac.vuw.ecs.swen225.gp7.renderer.*;
 import nz.ac.vuw.ecs.swen225.gp7.recorder.*;
 import nz.ac.vuw.ecs.swen225.gp7.recorder.Record;
 
+
 /**
  * Game class is the main hub/center connector of all other components handles
- * things such as menu and its functionality, starting games load/save of levels
+ * things such as menu and its functionality. starting games load/save of levels
  * and replays
+ *
+ * @author leonard
  */
 public class Game extends JFrame {
   private static final long serialVersionUID = 1L;
@@ -45,8 +50,8 @@ public class Game extends JFrame {
   Runnable endLevel = () -> {};
 
   // level pathway constants
-  private final String LEVEL1 = "level1.xml";
-  private final String LEVEL2 = "level2.xml";
+  private static final String LEVEL1 = "level1.xml";
+  private static final String LEVEL2 = "level2.xml";
   
   private final int refreshRate = 100;
 
@@ -56,9 +61,13 @@ public class Game extends JFrame {
   private boolean replay = false;
   
   private boolean inGame = false;
+  
 
   // clock for the game
-  private java.util.Timer clock = new java.util.Timer();
+  private java.util.Timer clock;
+  
+  private TimerTask task;
+  
   private int time = 60;
   
 
@@ -96,28 +105,28 @@ public class Game extends JFrame {
   public Game() {
     this.addKeyListener(controls);
     this.setFocusable(true);
-    assert SwingUtilities.isEventDispatchThread();
+    //causes problems with static testing from other models
+    //assert SwingUtilities.isEventDispatchThread();
     setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
     setVisible(true);
     menu();
     addWindowListener(new WindowAdapter() {
       public void windowClosed(WindowEvent e) {
         System.out.println("closed");
+        closeGame();
       }
     });
   }
 
   /**
-   * The main menu upon launch handles the main menu screen + buttons
+   * The main menu upon launch handles the main menu screen + buttons.
    * 
    */
   public void menu() {
-    clock.cancel();
     inGame = false;
     this.setVisible(true);
     // buttons and menu for start screen
     JPanel menu = new JPanel();
-    var welcome = new JLabel("Chaps challenge!");
     menu.setLayout(new BoxLayout(menu, BoxLayout.Y_AXIS));
     var start = new JButton("Start");
     var load = new JButton("Load Level");
@@ -130,15 +139,15 @@ public class Game extends JFrame {
     menu.add(watch);
     menu.add(quit);
 
-    var recordbutton = new JButton("Save replay");
-    menu.add(recordbutton);
-    recordbutton.addActionListener(e -> saveReplay(rec));
 
     // trying to center the buttons into the middle
     JComponent box = Box.createHorizontalBox();
     box.add(Box.createHorizontalGlue());
     box.add(menu);
     box.add(Box.createHorizontalGlue());
+    
+    var welcome = new JLabel("Chaps challenge!");
+    
     // title at the top plus menu in center
     add(BorderLayout.CENTER, box);
     add(BorderLayout.NORTH, welcome);
@@ -150,39 +159,84 @@ public class Game extends JFrame {
     };
     endLevel.run();
     // start always starts level 1, later might be from last load?
-    start.addActionListener(e -> loadGame(LEVEL1)); // setLevel(1) string "1" and for load "filename"
+    start.addActionListener(e -> loadGame(LEVEL1)); 
+    // setLevel(1) string "1" and for load "filename"
+    
     // quit always exits the program
     quit.addActionListener(e -> closeGame());
 
+    //loads a game selected
     load.addActionListener(e -> {
       setLevel(selectFile());
     });
-
+    
+    //loads a replay
     watch.addActionListener(e -> loadReplay());
     setPreferredSize(new Dimension(500, 500));
     pack();
   }
 
   /**
-   * Quick method to close the game
+   * Quick method to close the game.
    */
   public void closeGame() {
     System.exit(0);
   }
 
   /**
-   * Calls Persistency to save current state of game passes level object to
-   * Persisitency
+   * Calls Persistency to save current state of game passes level object.
+   * Also calls recorder to save a replay
    */
-  public void saveGame() {
-    // TODO: tell domain to give game to persistency and to make new file
+  public void saveGame(Level lev) {
+    //try saving a recording
     System.out.println("save game here");
-    saveReplay(rec);
+    try {
+      rec.recordToXml(saveReplay());
+    } catch (ParserConfigurationException | TransformerException e) {
+      System.out.println("saving recorder fail");
+    }
+    
+    //try saving a game
+    try {
+      FileManager.saveGame(saveGame(), lev);
+    } catch (GameNotSavedException e) {
+      // TODO Auto-generated catch block
+      e.printStackTrace();
+    } catch (FileWritingException e) {
+      // TODO Auto-generated catch block
+      e.printStackTrace();
+    }
 
     closeGame();
   }
-
-  public void saveReplay(Record rec) {
+  
+  /**
+   * file chooser for choosing file name to save as.
+   *
+   * @return str the string name of the file
+   */
+  public String saveGame() {
+    // call method to save replay
+    JFileChooser fileChooser = new JFileChooser();
+    File pwd = new File("user.dir");
+    fileChooser.setCurrentDirectory(pwd);
+    int response = fileChooser.showSaveDialog(null);
+    if (response == JFileChooser.APPROVE_OPTION) {
+      File fileR = fileChooser.getSelectedFile();
+      System.out.println(fileR);
+      String str = fileR.getName();
+      return str;
+    }
+    return null;
+  }
+  
+  
+  /**
+   * method to choose a place to place the replay files.
+   *
+   * @return str the full path to save the file
+   */
+  public String saveReplay() {
     // call method to save replay
     JFileChooser fileChooser = new JFileChooser();
     File pwd = new File("user.dir");
@@ -198,59 +252,63 @@ public class Game extends JFrame {
         System.out.println("saving recorder fail");
       }
     }
+    return null;
   }
 
   /**
-   * handle special control + key inputs
-   * 
-   * @param The key associated with control
+   * handle special control + key inputs.
+   *
+   * @param key associated with control
    */
   public void handleControlKey(int key) {
     switch (key) {
-    case KeyEvent.VK_X:
-      closeGame();
-      break;
-    case KeyEvent.VK_S:
-      saveGame();
-      break;
-    case KeyEvent.VK_R:
-      setLevel(selectFile());
-      break;
-    case KeyEvent.VK_1:
-      loadGame(LEVEL1);
-      break;
-    case KeyEvent.VK_2:
-      loadGame(LEVEL2);
-      break;
+      case KeyEvent.VK_X:
+        closeGame();
+        break;
+      case KeyEvent.VK_S:
+        saveGame();
+        break;
+      case KeyEvent.VK_R:
+        setLevel(selectFile());
+        break;
+      case KeyEvent.VK_1:
+        loadGame(LEVEL1);
+        break;
+      case KeyEvent.VK_2:
+        loadGame(LEVEL2);
+        break;
+      default:
+        break;
     }
 
   }
 
   /**
    * Method to call recorder to load a saved replay finds file and sends path to
-   * recorder
+   * recorder.
    * 
    */
   public void loadReplay() {
     // select level true as player is a replay
     replay = true;
-    // String path = selectFile();
     Replay rep = new Replay();
     String check = selectFile();
-    System.out.println(check);
     rep.replay(check, this);
-    // rec.resume(pathway);
-    // rec.loadReplay(pathway, this);
-    // dummyStart();
   }
-
+  
+  /**
+   * method to select a file and get the file path
+   * to that file.
+   *
+   * @return selectFile the pathway to the selected file
+   */
   public String selectFile() {
     JFileChooser fileChooser = new JFileChooser();
     fileChooser.setAcceptAllFileFilterUsed(false);
     FileNameExtensionFilter filter = new FileNameExtensionFilter("only xml files", "xml");
     fileChooser.addChoosableFileFilter(filter);
     String startPath = System.getProperty("user.dir");
-    startPath = startPath + "//src//levels";
+    //startPath = startPath + "//src//levels";
     File pwd = new File(startPath);
     fileChooser.setCurrentDirectory(pwd);
 
@@ -271,7 +329,7 @@ public class Game extends JFrame {
   }
 
   /**
-   * helper method to find filename to send to setLevel on a preset level
+   * helper method to find filename to send to setLevel on a preset level.
    */
   public void loadGame(String level) {
     // file explorer
@@ -284,9 +342,9 @@ public class Game extends JFrame {
   }
 
   /**
-   * control the changing of levels to the level given
-   * 
-   * @param String levelPath; the level to setup for given as pathway
+   * control the changing of levels to the level given.
+   *
+   * @param levelPath the level to setup for given as pathway
    */
   public void setLevel(String levelPath) {
     System.out.println("setLevel called: " + levelPath);
@@ -316,20 +374,18 @@ public class Game extends JFrame {
   }
 
   /**
-   * Pause method to pause the game stopping pings
+   * Pause method to pause the game stopping pings.
    */
   public void pause() {
-    // TODO: after ping is figured out to temporary stop it
     System.out.println("called pause");
     paused = true;
     clock.cancel();
   }
 
   /**
-   * unpause method to unpause the game restarting pings
+   * unpause method to unpause the game restarting pings.
    */
   public void unpause() {
-    // TODO: unpause
     System.out.println("called unpause");
     paused = false;
     startTime();
@@ -340,16 +396,14 @@ public class Game extends JFrame {
    * that every second reduces the time left.
    */
   public void startTime() {
-    System.out.println("Plz");
-    clock = new java.util.Timer();
-    clock.scheduleAtFixedRate(new TimerTask() {
+    this.clock = new java.util.Timer();
+    this.task = new TimerTask() {
       public void run() {
-        System.out.println(inGame);
-        if(!inGame){
-          System.out.println(clock.purge());
-          clock.cancel();
-          System.out.println("cancelll");
+        if (!inGame || paused) {
+          this.cancel();
         }
+        task = this;
+        System.out.println("this: " + this + "||   Task: " + task);
         time--;
         timeLabel.setText("Time: " + time);
         System.out.println("Time: " + time);
@@ -358,7 +412,9 @@ public class Game extends JFrame {
           currentLevel.board().doGameOver();
         }
       }
-    }, 0, 1000);
+    };
+    this.clock.scheduleAtFixedRate(task, 0, 1000);
+    
   }
 
   /**
@@ -369,9 +425,9 @@ public class Game extends JFrame {
    * @param level the level object that is created in setlevel
    */
   public void playLevel(Level level) {
+    //endLevel.run();
     System.out.println("playLevel start");
     inGame = true;
-
     // labels panel
     JPanel text = new JPanel();
 
@@ -409,15 +465,23 @@ public class Game extends JFrame {
     tool.add(save);
     tool.add(load);
     tool.add(quit);
-
+    
+    // hide menu
+    JFrame g = this;
+    g.setVisible(false);
+    
+    
+    //tool bar functions
     menu.addActionListener(e -> {
       endLevel.run();
       menu();
     });
     level1.addActionListener(e -> {
+      endLevel.run();
       loadGame(LEVEL1);
     });
     level2.addActionListener(e -> {
+      endLevel.run();
       loadGame(LEVEL2);
     });
     save.addActionListener(e -> saveGame());
@@ -460,9 +524,6 @@ public class Game extends JFrame {
     // what to do when screen closes
     gameScreen.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-    // hide menu
-    this.setVisible(false);
-
     // restart recorder
     rec.reset();
 
@@ -471,8 +532,8 @@ public class Game extends JFrame {
     // keys.keyPressed(KeyEvent.VK_W);
     Timer timer = new Timer(refreshRate, unused -> {
       assert SwingUtilities.isEventDispatchThread();
+      //if paused don't do anything on board
       if (!paused) {
-        //System.out.println("not paused");
         level.board().ping();
         rec.ping(level.board().getPlayer().getDirection().toString());
         coinsCollected.setText("Coins Collected: " + level.board()
@@ -484,37 +545,30 @@ public class Game extends JFrame {
         }
 
         keysCollected.setText("Keys Collected: " + keyString);
-        // level.controller().keyPressed(87);
-      } else {
-        //System.out.println("paused");
-        
       }
       
       v.repaint();
     });
 
-    endLevel.run();
-    // stop timer
+    // stop current gameScreen
     endLevel = () -> {
       System.out.println("endLevel is called");
-      //timer.stop();
       gameScreen.dispose();
-      clock.cancel();
-      startTime();
     };
 
-    // endLevel.run();
-    
+    //start the timers for the game
     timer.start();
     startTime();
     
+    //what to do when the gameScreen ends
     gameScreen.addWindowListener(new WindowAdapter() {
       public void windowClosed(WindowEvent e) {
         timer.stop();
-        //System.out.println("end run");
-        clock.cancel();
-        inGame = false;
+        task.cancel();
         System.out.println("gamescreen close");
+        //if opening a new game from the game this close screen happens after that new 
+        //screen is up thus, this makes menu visible when it shouldn't
+        g.setVisible(true);
       }
     });
     
@@ -522,27 +576,29 @@ public class Game extends JFrame {
   }
 
   /**
-   * helper method for replay to control the replay movement
-   * 
+   * helper method for replay to control the replay movement.
+   *
    * @param move the move they wish to do
    */
   public void replayStep(String move) {
     switch (move) {
-    case "Up":
-      currentLevel.board().getPlayer().setDirection(Direction.Up);
-      break;
-    case "Left":
-      currentLevel.board().getPlayer().setDirection(Direction.Left);
-      break;
-    case "Right":
-      currentLevel.board().getPlayer().setDirection(Direction.Right);
-      break;
-    case "Down":
-      currentLevel.board().getPlayer().setDirection(Direction.Down);
-      break;
-    case "None":
-      currentLevel.board().getPlayer().setDirection(Direction.None);
-      break;
+      case "Up":
+        currentLevel.board().getPlayer().setDirection(Direction.Up);
+        break;
+      case "Left":
+        currentLevel.board().getPlayer().setDirection(Direction.Left);
+        break;
+      case "Right":
+        currentLevel.board().getPlayer().setDirection(Direction.Right);
+        break;
+      case "Down":
+        currentLevel.board().getPlayer().setDirection(Direction.Down);
+        break;
+      case "None":
+        currentLevel.board().getPlayer().setDirection(Direction.None);
+        break;
+      default:
+        break;
     }
   }
 

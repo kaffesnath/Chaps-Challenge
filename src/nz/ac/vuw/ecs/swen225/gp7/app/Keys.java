@@ -10,8 +10,8 @@ import javax.swing.SwingUtilities;
 /**
  * class to handle the keyListener to allow for user input for the game taken
  * from Compact project.
- * 
- * @author leona
+ *
+ * @author leonard
  *
  */
 
@@ -33,23 +33,39 @@ public class Keys implements KeyListener {
 
   public void keyTyped(KeyEvent e) {
   }
-
+  
+  /**
+   * handles keyEvents for pressing.
+   *
+   * @param e the key pressed 
+   */
   public void keyPressed(KeyEvent e) {
     assert SwingUtilities.isEventDispatchThread();
     if (e.isControlDown()) {
       controlPressed.getOrDefault(e.getKeyCode(), () -> {
       }).run();
     } else {
-      System.out.println("keycode:" + e.getKeyCode() + "VK:" + KeyEvent.VK_W);
-      if (e.getKeyCode() == KeyEvent.VK_W) {
-        System.out.println("Keyset: " + actionsPressed.keySet());
-        // System.exit(0);
-      }
       actionsPressed.getOrDefault(e.getKeyCode(), () -> {
       }).run();
     }
   }
+  
+  /**
+   * Handle key presses as integers used for replay and testing.
+   *
+   * @param e the integer value of that key
+   */
+  public void keyPressed(int e) {
+    assert SwingUtilities.isEventDispatchThread();
+    System.out.println("Keyset: " + actionsPressed.keySet());
+    actionsPressed.getOrDefault(e, () -> {}).run();
+  }
 
+  /**
+   * Handle key releases as keyEvents for keyboard.
+   *
+   * @param e the KeyEvent value of that key
+   */
   public void keyReleased(KeyEvent e) {
     assert SwingUtilities.isEventDispatchThread();
     if (e.isControlDown()) {
@@ -62,19 +78,10 @@ public class Keys implements KeyListener {
   }
 
   /**
-   * Handle key presses as integers used for replay and testing
-   * 
+   * Handle key release as integers used for replay and testing.
+   *
    * @param e the integer value of that key
    */
-  public void keyPressed(int e) {
-    assert SwingUtilities.isEventDispatchThread();
-    System.out.println("Keyset: " + actionsPressed.keySet());
-    actionsPressed.getOrDefault(e, () -> {
-      System.out.println("yo");
-    }).run();
-    // actionsPressed.getOrDefault(87,()->{System.out.println("boyo");}).run();
-  }
-
   public void keyReleased(int e) {
     assert SwingUtilities.isEventDispatchThread();
     actionsReleased.getOrDefault(e, () -> {

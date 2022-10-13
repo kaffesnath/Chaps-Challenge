@@ -1,9 +1,6 @@
 package nz.ac.vuw.ecs.swen225.gp7.app;
 
 import java.awt.event.KeyEvent;
-
-import java.util.HashMap;
-
 import nz.ac.vuw.ecs.swen225.gp7.domain.Direction;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Player;
 
@@ -11,17 +8,21 @@ import nz.ac.vuw.ecs.swen225.gp7.domain.Player;
  * Controller class that handles the keys for movement and for control of the
  * game state in general e.g closing game, saving etc taken and modified from
  * Compact
- * 
+ *
  * @param game object
- * @author leona
+ * @author leonard
  *
  */
 public class GameController extends Keys {
   GameController(Game game, Player p) {
-    setAction(KeyEvent.VK_W, () -> p.setDirection(Direction.Up), () -> p.setDirection(Direction.None));
-    setAction(KeyEvent.VK_S, () -> p.setDirection(Direction.Down), () -> p.setDirection(Direction.None));
-    setAction(KeyEvent.VK_A, () -> p.setDirection(Direction.Left), () -> p.setDirection(Direction.None));
-    setAction(KeyEvent.VK_D, () -> p.setDirection(Direction.Right), () -> p.setDirection(Direction.None));
+    setAction(KeyEvent.VK_W, () -> p.setDirection(Direction.Up),
+        () -> p.setDirection(Direction.None));
+    setAction(KeyEvent.VK_S, () -> p.setDirection(Direction.Down), 
+        () -> p.setDirection(Direction.None));
+    setAction(KeyEvent.VK_A, () -> p.setDirection(Direction.Left), 
+        () -> p.setDirection(Direction.None));
+    setAction(KeyEvent.VK_D, () -> p.setDirection(Direction.Right), 
+        () -> p.setDirection(Direction.None));
 
     setControl(KeyEvent.VK_X, () -> game.handleControlKey(KeyEvent.VK_X), () -> {
     });
