@@ -14,7 +14,9 @@ import org.junit.Test;
  *
  */
 public class Fuzz {
-  // Only works in eclipse
+  /**
+   * Fuzz unit test for level 1.
+   */
   @Test public void test_1() {
     try {
       fuzzTest(KeyEvent.VK_1);
@@ -32,6 +34,9 @@ public class Fuzz {
     }
   }
 
+  /**
+   * Fuzz unit test for level 2.
+   */
   @Test public void test_2() {
     try {
       fuzzTest(KeyEvent.VK_2);
@@ -50,6 +55,13 @@ public class Fuzz {
     }
   }
 
+  /**
+   * Fuzz helper method for testing different levels of the game.
+   *
+   * @param level KeyEvent that represents the shortcut to start the desired level of the game
+   * @throws InterruptedException Thread sleep
+   * @throws AWTException Robot
+   */
   private void fuzzTest(int level) throws InterruptedException, AWTException {
     Main.main(null);
     int[] keys = new int[] { KeyEvent.VK_W, KeyEvent.VK_A, KeyEvent.VK_S, KeyEvent.VK_D };
