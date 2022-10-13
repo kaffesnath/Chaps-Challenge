@@ -341,6 +341,3 @@ public class Parser {
 
 }
 
-interface ElementSupplier<T> {
-  public T get() throws FileFormatException;
-}

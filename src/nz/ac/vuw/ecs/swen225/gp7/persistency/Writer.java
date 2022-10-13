@@ -173,7 +173,3 @@ public class Writer {
   }
 
 }
-
-interface ElementConsumer<T> {
-  public void accept(T t) throws FileWritingException, IOException;
-}
