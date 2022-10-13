@@ -348,7 +348,6 @@ public class Game extends JFrame{
 		//new window for the game to run on
 		JFrame gameScreen = new JFrame();
 		
-		//add the viewport
 		
 		
 		//labels 
@@ -470,17 +469,13 @@ public class Game extends JFrame{
 		      else {
 		    	  System.out.println("paused");
 		      }
-		    	  //level.board().ping();
-		    	  //rec.ping(level.board().getPlayer().getDirection().toString());
-		      //}
-		      //System.out.println("X: "+ newL.board().getPlayer().getX() + " Y:" + newL.board().getPlayer().getY());
-		      //System.out.println(newL.board().toString());
 		      v.repaint();
 		});
 		
 		endLevel.run();
 		//stop timer 
 		endLevel=()->{ 
+			System.out.println("endLevel is called");
 			timer.stop(); 
 			System.out.println("end run");
 			gameScreen.dispose();
@@ -500,15 +495,26 @@ public class Game extends JFrame{
 		//endLevel.run();
 		pack();
 		timer.start();
-		//TODO: figure out a ping system
-		//new viewport().addKeyListener(GameController) from render
-		//timer.start{
-		//if(paused = false)
-		//level.board.ping()
-		//render.draw(level.board)
-		//recorder.ping(Direction)
-		//}
+		
 	}
 	
+	/**
+	 * helper method for replay to control the replay movement
+	 * @param move the move they wish to do
+	 */
+	public void replayStep(String move) {
+		switch(move) {
+		case "Up": currentLevel.board().getPlayer().setDirection(Direction.Up);
+			break;
+		case "Left": currentLevel.board().getPlayer().setDirection(Direction.Left);
+			break;
+		case "Right": currentLevel.board().getPlayer().setDirection(Direction.Right);
+			break;
+		case "Down": currentLevel.board().getPlayer().setDirection(Direction.Down);
+			break;
+		case "None": currentLevel.board().getPlayer().setDirection(Direction.None);
+			break;
+		}
+	}
 	
 }
