@@ -19,6 +19,10 @@ public enum Sounds {
   //store audio input and clip object in enum
   public AudioInputStream sound;
   private Clip clip = null;
+  
+  Sounds(){
+    loadSound(this.name());
+  }
 
   /**
    * loadSound loads the sounds based on name stored in enum.
@@ -49,16 +53,17 @@ public enum Sounds {
   public void playSound() {
     try {
       //checks if clip is loaded, if yes then retrieve clip, else close it
-      if (clip == null) {
-        clip = AudioSystem.getClip();
-      } else {
-        clip.close();
-      }
-      //load sound into AudioInputStream
-      loadSound(this.name());
+      if (clip != null) {
+        clip.stop();
+        //reset sound to start of stream
+        sound.reset();
+      } 
+      //mark start of AudioInputStream to reset sound to when calling again
+      sound.mark(Integer.MAX_VALUE);
+      clip = AudioSystem.getClip();
+      
       //play sound at start
       clip.open(sound);
-      clip.setFramePosition(0);
       clip.start();
 
     } catch (Exception e) {
