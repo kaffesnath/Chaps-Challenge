@@ -60,7 +60,7 @@ public class FileManager {
     }
 
     // create a file in the saves folder with the specified name
-    File file = new File("src\\saves\\" + saveName + ".xml");
+    File file = new File("src/saves/" + saveName + ".xml");
     try {
       if (!file.createNewFile()) {
         throw new GameNotSavedException("file already exists");
