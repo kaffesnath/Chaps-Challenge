@@ -448,7 +448,7 @@ public class Game extends JFrame{
 		
 		this.time = level.time();
 		
-		startTime();
+		
 		//keys.keyPressed(KeyEvent.VK_W);
 		Timer timer = new Timer(100,unused->{
 		      assert SwingUtilities.isEventDispatchThread();
@@ -489,13 +489,15 @@ public class Game extends JFrame{
 					  System.out.println("end run");
 					  clock.cancel();
 			    	  System.out.println("gamescreen close");
+			    	  
+			    	
 			    	  }
 			    });
 		
 		//endLevel.run();
 		pack();
 		timer.start();
-		
+		startTime();
 	}
 	
 	/**
