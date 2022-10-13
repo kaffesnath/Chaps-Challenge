@@ -142,7 +142,6 @@ public class Board {
     entities.forEach(x -> {
       // entity performs an action
       x.act(this);
-      System.out.println("Player y: "+ x.getY());
       // get the next cell that the player is going to move onto
       Cell nextPosition = cells[x.getY() + x.getDirection().getY()][x.getX() 
                                                                     + x.getDirection().getX()];

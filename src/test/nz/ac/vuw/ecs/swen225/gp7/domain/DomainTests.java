@@ -314,7 +314,7 @@ public class DomainTests {
    */
   @Test
   public void cannotMoveIce() {
-    String expectedOutput = "_iiiP_\n" + "    _ \n";
+    String expectedOutput = "_iiiiP\n" + "     _\n";
     try {
       Cell[][] cells = new Cell[2][6];
       cells[0][1] = new Ice(0, 1);
@@ -322,7 +322,7 @@ public class DomainTests {
       cells[0][3] = new Ice(0, 3);
       cells[0][4] = new Ice(0, 4);
       cells[0][5] = new Free(0, 5);
-      cells[1][4] = new Free(1, 4);
+      cells[1][5] = new Free(1, 5);
       Board board = new Board(0, cells, List.of(new Player(0, 0, new Free(0, 0))), List.of(), 0);
       board.getPlayer().setDirection(Direction.Right);
       board.ping();
@@ -342,7 +342,7 @@ public class DomainTests {
    */
   @Test
   public void canMoveAfterIce() {
-    String expectedOutput = "_iiii_\n" + "    P \n";
+    String expectedOutput = "_iiii_\n" + "     P\n";
     try {
       Cell[][] cells = new Cell[2][6];
       cells[0][1] = new Ice(0, 1);
@@ -350,9 +350,10 @@ public class DomainTests {
       cells[0][3] = new Ice(0, 3);
       cells[0][4] = new Ice(0, 4);
       cells[0][5] = new Free(0, 5);
-      cells[1][4] = new Free(1, 4);
+      cells[1][5] = new Free(1, 5);
       Board board = new Board(0, cells, List.of(new Player(0, 0, new Free(0, 0))), List.of(), 0);
       board.getPlayer().setDirection(Direction.Right);
+      board.ping();
       board.ping();
       board.ping();
       board.ping();
@@ -381,6 +382,7 @@ public class DomainTests {
       cells[1][4] = new Free(1, 4);
       Board board = new Board(0, cells, List.of(new Player(0, 0, new Free(0, 0))), List.of(), 0);
       board.getPlayer().setDirection(Direction.Right);
+      board.ping();
       board.ping();
       board.ping();
       board.ping();
