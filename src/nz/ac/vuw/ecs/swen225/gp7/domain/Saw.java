@@ -116,7 +116,7 @@ public class Saw implements Entity {
    *
    * @return boolean of orientation of this saw
    */
-  public boolean getVertial() {
+  public boolean getVertical() {
     return this.vertical;
   }
 }
