@@ -26,7 +26,7 @@ public class Parser {
   static Pattern entityPattern = Pattern.compile("player|saw[vh]");
   static String cellRegex = "i|k[rgby]|d[rgby]|f|w|t|e|l|c|p";
   static Pattern cellPattern = Pattern.compile(cellRegex);
-  static Pattern cellDelimiter = Pattern.compile("(?<=" + cellRegex + ")|(?=" + cellRegex + ")");
+  static Pattern cellDelimiter = Pattern.compile("\\s+|(?<=" + cellRegex + ")|(?=" + cellRegex + ")");
   static Pattern colourPattern = Pattern.compile("[rgby]");
 
   /**
@@ -198,9 +198,11 @@ public class Parser {
       ri++;
     }
 
+    /*
     if (info.get(1) != info.get(2)) {
       throw new FileFormatException("different number of doors and keys");
     }
+    */
 
     // transform arraylist into 2d array
     Cell[][] cellMatrix = new Cell[cells.size()][gridWidth];
