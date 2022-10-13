@@ -51,9 +51,7 @@ public class Record {
    * ping number Because we know the number of seconds in a game, so it will on.
    */
 
-  public void ping(String move) {
-    System.out.println(move);
-    
+  public void ping(String move) {    
     AbstractMap.SimpleEntry<Integer, String> pair = 
         new AbstractMap.SimpleEntry<Integer, String>(pings++, move);
     moves.add(pair);
