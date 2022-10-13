@@ -110,4 +110,13 @@ public class Saw implements Entity {
   public String toString() {
     return "S";
   }
+  
+  /**
+   * Get the orientation of the saw
+   *
+   * @return boolean of orientation of this saw
+   */
+  public boolean getVertial() {
+    return this.vertical;
+  }
 }
