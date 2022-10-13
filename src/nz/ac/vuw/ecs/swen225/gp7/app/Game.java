@@ -187,7 +187,7 @@ public class Game extends JFrame {
    * Calls Persistency to save current state of game passes level object.
    * Also calls recorder to save a replay
    */
-  public void saveGame(Level lev) {
+  public void saveAll(Level lev) {
     //try saving a recording
     try {
       rec.recordToXml(saveReplay());
@@ -263,7 +263,7 @@ public class Game extends JFrame {
         closeGame();
         break;
       case KeyEvent.VK_S:
-        saveGame();
+        saveAll(currentLevel);
         break;
       case KeyEvent.VK_R:
         setLevel(selectFile());
@@ -455,7 +455,7 @@ public class Game extends JFrame {
       endLevel.run();
       loadGame(LEVEL2);
     });
-    save.addActionListener(e -> saveGame());
+    save.addActionListener(e -> saveAll(currentLevel));
     load.addActionListener(e -> {
       setLevel(selectFile());
     });
