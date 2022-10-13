@@ -3,13 +3,14 @@ package nz.ac.vuw.ecs.swen225.gp7.recorder;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 
+
 import nz.ac.vuw.ecs.swen225.gp7.app.*;
 /**
  * Creates the replayer class.
  */
 
 public class Replayer {
-  ArrayList<AbstractMap.SimpleEntry<Integer, Integer>> moves;
+  ArrayList<AbstractMap.SimpleEntry<Integer, String>> moves;
   Game game;
   int steps;
   double replaySpeed;
@@ -18,7 +19,7 @@ public class Replayer {
    * Instantiates replayer which takes in the arraylist of pairs and the game.
    */
   
-  public Replayer(ArrayList<AbstractMap.SimpleEntry<Integer, Integer>> moves, Game game) {
+  public Replayer(ArrayList<AbstractMap.SimpleEntry<Integer, String>> moves, Game game) {
     this.moves = moves;
     steps = 0;
     replaySpeed = 1;
@@ -33,25 +34,23 @@ public class Replayer {
    */
 
   public void stepByStep() {
+    
     stop = true;
-    if (steps > moves.size() - 2) {
+    if (steps >= moves.size() - 1) {
       return;
     }
-    steps++;
-    System.out.println(moves.get(steps).getValue());
-
-    Integer key = moves.get(steps).getValue();
-    Keys keys = game.getKeys();
-    keys.keyPressed(key);
-
-    try {
-      Thread.sleep(50);
-    } catch (InterruptedException e) {
-      e.printStackTrace();
-    }
-
-    keys.keyReleased(key);
+    steps++;    
+    game.pause();
+    String dir = moves.get(steps-1).getValue();
+    
+    game.replayStep(dir);
+    game.getLevel().board().ping();
+    game.replayStep("None");
   }
+      
+
+
+
 
   /**
    * App calls this method with the selected replay speed from the user.
@@ -69,23 +68,27 @@ public class Replayer {
 
   public void automatic() {
     stop = false;
-    Keys keys = game.getKeys();
     while (++steps < moves.size() && !stop) {
 
-      Integer key = moves.get(steps).getValue();
-      keys.keyPressed(key);
-      try {
-        Thread.sleep(Math.round(25 / replaySpeed));
-      } catch (InterruptedException e) {
-        e.printStackTrace();
-      }
-      keys.keyReleased(key);
-      try {
-        Thread.sleep(Math.round((((moves.get(steps).getKey() - moves.get(steps - 1).getKey()) * 25) 
-            / replaySpeed)));
-      } catch (InterruptedException e) {
-        e.printStackTrace();
-      }
+      String dir = moves.get(steps-1).getValue();
+      
+      game.replayStep(dir);
+      game.getLevel().board().ping();
+      game.replayStep("None");
+      game.pause();
+      
+      //game.unpause();
+     
+        try {
+          Thread.sleep((int) Math.round((((moves.get(steps).getKey() - moves.get(steps-1).getKey()) * 500) 
+              / replaySpeed)));
+        } catch (InterruptedException e) {
+          // TODO Auto-generated catch block
+          e.printStackTrace();
+        }
+      
+    
+      
     }
   }
 }
