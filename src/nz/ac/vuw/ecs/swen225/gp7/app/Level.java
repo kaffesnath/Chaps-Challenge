@@ -6,6 +6,7 @@ import java.util.List;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Board;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Cell;
 import nz.ac.vuw.ecs.swen225.gp7.domain.Entity;
+import nz.ac.vuw.ecs.swen225.gp7.persistency.GameRunnable;
 
 /**
  * record to create a level given the pieces
@@ -56,14 +57,14 @@ public class Level{
 	/**
 	 * getter for complete level runnable
 	 */
-	public Runnable complete() {
+	public GameRunnable complete() {
 		return complete;
 	}
 	
 	/**
 	 * getter for lost level runnable
 	 */
-	public Runnable lost() {
+	public GameRunnable lost() {
 		return lost;
 	}
 	

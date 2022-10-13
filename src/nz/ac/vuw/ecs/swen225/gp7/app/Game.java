@@ -45,8 +45,8 @@ public class Game extends JFrame{
 	Runnable endLevel = ()->{};
 	
 	//level pathway constants
-	private final String LEVEL1 = "level_1.xml";
-	private final String LEVEL2 = "level_2.xml";
+	private final String LEVEL1 = "level1.xml";
+	private final String LEVEL2 = "level2.xml";
 	
 	//boolean on if the game is paused or not
 	private boolean paused = false;
@@ -57,6 +57,8 @@ public class Game extends JFrame{
 	//clock for the game
 	java.util.Timer clock = new java.util.Timer();
 	int time = 60;
+	
+	JLabel timeLabel;
 	
 
 	private Level currentLevel;
@@ -275,7 +277,7 @@ public class Game extends JFrame{
 	 * @param String levelPath; the level to setup for given as pathway
 	 */
 	public void setLevel(String levelPath) {
-		System.out.println("setLevel called");
+		System.out.println("setLevel called: " + levelPath);
 		//dummyStart();
 		/* persistency domain maybe render ?
 		 * persistency.getLevel(levelPath) which passes the info of the game to domain/me?
@@ -328,6 +330,7 @@ public class Game extends JFrame{
 		clock.scheduleAtFixedRate(new TimerTask() {
 			public void run() {
 				time--;
+				timeLabel.setText("Time: "+ time);
 				System.out.println("Time: "+ time);
 				if(time < 0) {
 					System.out.println("Game over");
@@ -336,6 +339,8 @@ public class Game extends JFrame{
 			}
 		}, 0, 1000);
 	}
+	
+	
 	
 	public void playLevel(Level level) {
 		System.out.println("playLevel start");
@@ -346,6 +351,21 @@ public class Game extends JFrame{
 		//add the viewport
 		
 		
+		//labels 
+		JPanel text = new JPanel();
+		
+		timeLabel = new JLabel("Time Left: " + this.time);
+		JLabel chipsCollected = new JLabel("Chips Collected: "+ level.board().getTreasureChest());
+		JLabel keysCollected = new JLabel("Keys Collected");
+		
+		text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
+		
+		text.add(timeLabel);
+		text.add(chipsCollected);
+		
+		gameScreen.add(text, BorderLayout.EAST);
+		
+		//tool bar
 		JToolBar tool = new JToolBar();
 		JButton menu = new JButton("Menu");
 		JButton level1 = new JButton("Level 1");
@@ -381,15 +401,23 @@ public class Game extends JFrame{
 			});
 		quit.addActionListener(e -> closeGame());
 		
+		//tool bar focuses set false
 		tool.setFloatable(false);
 		
+		//buttons focuses set to false
 		menu.setFocusable(false);
 		level1.setFocusable(false);
 		level2.setFocusable(false);
 		save.setFocusable(false);
 		load.setFocusable(false);
 		quit.setFocusable(false);
-
+		
+		//label focuses
+		timeLabel.setFocusable(false);
+		
+		
+		
+		
 		gameScreen.add(tool, BorderLayout.NORTH);
 		Viewport v = new Viewport(level.board());
 		gameScreen.add(v, BorderLayout.CENTER);
@@ -427,6 +455,7 @@ public class Game extends JFrame{
 		    	  System.out.println("not paused");
 		    	  level.board().ping();
 		    	  rec.ping(level.board().getPlayer().getDirection().toString());
+		    	  chipsCollected.setText("Chips Collected: " + level.board().getTreasureChest() + "/" + level.board().getTotalTreasure());
 		    	  //level.controller().keyPressed(87);
 		      }
 		      else {
@@ -473,74 +502,4 @@ public class Game extends JFrame{
 	}
 	
 	
-	
-	
-	public void dummyStart() {
-		System.out.println("dummy called");
-		int size = 15;
-		Cell[][] c = new Cell[size][size]; 
-		for(int i=0; i<size; i++) {
-			for(int j=0; j<size; j++) {
-				c[j][i] = new Free(j,i);
-			}
-		}
-		
-		for(int i=0; i<size; i++) {
-			c[i][0] = new Wall(i,0);
-			c[0][i] = new Wall(0,i);
-			c[i][size-1] = new Wall(i,size-1);
-			c[size-1][i] = new Wall(size-1,i);
-		}
-		
-		c[3][3] = new Door(3,3, Colour.Green);
-		c[7][7] = new Door(7,7, Colour.Blue);
-		
-		c[5][5] = new Key(5,5, Colour.Blue);
-		
-		List<Entity> entities = List.of(new Player(1, 1, c[1][1]));
-		Board temp = new Board(1, c, entities, List.of(), 0);
-		Level newL = Level.createLevel(temp, this, endLevel, endLevel, 1);
-		JFrame gamescreen = new JFrame();
-		Viewport v = new Viewport(newL.board());
-		gamescreen.add(v);
-		gamescreen.addKeyListener(newL.controller());
-		
-		gamescreen.setSize(new Dimension(500, 500));
-		gamescreen.setVisible(true);
-		this.setVisible(false);
-		gamescreen.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-		gamescreen.addWindowListener(new WindowAdapter(){
-		      public void windowClosed(WindowEvent e){
-		    	  System.out.println("yo why not call");
-		    	  endLevel.run();
-		    	  }
-		    });
-		
-		//Recorder stuff
-		//Record rec = new Record();
-		//var recordbutton = new JButton("Start");
-		//gamescreen.add(recordbutton);
-		//recordbutton.addActionListener(e->saveReplay(rec));
-		
-		Timer timer = new Timer(50,unused->{
-		      assert SwingUtilities.isEventDispatchThread();
-		      
-		      newL.board().ping();
-		      rec.ping(newL.board().getPlayer().getDirection().toString());
-		      //System.out.println("X: "+ newL.board().getPlayer().getX() + " Y:" + newL.board().getPlayer().getY());
-		      //System.out.println(newL.board().toString());
-		      v.repaint();
-		});
-		endLevel.run();
-		endLevel=()->{ 
-			timer.stop(); 
-			remove(v); 
-			System.out.println("end run");
-			menu();
-			};
-		//endLevel.run();
-		pack();
-		timer.start();
-		
-	}
 }
