@@ -145,6 +145,7 @@ public class Game extends JFrame {
   public void menu() {
     rec.reset();
     inGame = false;
+    isAutomatic = false;
     // this.setVisible(true);
     // buttons and menu for start screen
     JPanel menu = new JPanel();
