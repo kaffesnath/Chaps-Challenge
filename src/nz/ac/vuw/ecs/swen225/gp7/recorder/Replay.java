@@ -74,9 +74,7 @@ public class Replay extends JFrame {
     
     Record rec = new Record();
 
-    ArrayList<AbstractMap.SimpleEntry<Integer, String>> moves = rec.loadFromXml(filepath);
-
-    Replayer rep = new Replayer(moves, g);
+    Replayer rep = new Replayer(rec.loadFromXml(filepath), g);
     box.setPreferredSize(new Dimension(500, 500));
 
     //Adds action listner to all buttons
