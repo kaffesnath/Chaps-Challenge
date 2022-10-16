@@ -39,7 +39,6 @@ public class Keys implements KeyListener {
    * @param e the key pressed
    */
   public void keyPressed(KeyEvent e) {
-    assert SwingUtilities.isEventDispatchThread();
     if (e.isControlDown()) {
       controlPressed.getOrDefault(e.getKeyCode(), () -> {
       }).run();
@@ -55,7 +54,6 @@ public class Keys implements KeyListener {
    * @param e the integer value of that key
    */
   public void keyPressed(int e) {
-    assert SwingUtilities.isEventDispatchThread();
     actionsPressed.getOrDefault(e, () -> {
     }).run();
   }
@@ -66,7 +64,6 @@ public class Keys implements KeyListener {
    * @param e the KeyEvent value of that key
    */
   public void keyReleased(KeyEvent e) {
-    assert SwingUtilities.isEventDispatchThread();
     if (e.isControlDown()) {
       controlReleased.getOrDefault(e.getKeyCode(), () -> {
       }).run();
@@ -82,7 +79,6 @@ public class Keys implements KeyListener {
    * @param e the integer value of that key
    */
   public void keyReleased(int e) {
-    assert SwingUtilities.isEventDispatchThread();
     actionsReleased.getOrDefault(e, () -> {
     }).run();
   }
