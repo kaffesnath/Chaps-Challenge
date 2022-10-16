@@ -128,6 +128,7 @@ public class Game extends JFrame {
    * 
    */
   public void menu() {
+    rec.reset();
     isGame = true;
     inGame = false;
     // this.setVisible(true);
@@ -277,12 +278,15 @@ public class Game extends JFrame {
         saveAll(currentLevel);
         break;
       case KeyEvent.VK_R:
+        rec.reset();
         setLevel(selectFile());
         break;
       case KeyEvent.VK_1:
+        rec.reset();
         loadGame(LEVEL1);
         break;
       case KeyEvent.VK_2:
+        rec.reset();
         loadGame(LEVEL2);
         break;
       default:
@@ -477,9 +481,8 @@ public class Game extends JFrame {
     //new viewport for displaying the game
     Viewport currentView = new Viewport(level.board());
 
-    // restart recorder
-    rec.reset();
-
+    
+    //set time to the level time limit
     this.time = level.time();
 
     Timer timer = new Timer(refreshRate, unused -> {
