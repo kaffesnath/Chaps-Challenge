@@ -17,6 +17,6 @@ Instructions on how to view our UML Diagram:
     To view the full UML Diagram, please open the .iml file present on this repository in IntelliJ.   
 
 Known Bugs:
-Sound issue where randomly an error will occur with playing sounds.
+Sound issue where randomly an error will occur with playing sounds. /n
 Replay looks laggy in automatic replay.
 Replay Bug with saw not following replay.
