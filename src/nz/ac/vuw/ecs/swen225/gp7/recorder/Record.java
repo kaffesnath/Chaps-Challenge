@@ -33,6 +33,7 @@ public class Record {
    */
   int pings = 0;
   String level = "";
+  boolean levelSet = false;
 
   private ArrayList<AbstractMap.SimpleEntry<Integer, String>> moves = new ArrayList<>();
 
@@ -51,8 +52,8 @@ public class Record {
    * ping number Because we know the number of seconds in a game, so it will on.
    */
 
-  public void ping(String move) {    
-    AbstractMap.SimpleEntry<Integer, String> pair = 
+  public void ping(String move) {
+    AbstractMap.SimpleEntry<Integer, String> pair =
         new AbstractMap.SimpleEntry<Integer, String>(pings++, move);
     moves.add(pair);
   }
@@ -60,7 +61,7 @@ public class Record {
   /**
    * Allows the user to set the level that they want to run the replay on.
    */
-  
+
   public void reset() {
     pings = 0;
     moves.clear();
@@ -72,7 +73,10 @@ public class Record {
 
   public void setLevel(String level) {
     // Make a game obect, call keypressed via that
-    this.level = level;
+	if(!levelSet) {
+		this.level = level;
+		levelSet = true;
+	}
 
   }
 
@@ -93,10 +97,10 @@ public class Record {
       File unfinishedReplay = new File(file);
       Document doc = DocumentBuilderFactory.newInstance()
           .newDocumentBuilder().parse(unfinishedReplay);
-      
+
       NodeList moveList = doc.getElementsByTagName("pair");
       pings = moveList.getLength();
-      
+
 
       //Runs through the xml file, and adds all the values back to the moves
       //arrayList.
@@ -118,7 +122,7 @@ public class Record {
             String thisMove = moveElement.getElementsByTagName("move")
                 .item(0).getTextContent();
 
-            AbstractMap.SimpleEntry<Integer, String> pair = 
+            AbstractMap.SimpleEntry<Integer, String> pair =
                 new AbstractMap.SimpleEntry<Integer, String>(ping,
                     thisMove);
             moves.add(pair);
@@ -140,6 +144,7 @@ public class Record {
    */
 
   public void recordToXml(String file) throws ParserConfigurationException, TransformerException {
+
     Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
 
     Element rootElement = doc.createElement("moves");
@@ -154,7 +159,7 @@ public class Record {
       //Ensures that a move has been registered if it is going to be saved. This will
       //save space, as we can work out based off the ping number how long to wait.
 
-      
+
       if (!(pair.getValue().equals("None"))) {
 
         Element pairElement = doc.createElement("pair");
@@ -172,13 +177,13 @@ public class Record {
     }
     doc.appendChild(rootElement);
     //Formats the xml so that it is nice to read.
-    
+
     Transformer transfromer = TransformerFactory.newInstance().newTransformer();
     transfromer.setOutputProperty(OutputKeys.INDENT, "yes");
 
     DOMSource source = new DOMSource(doc);
     try {
-      
+
       //Sets the location and name of the xml file.
       FileWriter fos = new FileWriter(file + ".xml");
       StreamResult result = new StreamResult(fos);
@@ -187,6 +192,8 @@ public class Record {
     } catch (IOException | TransformerException e) {
       return;
     }
+    reset();
+    levelSet=false;
   }
 
 }
