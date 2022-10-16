@@ -323,7 +323,6 @@ public class Game extends JFrame {
     if (fileChooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
       File chosen = fileChooser.getSelectedFile();
       String fullpath = chosen.getAbsolutePath();
-      rec.setLevel(fullpath);
       return fullpath;
     } else {
       return "file not selected";
@@ -351,6 +350,7 @@ public class Game extends JFrame {
   public void setLevel(String levelPath) {
     // try getting the level out of filemanager
     try {
+      rec.setLevel(levelPath);
       currentLevel = FileManager.loadLevel(levelPath, this);
       // currentView = new Viewport(currentLevel.board());
       playLevel(currentLevel);
