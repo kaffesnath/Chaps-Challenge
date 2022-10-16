@@ -43,9 +43,6 @@ public class Replay extends JFrame {
 
     assert SwingUtilities.isEventDispatchThread();
     setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-
-    
-    game.setVisible(false);
     
     // buttons and menu for start screen
     JFrame screen = new JFrame();
@@ -74,9 +71,7 @@ public class Replay extends JFrame {
     
     Record rec = new Record();
 
-    ArrayList<AbstractMap.SimpleEntry<Integer, String>> moves = rec.loadFromXml(filepath);
-
-    Replayer rep = new Replayer(moves, g);
+    Replayer rep = new Replayer(rec.loadFromXml(filepath), g);
     box.setPreferredSize(new Dimension(500, 500));
 
     //Adds action listner to all buttons
@@ -97,7 +92,6 @@ public class Replay extends JFrame {
       buttonList.forEach(e -> remove(e));
       screen.dispose();
       //screen.setVisible(false);
-      game.setVisible(true);
       
     };
 
