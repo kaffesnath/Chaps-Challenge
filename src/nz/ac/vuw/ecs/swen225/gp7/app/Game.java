@@ -169,6 +169,7 @@ public class Game extends JFrame {
     endLevel = () -> {
       remove(welcome);
       remove(menu);
+      remove(box);
     };
     // start always starts level 1, later might be from last load?
     start.addActionListener(e -> loadGame(LEVEL1)); 
@@ -388,7 +389,8 @@ public class Game extends JFrame {
    * that every second reduces the time left.
    */
   public void startTime() {
-    this.clock = new java.util.Timer();
+    this.clock = new java.util.Timer("clock1");
+    System.out.println("clock to string : " + clock.toString());
     this.task = new TimerTask() {
       public void run() {
         if (!inGame || paused) {
@@ -396,6 +398,7 @@ public class Game extends JFrame {
         }
         task = this;
         time--;
+        System.out.println("time:" + time + " toString" + this.toString());
         timeLabel.setText("Time: " + time);
         if (time <= 0) {
           currentLevel.board().doGameOver();
@@ -439,7 +442,7 @@ public class Game extends JFrame {
 
     //gameScreen.add(text, BorderLayout.EAST);
     
-    this.add(text, BorderLayout.EAST);
+    //this.add(text, BorderLayout.EAST);
 
     // tool bar
     JToolBar tool = new JToolBar();
@@ -499,21 +502,14 @@ public class Game extends JFrame {
     // label focuses
     timeLabel.setFocusable(false);
     
-    this.add(tool, BorderLayout.NORTH);
+    //this.add(tool, BorderLayout.NORTH);
     //gameScreen.add(tool, BorderLayout.NORTH);
     v = new Viewport(level.board());
     //gameScreen.add(v, BorderLayout.CENTER);
-    this.add(v, BorderLayout.CENTER);
+    //this.add(v, BorderLayout.CENTER);
 
     // add the key listener for controls
     GameController gameControl = level.controller();
-    if (isGame) {
-      //gameScreen.addKeyListener(level.controller);
-      startTime();
-      this.addKeyListener(gameControl);
-      //v.addKeyListener(level.controller());
-      //tool.addKeyListener(level.controller());
-    }
 
 
     // set size and make it visible
@@ -527,6 +523,7 @@ public class Game extends JFrame {
     rec.reset();
 
     this.time = level.time();
+    
     
     
     // keys.keyPressed(KeyEvent.VK_W);
@@ -564,6 +561,7 @@ public class Game extends JFrame {
       task.cancel();
       this.remove(tool);
       this.remove(text);
+      this.remove(v);
       this.removeKeyListener(gameControl);
       //gameScreen.dispose();
       //g.setVisible(true);
@@ -571,7 +569,7 @@ public class Game extends JFrame {
 
     //start the timers for the game
     timer.start();
-    startTime();
+    //startTime();
     
     //what to do when the gameScreen ends
     /**
@@ -588,6 +586,19 @@ public class Game extends JFrame {
       }
     });
     **/
+    if (isGame) {
+      //gameScreen.addKeyListener(level.controller);
+      System.out.println("control add");
+      startTime();
+      this.addKeyListener(gameControl);
+      this.removeKeyListener(controls);
+      //v.addKeyListener(level.controller());
+      //tool.addKeyListener(level.controller());
+    }
+    
+    this.add(v, BorderLayout.CENTER);
+    this.add(tool, BorderLayout.NORTH);
+    this.add(text, BorderLayout.EAST);
     
     pack();
   }
