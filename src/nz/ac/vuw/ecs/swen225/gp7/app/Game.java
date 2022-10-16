@@ -128,6 +128,7 @@ public class Game extends JFrame {
    * 
    */
   public void menu() {
+    isGame = true;
     inGame = false;
     // this.setVisible(true);
     // buttons and menu for start screen
@@ -300,7 +301,9 @@ public class Game extends JFrame {
     isGame = false;
     Replay rep = new Replay();
     String check = selectFile();
-    rep.replay(check, this);
+    if (!check.equals("file not selected")) {
+      rep.replay(check, this);
+    }
   }
 
   /**
