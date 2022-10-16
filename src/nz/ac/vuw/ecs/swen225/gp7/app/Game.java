@@ -128,6 +128,7 @@ public class Game extends JFrame {
    * 
    */
   public void menu() {
+    rec.reset();
     isGame = true;
     inGame = false;
     // this.setVisible(true);
@@ -277,12 +278,15 @@ public class Game extends JFrame {
         saveAll(currentLevel);
         break;
       case KeyEvent.VK_R:
+        rec.reset();
         setLevel(selectFile());
         break;
       case KeyEvent.VK_1:
+        rec.reset();
         loadGame(LEVEL1);
         break;
       case KeyEvent.VK_2:
+        rec.reset();
         loadGame(LEVEL2);
         break;
       default:
@@ -323,7 +327,6 @@ public class Game extends JFrame {
     if (fileChooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
       File chosen = fileChooser.getSelectedFile();
       String fullpath = chosen.getAbsolutePath();
-      rec.setLevel(fullpath);
       return fullpath;
     } else {
       return "file not selected";
@@ -351,6 +354,7 @@ public class Game extends JFrame {
   public void setLevel(String levelPath) {
     // try getting the level out of filemanager
     try {
+      rec.setLevel(levelPath);
       currentLevel = FileManager.loadLevel(levelPath, this);
       // currentView = new Viewport(currentLevel.board());
       playLevel(currentLevel);
@@ -477,9 +481,8 @@ public class Game extends JFrame {
     //new viewport for displaying the game
     Viewport currentView = new Viewport(level.board());
 
-    // restart recorder
-    rec.reset();
-
+    
+    //set time to the level time limit
     this.time = level.time();
 
     Timer timer = new Timer(refreshRate, unused -> {
