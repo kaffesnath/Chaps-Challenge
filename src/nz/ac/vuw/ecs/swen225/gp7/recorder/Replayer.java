@@ -11,7 +11,7 @@ import nz.ac.vuw.ecs.swen225.gp7.app.*;
 public class Replayer {
   ArrayList<AbstractMap.SimpleEntry<Integer, String>> moves;
   Game game;
-  int steps;
+  //int steps;
   double replaySpeed;
   
   /**
@@ -20,7 +20,7 @@ public class Replayer {
   
   public Replayer(ArrayList<AbstractMap.SimpleEntry<Integer, String>> moves, Game game) {
     this.moves = moves;
-    steps = 0;
+    //steps = 0;
     replaySpeed = 1;
     this.game = game;
 
@@ -32,41 +32,39 @@ public class Replayer {
    * the list.
    */
 
-  public void stepByStep() {
+  
+  /**
+   * If isAutomatic is true, allows the user to run the game back automatically App calls this method
+   * once, and if they adjust the replay speed using setReplaySpeed, it will be
+   * altered accordingly.
+   */
+  
+  public void stepByStep(int steps, boolean isAutomatic) {
     
     if (steps >= moves.size() - 1) {
       return;
     }
-    steps++;    
+    //steps++;    
     //game.pause();
     String dir = moves.get(steps - 1).getValue();
     
     game.replayStep(dir);
     game.getLevel().board().ping();
-    game.replayStep("None");
-    
-  }
-  
-  
-  /**
-   * Allows the user to run the game back automatically App calls this method
-   * once, and if they adjust the replay speed using setReplaySpeed, it will be
-   * altered accordingly.
-   */
-  public void automatic() {
-    while(steps < moves.size() - 1) {
-      stepByStep();
+    if(isAutomatic) {
       try {
         
         Thread.sleep(Math.round((50 * ((moves.get(steps)
-            .getKey()) - moves.get(steps - 1).getKey())) / replaySpeed));
-      }
-      catch (InterruptedException e) {
-        return;
-      }
+         .getKey()) - moves.get(steps - 1).getKey())) / replaySpeed));
+       }
+       catch (InterruptedException e) {
+         return;
+       }
     }
-    
+
   }
+  
+  
+  
 
 
   /**
