@@ -13,11 +13,11 @@ public class Replayer {
   Game game;
   //int steps;
   double replaySpeed;
-  
+
   /**
    * Instantiates replayer which takes in the arraylist of pairs and the game.
    */
-  
+
   public Replayer(ArrayList<AbstractMap.SimpleEntry<Integer, String>> moves, Game game) {
     this.moves = moves;
     //steps = 0;
@@ -32,38 +32,40 @@ public class Replayer {
    * the list.
    */
 
-  
+
   /**
    * If isAutomatic is true, allows the user to run the game back automatically App calls this method
    * once, and if they adjust the replay speed using setReplaySpeed, it will be
    * altered accordingly.
    */
-  
+
   public void stepByStep(int steps, boolean isAutomatic) {
-    
-    if (steps > moves.size() - 1) {
+
+    if (steps > moves.size()-1) {
       return;
     }
 
-    String dir = moves.get(steps - 1).getValue();
-    
+    String dir = moves.get(steps).getValue();
+
     game.replayStep(dir);
     game.getLevel().board().ping();
     if(isAutomatic) {
       try {
-        
+
         Thread.sleep(Math.round((50 * ((moves.get(steps)
          .getKey()) - moves.get(steps - 1).getKey())) / replaySpeed));
        }
        catch (InterruptedException e) {
          return;
+       } catch(IndexOutOfBoundsException e) {
+    	   return;
        }
     }
 
   }
-  
-  
-  
+
+
+
 
 
   /**
@@ -74,5 +76,5 @@ public class Replayer {
     replaySpeed = d;
   }
 
-    
+
 }
