@@ -51,9 +51,10 @@ public class Replayer {
     game.getLevel().board().ping();
     if(isAutomatic) {
       try {
-
-        Thread.sleep(Math.round((50 * ((moves.get(steps)
-         .getKey()) - moves.get(steps - 1).getKey())) / replaySpeed));
+    	  double pingRatio = 600/moves.size();
+    	  //Thread.sleep(400);
+        Thread.sleep(Math.round(((50 * ((moves.get(steps)
+         .getKey()) - moves.get(steps - 1).getKey())) / replaySpeed)*pingRatio));
        }
        catch (InterruptedException e) {
          return;
