@@ -58,9 +58,11 @@ public class Game extends JFrame {
   // boolean on if the game is paused or not
   private boolean paused = false;
 
-  private boolean replay = false;
+  private boolean isGame = true;
   
   private boolean inGame = false;
+  
+  private boolean isAutomatic = false;
   
 
   // clock for the game
@@ -70,6 +72,7 @@ public class Game extends JFrame {
   
   private int time = 60;
   
+  private int steps = 0;
 
   private JLabel timeLabel;
 
@@ -98,6 +101,10 @@ public class Game extends JFrame {
   // A recorder obj for sending recordings to
   Record rec = new Record();
 
+  public Replayer rep;
+  
+  
+
   /**
    * Constructor for game object
    * 
@@ -117,6 +124,11 @@ public class Game extends JFrame {
       }
     });
   }
+  
+  public Game(boolean isTest) {
+	    isGame = isTest;
+	    setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+	  }
 
   /**
    * The main menu upon launch handles the main menu screen + buttons.
@@ -124,7 +136,7 @@ public class Game extends JFrame {
    */
   public void menu() {
     inGame = false;
-    this.setVisible(true);
+    //this.setVisible(true);
     // buttons and menu for start screen
     JPanel menu = new JPanel();
     menu.setLayout(new BoxLayout(menu, BoxLayout.Y_AXIS));
@@ -153,11 +165,12 @@ public class Game extends JFrame {
     add(BorderLayout.NORTH, welcome);
 
     // remove jpanels upon finishing with the menu
+    endLevel.run();
     endLevel = () -> {
       remove(welcome);
       remove(menu);
+      remove(box);
     };
-    endLevel.run();
     // start always starts level 1, later might be from last load?
     start.addActionListener(e -> loadGame(LEVEL1)); 
     // setLevel(1) string "1" and for load "filename"
@@ -188,6 +201,8 @@ public class Game extends JFrame {
    * Also calls recorder to save a replay
    */
   public void saveAll(Level lev) {
+	  
+	  
     //try saving a recording
     try {
       rec.recordToXml(saveReplay());
@@ -199,14 +214,14 @@ public class Game extends JFrame {
     try {
       FileManager.saveGame(saveGame(), lev);
     } catch (GameNotSavedException e) {
-      // TODO Auto-generated catch block
-      e.printStackTrace();
+      System.out.println("file not found");
     } catch (FileWritingException e) {
-      // TODO Auto-generated catch block
-      e.printStackTrace();
+      System.out.println("save unsucessful");
     }
-
-    closeGame();
+    
+    finally {
+    	closeGame();
+    }
   }
   
   /**
@@ -290,7 +305,7 @@ public class Game extends JFrame {
    */
   public void loadReplay() {
     // select level true as player is a replay
-    replay = true;
+    isGame = false;
     Replay rep = new Replay();
     String check = selectFile();
     rep.replay(check, this);
@@ -374,7 +389,8 @@ public class Game extends JFrame {
    * that every second reduces the time left.
    */
   public void startTime() {
-    this.clock = new java.util.Timer();
+    this.clock = new java.util.Timer("clock1");
+    System.out.println("clock to string : " + clock.toString());
     this.task = new TimerTask() {
       public void run() {
         if (!inGame || paused) {
@@ -382,6 +398,7 @@ public class Game extends JFrame {
         }
         task = this;
         time--;
+        System.out.println("time:" + time + " toString" + this.toString());
         timeLabel.setText("Time: " + time);
         if (time <= 0) {
           currentLevel.board().doGameOver();
@@ -420,9 +437,12 @@ public class Game extends JFrame {
     text.add(keysCollected);
     
     // new window for the game to run on
-    JFrame gameScreen = new JFrame();
+    
+    //JFrame gameScreen = new JFrame();
 
-    gameScreen.add(text, BorderLayout.EAST);
+    //gameScreen.add(text, BorderLayout.EAST);
+    
+    //this.add(text, BorderLayout.EAST);
 
     // tool bar
     JToolBar tool = new JToolBar();
@@ -441,28 +461,32 @@ public class Game extends JFrame {
     tool.add(quit);
     
     // hide menu
-    JFrame g = this;
-    g.setVisible(false);
+    //JFrame g = this;
+    //g.setVisible(false);
     
     
     //tool bar functions
     menu.addActionListener(e -> {
-      endLevel.run();
+      //endLevel.run();
+      //g.setVisible(true);
       menu();
     });
     level1.addActionListener(e -> {
-      endLevel.run();
+      //endLevel.run();
       loadGame(LEVEL1);
     });
     level2.addActionListener(e -> {
-      endLevel.run();
+      //endLevel.run();
+      //System.out.println("after endlevel before game load");
       loadGame(LEVEL2);
+      //System.out.println("after game load");
     });
     save.addActionListener(e -> saveAll(currentLevel));
     load.addActionListener(e -> {
       setLevel(selectFile());
     });
     quit.addActionListener(e -> closeGame());
+    
 
     // tool bar focuses set false
     tool.setFloatable(false);
@@ -477,32 +501,31 @@ public class Game extends JFrame {
 
     // label focuses
     timeLabel.setFocusable(false);
-
-    gameScreen.add(tool, BorderLayout.NORTH);
+    
+    //this.add(tool, BorderLayout.NORTH);
+    //gameScreen.add(tool, BorderLayout.NORTH);
     v = new Viewport(level.board());
-    gameScreen.add(v, BorderLayout.CENTER);
+    //gameScreen.add(v, BorderLayout.CENTER);
+    //this.add(v, BorderLayout.CENTER);
 
     // add the key listener for controls
-    if (!replay) {
-      gameScreen.addKeyListener(level.controller);
-      v.addKeyListener(level.controller());
-      tool.addKeyListener(level.controller());
-    }
+    GameController gameControl = level.controller();
 
-    // Viewport v = new Viewport(level.board());
 
     // set size and make it visible
-    gameScreen.setSize(new Dimension(500, 500));
-    gameScreen.setVisible(true);
+    //gameScreen.setSize(new Dimension(500, 500));
+    //gameScreen.setVisible(true);
 
     // what to do when screen closes
-    gameScreen.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+    //gameScreen.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
     // restart recorder
     rec.reset();
 
     this.time = level.time();
-
+    
+    
+    
     // keys.keyPressed(KeyEvent.VK_W);
     Timer timer = new Timer(refreshRate, unused -> {
       assert SwingUtilities.isEventDispatchThread();
@@ -520,33 +543,71 @@ public class Game extends JFrame {
 
         keysCollected.setText("Keys Collected: " + keyString);
       }
+ 
+      if(isAutomatic) {
+          rep.stepByStep(steps++, isAutomatic);
+
+        }
       
       v.repaint();
     });
     
-    endLevel.run();
+    //endLevel.run();
     // stop current gameScreen
+    endLevel.run();
     endLevel = () -> {
-      gameScreen.dispose();
+      timer.stop();
+      clock.cancel();
+      task.cancel();
+      this.remove(tool);
+      this.remove(text);
+      this.remove(v);
+      this.removeKeyListener(gameControl);
+      //gameScreen.dispose();
+      //g.setVisible(true);
     };
 
     //start the timers for the game
     timer.start();
-    startTime();
+    //startTime();
     
     //what to do when the gameScreen ends
+    /**
     gameScreen.addWindowListener(new WindowAdapter() {
       public void windowClosed(WindowEvent e) {
-        timer.stop();
-        task.cancel();
+        //timer.stop();
+        //task.cancel();
         //if opening a new game from the game this close screen happens after that new 
         //screen is up thus, this makes menu visible when it shouldn't
-        g.setVisible(true);
+        //g.setVisible(true);
+    	  System.out.println("window close before endlevel");
+    	endLevel.run();
+    	System.out.println("after endlevel window close");
       }
     });
+    **/
+    if (isGame) {
+      //gameScreen.addKeyListener(level.controller);
+      System.out.println("control add");
+      startTime();
+      this.addKeyListener(gameControl);
+      this.removeKeyListener(controls);
+      //v.addKeyListener(level.controller());
+      //tool.addKeyListener(level.controller());
+    }
+    
+    this.add(v, BorderLayout.CENTER);
+    this.add(tool, BorderLayout.NORTH);
+    this.add(text, BorderLayout.EAST);
     
     pack();
   }
+  
+  public void automaticReplay(Replayer rep) {
+	    this.rep = rep;
+	    isAutomatic = true;
+
+	  }
 
   /**
    * helper method for replay to control the replay movement.
@@ -574,5 +635,7 @@ public class Game extends JFrame {
         break;
     }
   }
+  
+  
 
 }
