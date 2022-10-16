@@ -129,7 +129,6 @@ public class Game extends JFrame {
    */
   public void menu() {
     rec.reset();
-    isGame = true;
     inGame = false;
     // this.setVisible(true);
     // buttons and menu for start screen
@@ -161,7 +160,8 @@ public class Game extends JFrame {
       // remove(menu);
       remove(box);
     };
-
+    
+    isGame = true;
     // title at the top plus menu in center
     add(BorderLayout.CENTER, box);
     add(BorderLayout.NORTH, welcome);
