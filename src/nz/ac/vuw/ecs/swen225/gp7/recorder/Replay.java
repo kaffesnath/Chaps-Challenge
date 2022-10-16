@@ -77,7 +77,7 @@ public class Replay extends JFrame {
 
     //Adds action listner to all buttons
 
-    game.loadGame(rec.getLevel());
+    game.setLevel(rec.getLevel());
     game.pause();
     buttonList.get(0).addActionListener(e -> rep.stepByStep(steps++, false));
     buttonList.get(1).addActionListener(e -> g.automaticReplay(rep));
