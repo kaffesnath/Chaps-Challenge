@@ -323,6 +323,7 @@ public class Game extends JFrame {
     if (fileChooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
       File chosen = fileChooser.getSelectedFile();
       String fullpath = chosen.getAbsolutePath();
+      rec.setLevel(fullpath);
       return fullpath;
     } else {
       return "file not selected";
@@ -339,7 +340,6 @@ public class Game extends JFrame {
     String startPath = System.getProperty("user.dir");
     // "\\src\\levels\\ for windows, /src/levels/ for linux
     String pathway = startPath + "/src/levels/" + level;
-    rec.setLevel(level);
     setLevel(pathway);
   }
 
