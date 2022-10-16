@@ -173,7 +173,6 @@ public class Game extends JFrame {
     endLevel.run();
     endLevel = () -> {
       remove(welcome);
-      // remove(menu);
       remove(box);
     };
     
