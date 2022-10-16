@@ -76,6 +76,21 @@ public class Game extends JFrame {
   public Level getLevel() {
     return currentLevel;
   }
+  
+  /**
+   *  helper method for fuzz to check file getter.
+   *
+   * @param level the string of the level wanted
+   * @return level obj specified by a string
+   */
+  public Level getLevel(String level) {
+    try {
+      return FileManager.loadLevel(level, this);      
+    } catch (Exception e) {
+      System.out.println(e);
+      return null;
+    }
+  }
 
   // private Viewport currentView;
 
