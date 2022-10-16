@@ -41,11 +41,10 @@ public class Replayer {
   
   public void stepByStep(int steps, boolean isAutomatic) {
     
-    if (steps >= moves.size() - 1) {
+    if (steps > moves.size() - 1) {
       return;
     }
-    //steps++;    
-    //game.pause();
+
     String dir = moves.get(steps - 1).getValue();
     
     game.replayStep(dir);
