@@ -90,6 +90,7 @@ public class Replay extends JFrame {
 
     closePhase.run();
     closePhase = () -> {
+    game.unpause();
       buttonList.forEach(e -> remove(e));
       screen.dispose();
       game.menu();
