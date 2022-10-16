@@ -15,6 +15,7 @@ import nz.ac.vuw.ecs.swen225.gp7.domain.Player;
  */
 public class GameController extends Keys {
   GameController(Game game, Player p) {
+	//player movement
     setAction(KeyEvent.VK_W, () -> p.setDirection(Direction.Up),
         () -> p.setDirection(Direction.None));
     setAction(KeyEvent.VK_S, () -> p.setDirection(Direction.Down), 
@@ -23,7 +24,8 @@ public class GameController extends Keys {
         () -> p.setDirection(Direction.None));
     setAction(KeyEvent.VK_D, () -> p.setDirection(Direction.Right), 
         () -> p.setDirection(Direction.None));
-
+    
+    //control keys
     setControl(KeyEvent.VK_X, () -> game.handleControlKey(KeyEvent.VK_X), () -> {
     });
     setControl(KeyEvent.VK_S, () -> game.handleControlKey(KeyEvent.VK_S), () -> {
@@ -34,6 +36,8 @@ public class GameController extends Keys {
     });
     setControl(KeyEvent.VK_2, () -> game.handleControlKey(KeyEvent.VK_2), () -> {
     });
+    
+    //pausing and unpausing
     setAction(KeyEvent.VK_SPACE, () -> game.pause(), () -> {
     });
     setAction(KeyEvent.VK_ESCAPE, () -> game.unpause(), () -> {
