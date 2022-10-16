@@ -554,6 +554,7 @@ public class Game extends JFrame {
    * @param rep the replayer that is being played
    */
   public void automaticReplay(Replayer rep) {
+    steps = 0;
     this.rep = rep;
     isAutomatic = true;
 
