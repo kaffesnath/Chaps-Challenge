@@ -3,12 +3,13 @@ package test.nz.ac.vuw.ecs.swen225.gp7.fuzz;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import java.awt.AWTException;
-import java.awt.Robot;
 import java.awt.event.KeyEvent;
 import java.time.Duration;
 import java.util.ArrayDeque;
+import java.util.NoSuchElementException;
 import java.util.concurrent.ThreadLocalRandom;
-import nz.ac.vuw.ecs.swen225.gp7.app.Main;
+import nz.ac.vuw.ecs.swen225.gp7.app.Game;
+import nz.ac.vuw.ecs.swen225.gp7.app.Level;
 import org.junit.Test;
 
 /**
@@ -27,15 +28,19 @@ public class Fuzz {
   public void test_1() {
     assertTimeoutPreemptively(Duration.ofSeconds(59), () -> {
       try {
-        fuzzTest(KeyEvent.VK_1);
+        fuzzTest("level1.xml");
       } catch (NullPointerException e) {
         System.out.println("Null Pointer Exception in Level 1");
         assert false;
       } catch (IllegalArgumentException e) {
         System.out.println("Illegal Argument Exception in Level 1");
         assert false;
+      } catch (NoSuchElementException e) {
+        System.out.println("No Such Element Exception in Level 2");
+        assert false;
       } catch (IllegalStateException e) {
         System.out.println("Illegal State Exception in Level 1");
+        assert false;
       } catch (Exception e) {
         System.out.println("Exception in Level 1: " + e.getMessage() + " " + e);
         assert false;
@@ -51,7 +56,7 @@ public class Fuzz {
   public void test_2() {
     assertTimeoutPreemptively(Duration.ofSeconds(59), () -> {
       try {
-        fuzzTest(KeyEvent.VK_2);
+        fuzzTest("level2.xml");
       } catch (NullPointerException e) {
         System.out.println("Null Pointer Exception in Level 2");
         assert false;
@@ -60,6 +65,9 @@ public class Fuzz {
         assert false;
       } catch (IllegalStateException e) {
         System.out.println("Illegal State Exception in Level 2");
+        assert false;
+      } catch (NoSuchElementException e) {
+        System.out.println("No Such Element Exception in Level 2");
         assert false;
       } catch (Exception e) {
         System.out.println("Exception in Level 2: " + e.getMessage() + e);
@@ -76,24 +84,23 @@ public class Fuzz {
    * @throws InterruptedException Thread sleep error
    * @throws AWTException         Robot error
    */
-  private void fuzzTest(int level) throws InterruptedException, AWTException {
-    Main.main(null);
+  private void fuzzTest(String level) throws InterruptedException, AWTException {
+    Game game = new Game();
+    String startPath = System.getProperty("user.dir");
+    String pathway = startPath + "/src/levels/" + level;
+    Level levelobj = game.getLevel(pathway);
+    levelobj = levelobj.createLevel(levelobj.board(), game, null, null, 0);
     int[] moveChances = new int[] { 25, 25, 25, 25 }; // W,A,S,D
     int[] keys = new int[] { KeyEvent.VK_W, KeyEvent.VK_A, KeyEvent.VK_S, KeyEvent.VK_D };
     ArrayDeque<Integer> prevMoves = new ArrayDeque<>();
-    Robot rb = new Robot();
-    Thread.sleep(500);
-    rb.keyPress(KeyEvent.VK_CONTROL);
-    rb.keyPress(level);
-    rb.keyRelease(KeyEvent.VK_CONTROL);
-    for (int i = 0; i < 550; i++) {
+    for (int i = 0; i < 600000; i++) {
       int key = getMove(moveChances, keys, prevMoves);
       prevMoves.add(keys[key]);
-      rb.keyPress(keys[key]);
-      Thread.sleep(100);
-      rb.keyRelease(keys[key]);
+      levelobj.controller().keyPressed(keys[key]);
+      levelobj.board().ping();
+      levelobj.controller().keyReleased(keys[key]);
     }
-    rb.keyPress(KeyEvent.VK_SPACE);
+    game = null;
   }
 
   /**
@@ -122,10 +129,10 @@ public class Fuzz {
           distX++;
         }
       }
-      moveChances[0] -= ((int)distY * 1.5);
-      moveChances[1] += ((int)distX * 1.5);
-      moveChances[2] += ((int)distY * 1.5);
-      moveChances[3] -= ((int)distX * 1.5);
+      moveChances[0] -= ((int) distY * 1.5);
+      moveChances[1] += ((int) distX * 1.5);
+      moveChances[2] += ((int) distY * 1.5);
+      moveChances[3] -= ((int) distX * 1.5);
     }
 
     int rand = ThreadLocalRandom.current().nextInt(0, 100);
