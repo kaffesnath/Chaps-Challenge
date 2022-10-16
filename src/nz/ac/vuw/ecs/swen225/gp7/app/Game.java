@@ -72,6 +72,7 @@ public class Game extends JFrame {
   
   private int time = 60;
   
+  private int steps = 0;
 
   private JLabel timeLabel;
 
@@ -527,7 +528,6 @@ public class Game extends JFrame {
 
     this.time = level.time();
     
-    int steps = 0;
     
     // keys.keyPressed(KeyEvent.VK_W);
     Timer timer = new Timer(refreshRate, unused -> {
