@@ -1,7 +1,6 @@
 package nz.ac.vuw.ecs.swen225.gp7.app;
 
 import java.awt.event.KeyEvent;
-import java.util.HashMap;
 
 /**
  * Controller class that handles the control of only the menu buttons that
