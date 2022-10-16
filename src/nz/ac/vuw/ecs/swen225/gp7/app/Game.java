@@ -300,7 +300,9 @@ public class Game extends JFrame {
     isGame = false;
     Replay rep = new Replay();
     String check = selectFile();
-    rep.replay(check, this);
+    if (!check.equals("file not selected")) {
+      rep.replay(check, this);
+    }
   }
 
   /**
