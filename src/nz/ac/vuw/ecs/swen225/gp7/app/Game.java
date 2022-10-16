@@ -157,7 +157,6 @@ public class Game extends JFrame {
     // remove jpanels upon finishing with the menu
     endLevel.run();
     endLevel = () -> {
-      System.out.println("menu end level");
       remove(welcome);
       // remove(menu);
       remove(box);
@@ -359,7 +358,7 @@ public class Game extends JFrame {
       // currentView = new Viewport(currentLevel.board());
       playLevel(currentLevel);
     } catch (Throwable e) {
-      System.out.println("exception:" + e.toString());
+      System.out.println("exception: " + e.toString());
 
     }
 
@@ -522,9 +521,8 @@ public class Game extends JFrame {
     //end of level closes level and cleans the frame
     endLevel.run();
     endLevel = () -> {
-      System.out.println("level end");
       timer.stop();
-      if (isGame) {
+      if (isGame && task != null) {
         clock.cancel();
         task.cancel();
       }
