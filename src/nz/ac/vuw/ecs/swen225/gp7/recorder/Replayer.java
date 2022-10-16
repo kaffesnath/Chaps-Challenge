@@ -11,7 +11,6 @@ import nz.ac.vuw.ecs.swen225.gp7.app.*;
 public class Replayer {
   ArrayList<AbstractMap.SimpleEntry<Integer, String>> moves;
   Game game;
-  //int steps;
   double replaySpeed;
 
   /**
@@ -20,7 +19,6 @@ public class Replayer {
 
   public Replayer(ArrayList<AbstractMap.SimpleEntry<Integer, String>> moves, Game game) {
     this.moves = moves;
-    //steps = 0;
     replaySpeed = 1;
     this.game = game;
 
@@ -51,10 +49,9 @@ public class Replayer {
     game.getLevel().board().ping();
     if(isAutomatic) {
       try {
-    	  double pingRatio = 600/moves.size();
-    	  //Thread.sleep(400);
-        Thread.sleep(Math.round(((50 * ((moves.get(steps)
-         .getKey()) - moves.get(steps - 1).getKey())) / replaySpeed)*pingRatio));
+    	  //Calculation is the difference between the two directions being set is waiting multiplied by how many the ratio of ticks over a minut divided by the replay speed
+        Thread.sleep(Math.round(((100 * ((moves.get(steps)
+         .getKey()) - moves.get(steps - 1).getKey()))*(600/moves.size()) )/ replaySpeed));
        }
        catch (InterruptedException e) {
          return;
@@ -64,10 +61,6 @@ public class Replayer {
     }
 
   }
-
-
-
-
 
   /**
    * App calls this method with the selected replay speed from the user.
