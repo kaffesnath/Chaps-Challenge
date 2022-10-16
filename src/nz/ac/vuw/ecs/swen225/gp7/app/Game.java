@@ -128,6 +128,7 @@ public class Game extends JFrame {
    * 
    */
   public void menu() {
+    isGame = true;
     inGame = false;
     // this.setVisible(true);
     // buttons and menu for start screen
