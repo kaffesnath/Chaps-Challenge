@@ -17,8 +17,8 @@ public class Level {
   GameRunnable lost;
   int time;
 
-  Level(Board board, GameController controller, 
-      GameRunnable complete, GameRunnable lost, int time) {
+  Level(Board board, GameController controller, GameRunnable complete,
+      GameRunnable lost, int time) {
     this.board = board;
     this.controller = controller;
     this.complete = complete;
@@ -29,11 +29,11 @@ public class Level {
   /**
    * method to create a level given all the parameters.
    *
-   * @param board the 2d array
-   * @param game the game handler obj
+   * @param board    the 2d array
+   * @param game     the game handler obj
    * @param complete what to do on level completed
-   * @param lost what to do on loss
-   * @param time what time to start at
+   * @param lost     what to do on loss
+   * @param time     what time to start at
    * @return the new level obj created from method
    */
   public static Level createLevel(Board board, Game game, 
@@ -51,7 +51,7 @@ public class Level {
   /**
    * getter for board.
    *
-   *@return Board obj
+   * @return Board obj
    */
   public Board board() {
     return board;
@@ -78,7 +78,7 @@ public class Level {
   /**
    * getter for lost level runnable.
    *
-   *@return lost runnable for level lost
+   * @return lost runnable for level lost
    */
   public GameRunnable lost() {
     return lost;
@@ -87,7 +87,7 @@ public class Level {
   /**
    * getter for complete level runnable.
    *
-   *@return time the time level starts at
+   * @return time the time level starts at
    */
   public int time() {
     return time;

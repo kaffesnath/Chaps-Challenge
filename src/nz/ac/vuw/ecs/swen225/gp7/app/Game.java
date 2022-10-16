@@ -1,16 +1,13 @@
 package nz.ac.vuw.ecs.swen225.gp7.app;
 
 import java.awt.BorderLayout;
-
 import java.awt.Dimension;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.File;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.TimerTask;
-
 import javax.swing.*;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -25,15 +22,13 @@ import javax.swing.Timer;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.TransformerException;
-
 import nz.ac.vuw.ecs.swen225.gp7.domain.*;
 import nz.ac.vuw.ecs.swen225.gp7.persistency.FileManager;
 import nz.ac.vuw.ecs.swen225.gp7.persistency.FileWritingException;
 import nz.ac.vuw.ecs.swen225.gp7.persistency.GameNotSavedException;
-//import nz.ac.vuw.ecs.swen225.gp7.persistency.GameNotLoadedException;
-import nz.ac.vuw.ecs.swen225.gp7.renderer.*;
 import nz.ac.vuw.ecs.swen225.gp7.recorder.*;
 import nz.ac.vuw.ecs.swen225.gp7.recorder.Record;
+import nz.ac.vuw.ecs.swen225.gp7.renderer.*;
 
 
 /**
@@ -47,32 +42,32 @@ public class Game extends JFrame {
   private static final long serialVersionUID = 1L;
 
   // runnable to close levels
-  Runnable endLevel = () -> {};
+  Runnable endLevel = () -> {
+  };
 
   // level pathway constants
   private static final String LEVEL1 = "level1.xml";
   private static final String LEVEL2 = "level2.xml";
-  
+
   private final int refreshRate = 100;
 
   // boolean on if the game is paused or not
   private boolean paused = false;
 
   private boolean isGame = true;
-  
+
   private boolean inGame = false;
-  
+
   private boolean isAutomatic = false;
-  
 
   // clock for the game
   private java.util.Timer clock = new java.util.Timer();
-  
+
   private TimerTask task;
-  
+
   private int time = 60;
-  
-  private int steps = 1;
+
+  private int steps = 0;
 
   private JLabel timeLabel;
 
@@ -81,14 +76,12 @@ public class Game extends JFrame {
   public Level getLevel() {
     return currentLevel;
   }
-  
-  //private Viewport currentView;
-  
+
+  // private Viewport currentView;
+
   /*
-  public Viewport getViewport() {
-    return currentView;
-  }
-  */
+   * public Viewport getViewport() { return currentView; }
+   */
 
   // objects to handle keys presses during menu
   private Keys keys = new Keys();
@@ -104,18 +97,16 @@ public class Game extends JFrame {
   Record rec = new Record();
 
   public Replayer rep;
-  
-  
 
   /**
-   * Constructor for game object
+   * Constructor for game object.
    * 
    */
   public Game() {
     this.addKeyListener(controls);
     this.setFocusable(true);
-    //causes problems with static testing from other models
-    //assert SwingUtilities.isEventDispatchThread();
+    // causes problems with static testing from other models
+    // assert SwingUtilities.isEventDispatchThread();
     setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
     setVisible(true);
     menu();
@@ -126,11 +117,11 @@ public class Game extends JFrame {
       }
     });
   }
-  
+
   public Game(boolean isTest) {
-	    isGame = isTest;
-	    setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-	  }
+    isGame = isTest;
+    setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+  }
 
   /**
    * The main menu upon launch handles the main menu screen + buttons.
@@ -138,7 +129,7 @@ public class Game extends JFrame {
    */
   public void menu() {
     inGame = false;
-    //this.setVisible(true);
+    // this.setVisible(true);
     // buttons and menu for start screen
     JPanel menu = new JPanel();
     menu.setLayout(new BoxLayout(menu, BoxLayout.Y_AXIS));
@@ -153,45 +144,43 @@ public class Game extends JFrame {
     menu.add(watch);
     menu.add(quit);
 
-
     // trying to center the buttons into the middle
     JComponent box = Box.createHorizontalBox();
     box.add(Box.createHorizontalGlue());
     box.add(menu);
     box.add(Box.createHorizontalGlue());
-    
+
     var welcome = new JLabel("Chaps challenge!");
-    
 
     // remove jpanels upon finishing with the menu
     endLevel.run();
     endLevel = () -> {
-      System.out.println("menu end level");	
+      System.out.println("menu end level");
       remove(welcome);
-      //remove(menu);
+      // remove(menu);
       remove(box);
     };
-    
+
     // title at the top plus menu in center
     add(BorderLayout.CENTER, box);
     add(BorderLayout.NORTH, welcome);
-    
+
     // start always starts level 1, later might be from last load?
-    start.addActionListener(e -> loadGame(LEVEL1)); 
+    start.addActionListener(e -> loadGame(LEVEL1));
     // setLevel(1) string "1" and for load "filename"
-    
+
     // quit always exits the program
     quit.addActionListener(e -> closeGame());
 
-    //loads a game selected
+    // loads a game selected
     load.addActionListener(e -> {
       setLevel(selectFile());
     });
-    
-    //loads a replay
+
+    // loads a replay
     watch.addActionListener(e -> loadReplay());
     setPreferredSize(new Dimension(500, 500));
-    
+
     repaint();
     pack();
   }
@@ -204,33 +193,30 @@ public class Game extends JFrame {
   }
 
   /**
-   * Calls Persistency to save current state of game passes level object.
-   * Also calls recorder to save a replay
+   * Calls Persistency to save current state of game passes level object. Also
+   * calls recorder to save a replay
    */
   public void saveAll(Level lev) {
-	  
-	  
-    //try saving a recording
+    pause();
+    // try saving a recording
     try {
       rec.recordToXml(saveReplay());
     } catch (ParserConfigurationException | TransformerException e) {
       System.out.println("saving recorder fail");
     }
-    
-    //try saving a game
+
+    // try saving a game
     try {
       FileManager.saveGame(saveGame(), lev);
     } catch (GameNotSavedException e) {
       System.out.println("file not found");
     } catch (FileWritingException e) {
       System.out.println("save unsucessful");
-    }
-    
-    finally {
-    	closeGame();
+    } finally {
+      closeGame();
     }
   }
-  
+
   /**
    * file chooser for choosing file name to save as.
    *
@@ -252,8 +238,7 @@ public class Game extends JFrame {
     }
     return null;
   }
-  
-  
+
   /**
    * method to choose a place to place the replay files.
    *
@@ -272,7 +257,7 @@ public class Game extends JFrame {
       File fileR = fileChooser.getSelectedFile();
       String str = fileR.getPath();
       return str;
-      
+
     }
     return null;
   }
@@ -317,10 +302,9 @@ public class Game extends JFrame {
     String check = selectFile();
     rep.replay(check, this);
   }
-  
+
   /**
-   * method to select a file and get the file path
-   * to that file.
+   * method to select a file and get the file path to that file.
    *
    * @return selectFile the pathway to the selected file
    */
@@ -330,13 +314,11 @@ public class Game extends JFrame {
     FileNameExtensionFilter filter = new FileNameExtensionFilter("only xml files", "xml");
     fileChooser.addChoosableFileFilter(filter);
     String startPath = System.getProperty("user.dir");
-    //startPath = startPath + "//src//levels";
     File pwd = new File(startPath);
     fileChooser.setCurrentDirectory(pwd);
 
     if (fileChooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
       File chosen = fileChooser.getSelectedFile();
-      //String pathway = chosen.getName();
       String fullpath = chosen.getAbsolutePath();
       return fullpath;
     } else {
@@ -364,10 +346,10 @@ public class Game extends JFrame {
    * @param levelPath the level to setup for given as pathway
    */
   public void setLevel(String levelPath) {
-    //try getting the level out of filemanager
+    // try getting the level out of filemanager
     try {
       currentLevel = FileManager.loadLevel(levelPath, this);
-      //currentView = new Viewport(currentLevel.board());
+      // currentView = new Viewport(currentLevel.board());
       playLevel(currentLevel);
     } catch (Throwable e) {
       System.out.println("exception:" + e.toString());
@@ -393,8 +375,8 @@ public class Game extends JFrame {
   }
 
   /**
-   * method to start the timer/ restart the timer.
-   * that every second reduces the time left.
+   * method to start the timer/ restart the timer. that every second reduces the
+   * time left.
    */
   public void startTime() {
     this.clock = new java.util.Timer("clock1");
@@ -412,13 +394,12 @@ public class Game extends JFrame {
       }
     };
     this.clock.scheduleAtFixedRate(task, 0, 1000);
-    
+
   }
 
   /**
-   * Method to play the selected and created level. Handles
-   * The UI of the game screen and the updating of the game
-   * during play
+   * Method to play the selected and created level. Handles The UI of the game
+   * screen and the updating of the game during play
    *
    * @param level the level object that is created in setlevel
    */
@@ -428,10 +409,10 @@ public class Game extends JFrame {
     // labels panel
     JPanel text = new JPanel();
 
-    //label for displaying time
+    // label for displaying time
     timeLabel = new JLabel("Time Left: " + this.time);
-    
-    //label for displaying coins collected
+
+    // label for displaying coins collected and keys
     JLabel coinsCollected = new JLabel("Chips Collected: " + level.board().getTreasureChest());
 
     JLabel keysCollected = new JLabel("Keys Collected: ");
@@ -441,16 +422,9 @@ public class Game extends JFrame {
     text.add(timeLabel);
     text.add(coinsCollected);
     text.add(keysCollected);
-    
-    // new window for the game to run on
-    
-    //JFrame gameScreen = new JFrame();
 
-    //gameScreen.add(text, BorderLayout.EAST);
-    
-    //this.add(text, BorderLayout.EAST);
 
-    // tool bar
+    // tool bar with all the buttons
     JToolBar tool = new JToolBar();
     JButton menu = new JButton("Menu");
     JButton level1 = new JButton("Level 1");
@@ -465,13 +439,9 @@ public class Game extends JFrame {
     tool.add(save);
     tool.add(load);
     tool.add(quit);
-    
-    // hide menu
-    //JFrame g = this;
-    //g.setVisible(false);
-    
-    
-    //tool bar functions
+
+
+    // tool bar functions
     menu.addActionListener(e -> {
       menu();
     });
@@ -486,7 +456,6 @@ public class Game extends JFrame {
       setLevel(selectFile());
     });
     quit.addActionListener(e -> closeGame());
-    
 
     // tool bar focuses set false
     tool.setFloatable(false);
@@ -501,96 +470,92 @@ public class Game extends JFrame {
 
     // label focuses
     timeLabel.setFocusable(false);
-    
-    //this.add(tool, BorderLayout.NORTH);
-    //gameScreen.add(tool, BorderLayout.NORTH);
+
+    //new viewport for displaying the game
     Viewport currentView = new Viewport(level.board());
-    //gameScreen.add(v, BorderLayout.CENTER);
-    //this.add(v, BorderLayout.CENTER);
-
-    // add the key listener for controls
-    GameController gameControl = level.controller();
-
-
-    // set size and make it visible
-    //gameScreen.setSize(new Dimension(500, 500));
-    //gameScreen.setVisible(true);
-
-    // what to do when screen closes
-    //gameScreen.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
     // restart recorder
     rec.reset();
 
     this.time = level.time();
-    
-    
-    
-    // keys.keyPressed(KeyEvent.VK_W);
+
     Timer timer = new Timer(refreshRate, unused -> {
       assert SwingUtilities.isEventDispatchThread();
-      //if paused don't do anything on board
+      // if paused don't do anything on board
       if (!paused) {
+        //ping the board and the recorder
         level.board().ping();
         rec.ping(level.board().getPlayer().getDirection().toString());
-        coinsCollected.setText("Coins Collected: " + level.board()
-            .getTreasureChest() + "/" + level.board().getTotalTreasure());
+        
+        //show number of coins collected vs total
+        coinsCollected
+            .setText("Coins Collected: " + level.board().getTreasureChest() 
+                + "/" + level.board().getTotalTreasure());
+        
+        //get the player keys and gather them to print to UI
         List<Key> playerKeys = level.board().getKeys();
         String keyString = "";
         for (Key k : playerKeys) {
           keyString += k.getColour() + ",";
         }
+        
 
         keysCollected.setText("Keys Collected: " + keyString);
       }
- 
-      if(isAutomatic) {
-          rep.stepByStep(steps++, isAutomatic);
 
-        }
-      
+      if (isAutomatic) {
+        rep.stepByStep(steps++, isAutomatic);
+
+      }
+
       currentView.repaint();
     });
+
+    GameController gameControl = level.controller();
     
-    //endLevel.run();
-    // stop current gameScreen
+    //end of level closes level and cleans the frame
     endLevel.run();
     endLevel = () -> {
       System.out.println("level end");
       timer.stop();
-      clock.cancel();
-      task.cancel();
+      if (isGame) {
+        clock.cancel();
+        task.cancel();
+      }
       this.remove(tool);
       this.remove(text);
       this.remove(currentView);
       this.removeKeyListener(gameControl);
-      //gameScreen.dispose();
-      //g.setVisible(true);
     };
 
-    //start the timers for the game
+    // start the timers for the game
     timer.start();
-    //startTime();
     
-    //what to do when the gameScreen ends
-    
+    //if not a test or replay certain functionality needs to be available
     if (isGame) {
-      //gameScreen.addKeyListener(level.controller);
       startTime();
       this.addKeyListener(gameControl);
       this.removeKeyListener(controls);
     }
     
+    
+    //add the panels and buttons and the visible game
     this.add(currentView, BorderLayout.CENTER);
     this.add(tool, BorderLayout.NORTH);
     this.add(text, BorderLayout.EAST);
-    
+
     pack();
   }
   
+  /**
+   * helper method for replay to play replay
+   * without pressing buttons.
+   *
+   * @param rep the replayer that is being played
+   */
   public void automaticReplay(Replayer rep) {
-	    this.rep = rep;
-	    isAutomatic = true;
+    this.rep = rep;
+    isAutomatic = true;
 
   }
 
@@ -620,7 +585,5 @@ public class Game extends JFrame {
         break;
     }
   }
-  
-  
 
 }

@@ -4,7 +4,6 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.util.HashMap;
 import java.util.Map;
-
 import javax.swing.SwingUtilities;
 
 /**
@@ -33,11 +32,11 @@ public class Keys implements KeyListener {
 
   public void keyTyped(KeyEvent e) {
   }
-  
+
   /**
    * handles keyEvents for pressing.
    *
-   * @param e the key pressed 
+   * @param e the key pressed
    */
   public void keyPressed(KeyEvent e) {
     assert SwingUtilities.isEventDispatchThread();
@@ -49,7 +48,7 @@ public class Keys implements KeyListener {
       }).run();
     }
   }
-  
+
   /**
    * Handle key presses as integers used for replay and testing.
    *
@@ -57,7 +56,8 @@ public class Keys implements KeyListener {
    */
   public void keyPressed(int e) {
     assert SwingUtilities.isEventDispatchThread();
-    actionsPressed.getOrDefault(e, () -> {}).run();
+    actionsPressed.getOrDefault(e, () -> {
+    }).run();
   }
 
   /**
