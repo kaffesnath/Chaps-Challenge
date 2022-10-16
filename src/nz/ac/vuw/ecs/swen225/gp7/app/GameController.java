@@ -14,7 +14,14 @@ import nz.ac.vuw.ecs.swen225.gp7.domain.Player;
  *
  */
 public class GameController extends Keys {
-  GameController(Game game, Player p) {
+  
+  /**
+   * contstructor for the controller for the game.
+   *
+   * @param game the game calling for a new controller
+   * @param p the player obj of the current game
+   */
+  public GameController(Game game, Player p) {
     // player movement
     setAction(KeyEvent.VK_W, () -> p.setDirection(Direction.Up), 
         () -> p.setDirection(Direction.None));
